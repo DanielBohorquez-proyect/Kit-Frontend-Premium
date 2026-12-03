@@ -93,7 +93,7 @@ node herramientas/revision-visual.mjs clientes/<c> <salida> [--fotos]   # 6 tama
 node herramientas/servir.mjs clientes/<c>            # http://localhost:4173 (fuentes y transiciones no van con file://)
 node herramientas/empaquetar.mjs clientes/<c>/<pagina>.html --vista-previa=clientes/<c>/PARA-NETLIFY/web   # solo si se pide
 node herramientas/descargar-pdfs.mjs clientes/<c> · node herramientas/portadas-pdf.mjs clientes/<c>
-node herramientas/exportar-proyecto.mjs clientes/<c> --seco | --mover   # SOLO con aprobación al 100 %
+node herramientas/exportar-proyecto.mjs clientes/<c> --seco | --mover   # SOLO con aprobación al 100 % (prueba: probar-exportar.mjs)
 ```
 Las herramientas aceptan rutas absolutas de `Clientes APPS\<c>\frontend\` (la salida de QA va a `herramientas/salida/<c>/`).
 
@@ -109,7 +109,7 @@ Las herramientas aceptan rutas absolutas de `Clientes APPS\<c>\frontend\` (la sa
 - **Vídeo:** siempre `poster`, versión móvil, `muted playsinline`, nunca GIF; el preloader nunca espera a un vídeo (skill `landing-video`).
 - **Menos efectos, mejor ejecutados:** sin preloader, exit-intent, tilt 3D ni noise «por defecto». Los decide la dirección de arte.
 - **RGPD en todo formulario:** checkbox sin marcar, botón deshabilitado hasta aceptar, privacidad con responsable/finalidad/base legal/derechos/conservación; footer con Aviso legal + Privacidad + Cookies.
-- **Formularios:** `data-endpoint` según el contrato, honeypot `web_site` y `t_form`. Sin contrato → modo pruebas anotado en HANDOFF.
+- **Formularios:** `data-endpoint` según el contrato, honeypot `web_site` y `t_form`. Sin contrato → modo pruebas (en local y en la vista previa) anotado en HANDOFF; publicada sin endpoint, el formulario muestra error, nunca finge el envío.
 - **Nunca entregar sin QA:** 0 errores en `qa.mjs` y `e2e.mjs` + revisión de capturas por `director-arte`. Pruebas solo con datos ficticios.
 
 ## Aprendizajes de frontend (no repetir errores)
@@ -124,7 +124,7 @@ Las herramientas aceptan rutas absolutas de `Clientes APPS\<c>\frontend\` (la sa
 - No reutilizar nombres de variables CSS existentes (`--f-texto` es la fuente): prefijos propios (`--fc-…`).
 - Con `file://` Chrome bloquea las fuentes locales: revisar con `servir.mjs`.
 - Apariciones (`data-reveal`, SplitText, anillos, marcadores) SOLO al bajar: `onEnter` anima, `onEnterBack` coloca sin animar, `onLeaveBack` rearma.
-- **Vídeo:** nunca borrar el `<video>` por el error de un `<source>`; en móvil vertical, solo MP4 H.264 ligero; probar en WebKit (`npx playwright install webkit`) en los puertos 4183/4185 (WebKit bloquea algunos, como el 4190).
+- **Vídeo:** nunca borrar el `<video>` (descuadra la página): si fallan todos los formatos se oculta y queda el poster; el error puede llegar antes que el script (comprobar `networkState`); en móvil vertical, solo MP4 H.264 ligero; probar en WebKit (`npx playwright install webkit`) en los puertos 4183/4185 (WebKit bloquea algunos, como el 4190).
 - `display` en un selector de igual o mayor especificidad anula `[hidden]` (también `.form{display:grid}`): añadir siempre `X[hidden]{display:none}`, y en e2e comprobar lo VISIBLE (`getClientRects().length`), no el atributo. Los selectores de contenedor, precisos (`div.diag[data-diagnostico]`).
 - Contadores: fijar el ancho del número al del valor final (en em). Triggers de fondo y contadores con `refreshPriority:-1`; contadores con `onEnter/onEnterBack`.
 - Menús y paneles con scroll propio: `data-lenis-prevent`. Apartado activo con subpáginas: `data-activo-en="prefijo-"` (lo procesa `sincronizar-parciales.mjs`).
@@ -137,7 +137,7 @@ Las herramientas aceptan rutas absolutas de `Clientes APPS\<c>\frontend\` (la sa
 - Reglas genéricas tipo `[data-fx]>*` no deben tocar `input` ni capas absolutas: probar la interacción con `e2e.mjs`, no solo el QA visual.
 - `crypto.randomUUID` no existe en http no local: siempre con alternativa.
 - PowerShell 5.1: en reemplazos por lotes, verificar cada cambio; `.NET` usa otro directorio actual → rutas absolutas.
-- Componentes de `assets/kit/`: el estado «ya aparecido» es la clase `is-revelado` (la comprueba `e2e.mjs`). Los números en es-ES no llevan punto con 4 cifras («1250»). Para triggers que pueden ser el final de la página (pie), usa `clamp()` en start/end.
+- Componentes de `assets/kit/`: el estado «ya aparecido» es la clase `is-revelado` (la comprueba `e2e.mjs`). Los números en es-ES no llevan punto con 4 cifras («1250»). Inicio de apariciones con `KIT_MOTION.inicio(pct)`, no `clamp()` (que deja sin revelar lo pegado al final y lo visible al cargar); el último `data-reveal` necesita debajo un espacio mayor que `--m-dist`.
 - Implementación de referencia verificada: la indica `ESTADO_PROYECTO.md` §3 (privado).
 
 ## Entorno

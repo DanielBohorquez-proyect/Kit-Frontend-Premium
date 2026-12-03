@@ -32,7 +32,7 @@ Este kit es el **Agente de Frontend**: diseño, maquetación, animación y formu
 - Nunca GIF. Claude los convierte y genera la imagen de portada (poster) para que nunca se vea una caja vacía.
 
 ## Formularios y leads
-El formulario valida los datos en el navegador y los envía **solo** al endpoint interno de la web, el que figura en `API_CONTRACT.md`. Qué pasa después (n8n, CRM, correos) lo monta el Agente de Backend. Sin contrato, el formulario funciona en **modo pruebas**: no envía nada.
+El formulario valida los datos en el navegador y los envía **solo** al endpoint interno de la web, el que figura en `API_CONTRACT.md`. Qué pasa después (n8n, CRM, correos) lo monta el Agente de Backend. Sin contrato, el formulario funciona en **modo pruebas** en tu ordenador y en la vista previa: no envía nada. Publicado sin endpoint, avisa de que no se ha podido enviar (nunca finge que ha llegado).
 
 ## Vista previa y paso a producción
 - **Durante la revisión con el cliente:** pide "vista previa de <cliente>" (carpeta para Netlify Drop, sin envíos).

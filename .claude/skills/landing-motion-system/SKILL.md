@@ -31,7 +31,7 @@ Un solo lenguaje de movimiento en toda la web, definido una vez por marca. Los e
 | `data-magnetico="0.3"` | El botón sigue al ratón | Solo el CTA principal; en táctil no hace nada |
 | `data-vt="nombre"` | `view-transition-name` | Mismo nombre en dos páginas = el elemento «viaja» al navegar |
 
-- **Patrón obligatorio:** las apariciones solo se animan al bajar: `onEnter` anima, `onEnterBack` coloca sin animar y `onLeaveBack` rearma. Para un componente propio, usa `KIT_MOTION.alBajar(el, {animar, colocar, rearmar})`.
+- **Patrón obligatorio:** las apariciones solo se animan al bajar: `onEnter` anima, `onEnterBack` coloca sin animar y `onLeaveBack` rearma. Para un componente propio, usa `KIT_MOTION.alBajar(el, {animar, colocar, rearmar})`; para otro punto de inicio, `start: KIT_MOTION.inicio(0.8)` (no `'top 80%'` ni `clamp()`: lo pegado al final de la página no llegaría a aparecer). El último elemento con `data-reveal` necesita debajo un espacio mayor que `--m-dist`.
 - **Sin GSAP, sin JS o con `prefers-reduced-motion`:** todo visible en su estado final.
 
 ## 3. Transiciones entre páginas (webs multipágina)

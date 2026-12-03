@@ -55,7 +55,7 @@ Objetivos de peso: hero desktop ≤ 2 MB, móvil ≤ 1 MB, poster ≤ 150 KB.
 ```
 - `poster` SIEMPRE (evita la caja vacía). El poster también va como `background-image` del contenedor para que se vea antes de que el `<video>` pinte.
 - `object-fit: cover` + `object-position` elegido mirando el poster (p. ej. `50% 30%` para caras).
-- JS del kit (`VideoManager` de la plantilla): cambia poster en móvil, reproduce solo en viewport (IntersectionObserver), pausa fuera, si `play()` falla o hay `error` deja el poster, y con `prefers-reduced-motion` no reproduce.
+- JS del kit (`VideoManager` de la plantilla): cambia poster en móvil, reproduce solo en viewport (IntersectionObserver), pausa fuera, si `play()` falla deja el poster, si fallan todos los formatos oculta el vídeo (queda el poster y el hueco no cambia), y con `prefers-reduced-motion` no reproduce.
 - El preloader **nunca** espera a un vídeo. El hero debe verse con el poster desde el primer frame.
 - Vídeo con texto encima: overlay degradado (no un velo plano al 60 %) solo en la zona del texto.
 - Vídeo vertical en desktop: no a sangre; en tarjeta enmarcada (p. ej. columna derecha 4:5 o 9:16) junto al texto.

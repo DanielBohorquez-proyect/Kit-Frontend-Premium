@@ -24,6 +24,7 @@ El destino de los datos (n8n, CRM, correos, Calendly, Brevo…) **no es tarea de
   - Las casillas comerciales van aparte y son opcionales (nunca de menos de 12 px).
 - **Antispam:** honeypot `web_site` oculto (`tabindex="-1"`, `autocomplete="off"`) y `t_form` (milisegundos desde que se cargó la página).
 - **Modo pruebas** en localhost, 127.0.0.1, `file:` o con `window.APP_PRUEBAS`: el payload va a la consola y a `window.__kitEnvios`. Las pruebas, solo con datos ficticios.
+- **Publicada sin base (`APP_API` / `data-api`) o sin `data-endpoint`:** el formulario muestra el error de envío; nunca finge un envío ni redirige a gracias (así no se pierden leads en silencio).
 - El JS de referencia es el bloque «Formularios» de `plantilla/base.html`.
 
 ## Si cambias campos

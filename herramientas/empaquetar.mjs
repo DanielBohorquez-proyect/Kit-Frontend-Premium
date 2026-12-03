@@ -6,7 +6,7 @@
 //            a todas las páginas y robots.txt que bloquea buscadores; sin sitemap ni .htaccess.
 // Salida: dist/<cliente>/  → sube el CONTENIDO de esa carpeta a public_html (o subcarpeta).
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync, cpSync } from 'node:fs';
-import { resolve, dirname, basename, join, relative, extname } from 'node:path';
+import { resolve, dirname, basename, join, relative, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,7 +18,8 @@ const comoIndex = args.includes('--index') || !!vistaPrevia;
 const pagina = resolve(entrada);
 const dirSitio = dirname(pagina);
 const destino = vistaPrevia ? resolve(vistaPrevia) : join(RAIZ, 'dist', basename(dirSitio));
-if (vistaPrevia && (!destino.startsWith(dirSitio) || destino === dirSitio)) { console.error('--vista-previa debe ser una subcarpeta del cliente'); process.exit(1); }
+// La carpeta de destino se BORRA entera: solo se admite dentro de <cliente>/PARA-NETLIFY/ (nunca assets/ ni otro cliente)
+if (vistaPrevia && !/^PARA-NETLIFY[\\/]./.test(relative(dirSitio, destino))) { console.error('--vista-previa debe ser una carpeta dentro de clientes/<c>/PARA-NETLIFY/ (p. ej. PARA-NETLIFY/web)'); process.exit(1); }
 rmSync(destino, { recursive: true, force: true });
 mkdirSync(destino, { recursive: true });
 
@@ -48,11 +49,12 @@ while (pendientes.length) {
     for (const r of refs(html)) {
       let ruta; try { ruta = decodeURIComponent(r); } catch { ruta = r; }
       const abs = resolve(dirname(f), ruta);
-      if (!abs.startsWith(dirSitio)) { console.warn(`! Fuera de la carpeta del cliente, no se copia: ${r}`); continue; }
+      if (!abs.startsWith(dirSitio + sep)) { console.warn(`! Fuera de la carpeta del cliente, no se copia: ${r}`); continue; }
       if (vistaPrevia && relative(dirSitio, abs).startsWith('wp-content')) continue; // PDF: los sirve _redirects
       if (existsSync(abs)) pendientes.push(abs); else console.warn(`✗ Referencia rota: ${r} (en ${basename(f)})`);
     }
-    if (comoIndex && f !== pagina) html = html.split(basename(pagina)).join('index.html');
+    // Nombre completo de la página, no dentro de otro (p. ej. «a.html» en «plantilla.html»)
+    if (comoIndex && f !== pagina) html = html.replace(new RegExp(`(?<![\\w.-])${basename(pagina).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'g'), 'index.html');
     if (comoIndex && f === pagina) html = html.replaceAll(`href="${basename(pagina)}`, 'href="index.html');
     if (vistaPrevia && !/name="robots"/.test(html)) html = html.replace(/<head>/i, '<head>\n<meta name="robots" content="noindex,nofollow">');
     // Sin WordPress detrás: modo pruebas (se recorre todo, no se envía ni guarda nada, Calendly simulado, sin Analytics)
@@ -60,7 +62,7 @@ while (pendientes.length) {
     writeFileSync(dst, html);
   } else {
     // CSS: sigue sus url() (fuentes locales, imágenes de fondo)
-    if (extname(f) === '.css') for (const r of refs(readFileSync(f, 'utf8'))) { const abs = resolve(dirname(f), r); if (abs.startsWith(dirSitio) && existsSync(abs)) pendientes.push(abs); }
+    if (extname(f) === '.css') for (const r of refs(readFileSync(f, 'utf8'))) { const abs = resolve(dirname(f), r); if (abs.startsWith(dirSitio + sep) && existsSync(abs)) pendientes.push(abs); }
     // JS: páginas que solo se abren desde el código (p. ej. el diagnóstico): ruta('x.html')
     if (extname(f) === '.js') for (const m of readFileSync(f, 'utf8').matchAll(/\bruta\('([\w-]+\.html)'\)/g)) { const abs = join(dirSitio, m[1]); if (existsSync(abs)) pendientes.push(abs); else console.warn(`✗ Referencia rota: ${m[1]} (en ${basename(f)})`); }
     copyFileSync(f, dst);

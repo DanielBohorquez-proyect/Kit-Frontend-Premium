@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Servidor local para revisar una web como se verá publicada (fuentes locales y transiciones entre páginas
 // no funcionan abriendo el archivo con file://). Solo escucha en 127.0.0.1.
-// Uso: node herramientas/servir.mjs clientes/<c> [--puerto=4173]   → http://localhost:4173/landing-v2.html
+// Uso: node herramientas/servir.mjs clientes/<c> [--puerto=4173]   → http://localhost:4173/ (o /<pagina>.html)
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, resolve, extname, sep } from 'node:path';
@@ -14,7 +14,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 
 createServer(async (req, res) => {
   let ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (ruta.endsWith('/')) ruta += (await stat(join(raiz, ruta, 'index.html')).catch(() => null)) ? 'index.html' : 'landing-v2.html';
+  if (ruta.endsWith('/')) ruta += (await stat(join(raiz, ruta, 'index.html')).catch(() => null)) ? 'index.html' : 'landing.html';
   const archivo = resolve(join(raiz, ruta));
   if (!archivo.startsWith(raiz + sep)) { res.writeHead(403).end(); return; }
   try {
@@ -34,4 +34,4 @@ createServer(async (req, res) => {
     const p404 = join(raiz, '404.html');
     try { res.writeHead(404, { 'content-type': TIPOS['.html'] }); res.end(await readFile(p404)); } catch { res.end('404'); }
   }
-}).listen(puerto, '127.0.0.1', () => console.log(`Sirviendo ${raiz}\n→ http://localhost:${puerto}/landing-v2.html  (Ctrl+C para parar)`));
+}).listen(puerto, '127.0.0.1', () => console.log(`Sirviendo ${raiz}\n→ http://localhost:${puerto}/  (index.html o, si no hay, landing.html · Ctrl+C para parar)`));

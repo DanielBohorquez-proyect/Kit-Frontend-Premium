@@ -31,6 +31,9 @@
   .sv__paso h2{font-size:clamp(1.6rem,4vw,2.8rem)}
   .pie{padding:6rem var(--gutter);background:var(--tinta);color:var(--papel);display:grid;gap:3rem;justify-items:start}
   .pie .logo-anim{--logo-alto:clamp(80px,18vw,200px)}
+  .media-video video{width:100%;height:auto;display:block}
+  .campo.is-error input{outline:2px solid #c0392b}
+  .nota-final{margin:0;padding:.5rem var(--gutter) 2.5rem} /* espacio > --m-dist: su desplazamiento no alarga la página */
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -82,6 +85,23 @@
     <p class="cifra"><span data-contador="1250" id="contador">0</span> proyectos (cifra ficticia)</p>
     <p class="cifra"><span data-contador="4.8" data-decimales="1">0</span> de valoración (ficticia)</p>
   </section>
+
+  <!-- Núcleo de plantilla/base.html: vídeo (un formato roto no lo borra; todos rotos sí) y formulario -->
+  <section class="bloque" id="videos">
+    <div class="media-video"><video id="video-bueno" data-video muted playsinline loop poster="assets/optimizado/demo-poster.jpg" width="1280" height="720">
+      <source src="assets/optimizado/no-existe.webm" type="video/webm"><source src="assets/optimizado/demo-desktop.mp4" type="video/mp4"></video></div>
+    <div class="media-video"><video id="video-roto" data-video muted playsinline loop poster="assets/optimizado/demo-poster.jpg" width="1280" height="720">
+      <source src="assets/optimizado/no-existe.webm" type="video/webm"><source src="assets/optimizado/no-existe.mp4" type="video/mp4"></video></div>
+  </section>
+  <section class="bloque" id="contacto">
+    <form id="form-demo" data-endpoint="lead" data-gracias="#enviado" novalidate>
+      <div class="campo"><label for="f-email">Email (ficticio)</label> <input id="f-email" name="email" type="email" required> <span class="campo__error"></span></div>
+      <input type="text" name="web_site" tabindex="-1" autocomplete="off" hidden>
+      <label><input type="checkbox" name="rgpd"> Acepto la política de privacidad (demo)</label>
+      <button type="submit">Enviar</button>
+      <p class="form__estado" role="status"></p>
+    </form>
+  </section>
 </main>
 <footer class="pie" id="pie">
   <a class="logo-anim" id="logo-scroll" data-logo-anim="scroll" data-logo-trigger="#pie" href="#inicio" aria-label="Estudio Demo, volver arriba">
@@ -89,6 +109,7 @@
   </a>
   <p>Pie de la demo. Todo el contenido es ficticio.</p>
 </footer>
+<p class="nota-final" id="nota-final" data-reveal>Nota pegada al final de la página (su «top 90%» queda más allá del scroll máximo).</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js"></script>
@@ -96,14 +117,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/DrawSVGPlugin.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/MorphSVGPlugin.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js"></script>
-<script>
-  // Igual que plantilla/base.html: Lenis solo con ratón y sin movimiento reducido
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(pointer:fine)').matches && window.Lenis && window.gsap) {
-    gsap.registerPlugin(ScrollTrigger);
-    const lenis = new Lenis({ lerp: 0.1 }); lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
-  }
-</script>
+<!-- Núcleo JS real de plantilla/base.html (Lenis, vídeo, formularios); lo extrae probar-componentes.mjs -->
+<script src="assets/web/nucleo.js"></script>
 <script src="assets/kit/motion.js"></script>
 <script src="assets/kit/scroll-video.js"></script>
 <script src="assets/kit/logo-animado.js"></script>

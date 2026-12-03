@@ -47,7 +47,7 @@ function validar(file) {
       const apertura = bloque.slice(0, bloque.indexOf('>') + 1);
       const cuerpo = bloque.split(/<\/form>/i)[0];
       if (/name=["']rgpd["']/i.test(cuerpo) && !/\bdata-endpoint\s*=\s*["'][^"']+["']/i.test(apertura))
-        avisos.push(`Formulario sin data-endpoint (quedará en modo pruebas; tipo según API_CONTRACT.md): <form${apertura.slice(0, 70)}…`);
+        avisos.push(`Formulario sin data-endpoint (en local, modo pruebas; publicado, no enviará: tipo según API_CONTRACT.md): <form${apertura.slice(0, 70)}…`);
     }
     if (!/type=["']checkbox["'][^>]*name=["']rgpd["']|name=["']rgpd["'][^>]*type=["']checkbox["']/i.test(html))
       errores.push('Formulario sin checkbox RGPD (name="rgpd").');

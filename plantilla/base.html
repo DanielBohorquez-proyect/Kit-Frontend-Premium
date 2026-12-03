@@ -220,7 +220,11 @@ p{margin:0 0 1em;text-wrap:pretty}
     if (poster) { v.setAttribute('poster', poster); if (cont) cont.style.backgroundImage = `url("${poster}")`; }
     if (reducido) { v.removeAttribute('autoplay'); v.pause(); return; }
     v.muted = true;
-    v.addEventListener('error', () => v.remove(), true); // queda el poster de fondo
+    // Si fallan TODOS los formatos (el navegador solo llega al último <source> si fallan los anteriores) se OCULTA:
+    // queda el poster de fondo del contenedor y el hueco no cambia (borrarlo descuadra la página y los ScrollTrigger)
+    const fuentes = v.querySelectorAll('source'), ocultar = () => { v.style.visibility = 'hidden'; v.pause(); };
+    if (v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) ocultar(); // ya falló antes de que se cargara este script
+    else (fuentes[fuentes.length - 1] || v).addEventListener('error', ocultar);
     const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.15 });
     obs.observe(v);
   });
@@ -231,8 +235,8 @@ p{margin:0 0 1em;text-wrap:pretty}
   /* --- Formularios → endpoint INTERNO definido en API_CONTRACT.md (lo gestiona el Agente de Backend) ---
      · PROHIBIDO poner aquí URLs de webhooks de n8n, API keys o tokens: el navegador solo habla con el propio dominio.
      · Base del API: window.APP_API (la inyecta el backend) o <body data-api="..."> según el contrato. Tipo: form[data-endpoint="lead"].
-     · Modo pruebas (no envía nada; payload en consola y en window.__kitEnvios): localhost, 127.0.0.1, file:, window.APP_PRUEBAS
-       o si falta la base/endpoint del contrato. */
+     · Modo pruebas (no envía nada; payload en consola y en window.__kitEnvios): localhost, 127.0.0.1, file: o window.APP_PRUEBAS.
+     · Publicada sin base o sin endpoint: muestra el error (nunca finge un envío que no se ha hecho). */
   const API_BASE = (window.APP_API || document.body.dataset.api || '').trim();
   const modoPruebas = window.APP_PRUEBAS === true || location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   document.querySelectorAll('form[data-endpoint]').forEach((form) => {
@@ -263,10 +267,13 @@ p{margin:0 0 1em;text-wrap:pretty}
       const destino = form.dataset.gracias || 'gracias.html';
       btn.disabled = true; if (estado) estado.textContent = 'Enviando…';
       try {
-        if (modoPruebas || !API_BASE || !tipo) {
-          console.info(`[kit] Modo pruebas: NO se envía nada${!API_BASE || !tipo ? ' (falta la base o el endpoint de API_CONTRACT.md)' : ''}. Payload «${tipo}»:`, payload);
+        if (modoPruebas) {
+          console.info(`[kit] Modo pruebas: NO se envía nada. Payload «${tipo}»:`, payload);
           (window.__kitEnvios = window.__kitEnvios || []).push(payload); // para las pruebas automáticas (e2e)
           await new Promise((r) => setTimeout(r, 600));
+        } else if (!API_BASE || !tipo) {
+          console.error('[kit] Formulario sin base o sin endpoint de API_CONTRACT.md: no se ha enviado.');
+          throw new Error('sin endpoint');
         } else {
           const r = await fetch(API_BASE.replace(/\/?$/, '/') + tipo, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(window.APP_NONCE ? { 'X-WP-Nonce': window.APP_NONCE } : {}) }, body: JSON.stringify(payload), credentials: 'same-origin' });
           if (!r.ok) throw new Error(r.status);

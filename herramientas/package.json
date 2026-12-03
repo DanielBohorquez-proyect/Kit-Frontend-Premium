@@ -2,14 +2,7 @@
   "name": "kit-landings-herramientas",
   "private": true,
   "type": "module",
-  "description": "Pipeline del kit: validación, optimización de medios, QA visual y empaquetado para FTP.",
-  "scripts": {
-    "validar": "node validar-html.mjs",
-    "media": "node optimizar-media.mjs",
-    "qa": "node qa.mjs",
-    "nuevo": "node nuevo-cliente.mjs",
-    "dist": "node empaquetar.mjs"
-  },
+  "description": "Herramientas del kit (se ejecutan con node herramientas/<script>.mjs): validación, medios, QA, e2e, vista previa y exportación.",
   "dependencies": {
     "ffmpeg-static": "^5.3.0",
     "pdfjs-dist": "^5.7.284",

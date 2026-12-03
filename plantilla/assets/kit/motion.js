@@ -41,21 +41,27 @@
   }
   g.registerPlugin(ST, ...(window.SplitText ? [window.SplitText] : []));
 
+  // Inicio «top <pct> del viewport», sin pasar del scroll máximo: lo pegado al final de la página también aparece
+  // (con «top 90%» a secas nunca llega; con clamp() tampoco, y además deja sin revelar lo que ya se ve al cargar)
+  // Margen: la distancia del reveal (al subir a su sitio, el elemento deja de alargar la página y el scroll máximo baja
+  // eso; sin margen se rearma en bucle) + 24 px (Lenis y el navegador se paran unos píxeles antes del máximo teórico)
+  const inicio = (pct) => (self) => Math.min(ST.maxScroll(window) - T.dist - 24, self.trigger.getBoundingClientRect().top + scrollY - innerHeight * pct);
+
   // Utilidad para componentes propios: mismo patrón de apariciones
-  const alBajar = (trigger, { animar, colocar, rearmar, start = 'top 88%', ...extra }) =>
+  const alBajar = (trigger, { animar, colocar, rearmar, start = inicio(0.88), ...extra }) =>
     ST.create({ trigger, start, onEnter: animar, onEnterBack: colocar, onLeaveBack: rearmar, ...extra });
 
   // 1. Reveals (en lote: los que entran juntos se escalonan). Clase is-revelado = estado comprobable por e2e.mjs
   const yIni = (i, el) => (el.dataset.reveal === 'fade' ? 0 : T.dist);
   const marca = (els, si) => els.forEach((e) => e.classList.toggle('is-revelado', si));
   ST.batch('[data-reveal]:not([data-reveal="clip"])', {
-    start: 'top 90%',
+    start: inicio(0.9),
     onEnter: (els) => { marca(els, true); g.to(els, { opacity: 1, y: 0, duration: T.durM, ease: T.ease, stagger: T.stagger, overwrite: true }); },
     onEnterBack: (els) => { marca(els, true); g.set(els, { opacity: 1, y: 0, overwrite: true }); },
     onLeaveBack: (els) => { marca(els, false); g.set(els, { opacity: 0, y: yIni, overwrite: true }); },
   });
   ST.batch('[data-reveal="clip"]', {
-    start: 'top 85%',
+    start: inicio(0.85),
     onEnter: (els) => { marca(els, true); g.to(els, { clipPath: 'inset(0% 0 0 0)', duration: T.durL, ease: T.ease, stagger: T.stagger, overwrite: true }); },
     onEnterBack: (els) => { marca(els, true); g.set(els, { clipPath: 'inset(0% 0 0 0)', overwrite: true }); },
     onLeaveBack: (els) => { marca(els, false); g.set(els, { clipPath: 'inset(100% 0 0 0)', overwrite: true }); },
@@ -92,7 +98,7 @@
     const pinta = () => { el.textContent = fmt(o.v, dec); };
     pinta();
     alBajar(el, {
-      start: 'top 90%', refreshPriority: -1,
+      start: inicio(0.9), refreshPriority: -1,
       animar: () => g.to(o, { v: fin, duration: T.durL * 1.6, ease: 'power2.out', onUpdate: pinta, overwrite: true }),
       colocar: () => { g.killTweensOf(o); o.v = fin; pinta(); },
       rearmar: () => { g.killTweensOf(o); o.v = 0; pinta(); },
@@ -107,5 +113,5 @@
     el.addEventListener('pointerleave', () => { x(0); y(0); });
   });
 
-  window.KIT_MOTION = { T, reducido, activo: true, alBajar };
+  window.KIT_MOTION = { T, reducido, activo: true, alBajar, inicio };
 })();
