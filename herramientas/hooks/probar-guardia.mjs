@@ -42,7 +42,9 @@ caso(true, 'git push a rama ajena', motivoComando('git push origin feat/backend-
 caso(true, 'git push --all', motivoComando('git push --all origin'));
 caso(true, 'git -C ruta push origin main', motivoComando(`git -C "${P}" push origin main`));
 caso(false, 'git push -u origin feat/frontend-hero', motivoComando('git push -u origin feat/frontend-hero'));
-caso(false, 'git push origin fix/frontend-menu', motivoComando('git push origin fix/frontend-menu'));
+caso(false, 'git push a mi rama con 2>&1 | Select-Object', motivoComando('git push -u origin fix/frontend-menu 2>&1 | Select-Object -Last 3'));
+caso(true, 'git push origin main 2>&1', motivoComando('git push origin main 2>&1'));
+caso(false, 'git push origin fix/frontend-menu',motivoComando('git push origin fix/frontend-menu'));
 caso(false, 'git add + commit + push a mi rama (en rama propia)', motivoComando('git add frontend && git push -u origin chore/frontend-limpieza', KIT));
 
 // Escrituras por shell

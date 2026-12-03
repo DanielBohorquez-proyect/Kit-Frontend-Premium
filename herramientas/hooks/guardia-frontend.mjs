@@ -51,7 +51,7 @@ const partirArgs = (s) => (s.match(/"[^"]*"|'[^']*'|\S+/g) || []).map((t) => t.r
 export function motivoComando(cmd, cwd = process.cwd()) {
   if (/^\s*node\s+(?:"[^"]*[\\/])?(?:[^\s"]*[\\/])?herramientas[\\/]exportar-proyecto\.mjs\b[^;&|\n]*$/i.test(cmd)) return null;
   for (const tramo of cmd.split(/&&|\|\||;|\n|\|/)) {
-    const g = tramo.match(/\bgit\b(.*)$/i); if (!g) continue;
+    const g = tramo.replace(/(?:^|\s)\d*>>?\s*\S+/g, ' ').match(/\bgit\b(.*)$/i); if (!g) continue; // sin redirecciones (2>&1, > log)
     const args = partirArgs(g[1]);
     let dir = cwd; const resto = [];
     for (let i = 0; i < args.length; i++) {
