@@ -1,0 +1,36 @@
+/* ============================================================
+   MOTION SYSTEM DEL KIT (skill landing-motion-system)
+   Tokens de movimiento + estados iniciales de los efectos de motion.js.
+   La personalidad la decide la dirección de arte: <body data-motion="sobrio|editorial|energico|lujo">.
+   Sin JS o con movimiento reducido, todo el contenido queda visible.
+   ============================================================ */
+:root{
+  --m-dur-s:.45s;          /* microinteracciones, hover, view transitions */
+  --m-dur-m:.9s;           /* reveals de bloques */
+  --m-dur-l:1.25s;         /* titulares, efecto firma */
+  --m-dist:28px;           /* desplazamiento de los reveals */
+  --m-stagger:.08;         /* segundos entre elementos de un grupo */
+  --m-ease:cubic-bezier(.16,1,.3,1);  /* CSS */
+  --m-ease-gsap:expo.out;             /* el mismo carácter en GSAP */
+}
+[data-motion="sobrio"]{--m-dur-m:.75s;--m-dur-l:1s;--m-dist:16px;--m-stagger:.06;--m-ease:cubic-bezier(.22,1,.36,1);--m-ease-gsap:power3.out}
+[data-motion="energico"]{--m-dur-s:.35s;--m-dur-m:.65s;--m-dur-l:.9s;--m-dist:44px;--m-stagger:.05;--m-ease:cubic-bezier(.34,1.4,.64,1);--m-ease-gsap:back.out(1.4)}
+[data-motion="lujo"]{--m-dur-s:.6s;--m-dur-m:1.2s;--m-dur-l:1.8s;--m-dist:20px;--m-stagger:.12;--m-ease:cubic-bezier(.19,1,.22,1);--m-ease-gsap:expo.out}
+/* editorial = valores por defecto */
+
+/* Estados iniciales (solo con JS: .js en <html>) */
+.js [data-reveal]{opacity:0;transform:translateY(var(--m-dist))}
+.js [data-reveal="fade"]{transform:none}
+.js [data-reveal="clip"]{opacity:1;transform:none;clip-path:inset(100% 0 0 0)}
+.sl-mask{padding-bottom:.2em;margin-bottom:-.2em}   /* SplitText mask:'lines' sin cortar descendentes */
+[data-contador]{font-variant-numeric:tabular-nums;display:inline-block;text-align:end}
+[data-magnetico]{will-change:transform}
+
+/* View Transitions entre páginas del mismo sitio (Chrome/Edge/Safari 18+; el resto navega normal) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:var(--m-dur-s);animation-timing-function:var(--m-ease)}
+
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  .js [data-reveal]{opacity:1;transform:none;clip-path:none}
+}

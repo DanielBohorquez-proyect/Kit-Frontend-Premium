@@ -1,0 +1,22 @@
+/* ============================================================
+   VÍDEO QUE AVANZA CON EL SCROLL (skill landing-scroll-video)
+   La sección mide --sv-alto (en svh) y la escena se queda fija (sticky) mientras se recorre.
+   Sin JS o con movimiento reducido: imagen fija + textos apilados (.sv--estatico).
+   ============================================================ */
+.sv{position:relative;--sv-alto:300;--sv-fondo:#0b0b0b;background:var(--sv-fondo)}
+.js .sv:not(.sv--estatico){height:calc(var(--sv-alto) * 1svh)}
+.sv__escena{position:relative;overflow:clip;background:var(--sv-fondo)}
+.js .sv:not(.sv--estatico) .sv__escena{position:sticky;top:0;height:100svh}
+.sv__poster,.sv__lienzo{display:block;width:100%;height:100%;object-fit:cover}
+.sv__poster{aspect-ratio:16/9}
+.js .sv:not(.sv--estatico) .sv__poster,.js .sv:not(.sv--estatico) .sv__lienzo{position:absolute;inset:0;aspect-ratio:auto}
+.sv__lienzo{opacity:0;transition:opacity .4s}
+.sv.is-listo .sv__lienzo{opacity:1}
+.sv[data-ajuste="contain"] .sv__poster{object-fit:contain}
+/* Pasos de texto: en modo scroll se superponen y aparecen por tramos; en estático, apilados */
+.sv__pasos{position:relative;z-index:1;display:grid;gap:2rem;padding:clamp(2rem,6vw,4rem) var(--gutter,1.25rem)}
+.js .sv:not(.sv--estatico) .sv__pasos{position:absolute;inset:auto 0 0;padding-top:clamp(6rem,30svh,14rem);padding-bottom:clamp(2.5rem,8svh,5rem);background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,.25) 60%,transparent)} /* velo solo en la zona del texto */
+.js .sv:not(.sv--estatico) .sv__paso{grid-area:1/1;opacity:0;transform:translateY(16px);transition:opacity var(--m-dur-s,.45s) var(--m-ease,ease),transform var(--m-dur-s,.45s) var(--m-ease,ease);pointer-events:none}
+.js .sv:not(.sv--estatico) .sv__paso.is-activo{opacity:1;transform:none;pointer-events:auto}
+.sv__paso{max-width:34rem}
+@media (prefers-reduced-motion:reduce){.sv__paso{transition:none!important}}

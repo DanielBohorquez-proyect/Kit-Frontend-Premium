@@ -1,0 +1,26 @@
+# Repo PÚBLICO en GitHub: nada confidencial mío ni de clientes
+clientes/
+_traspaso-backend/
+ESTADO_PROYECTO.md
+
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Dependencias y entornos
+node_modules/
+__pycache__/
+.venv/
+
+# Salidas generadas (QA, builds)
+herramientas/salida/
+dist/
+
+# Ajustes locales de Claude Code (por usuario)
+.claude/settings.local.json
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

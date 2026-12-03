@@ -1,0 +1,13 @@
+/* ============================================================
+   LOGO ANIMADO (skill landing-logo-animado)
+   La entrada parte oculta solo con JS; si algo falla, el logo aparece igualmente a los 2,5 s.
+   ============================================================ */
+.logo-anim{display:inline-flex;align-items:center;gap:.6em;color:inherit;text-decoration:none}
+.logo-anim svg{display:block;height:var(--logo-alto,40px);width:auto;overflow:visible}
+.js [data-logo-anim="intro"] svg,.js [data-logo-anim="intro"] .la-nombre{visibility:hidden;animation:la-seguro 0s 2.5s forwards}
+@keyframes la-seguro{to{visibility:visible}}
+.la-nombre{display:inline-block;font:inherit;white-space:nowrap}
+[data-morph-destino]{display:none}
+@media (prefers-reduced-motion:reduce){
+  .js [data-logo-anim="intro"] svg,.js [data-logo-anim="intro"] .la-nombre{visibility:visible;animation:none}
+}

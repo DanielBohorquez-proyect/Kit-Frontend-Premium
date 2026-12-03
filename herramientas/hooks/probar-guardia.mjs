@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+// Pruebas del hook guardia-frontend.mjs: funciones + ejecución real como hook (stdin JSON → exit 2 si bloquea).
+// Uso: node herramientas/hooks/probar-guardia.mjs
+import { motivoRuta, motivoComando, BASE_CLIENTES } from './guardia-frontend.mjs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { resolve, dirname } from 'node:path';
+
+const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const P = BASE_CLIENTES + '\\landing-PRUEBA';
+let fallos = 0;
+const caso = (bloquea, desc, motivo) => { const ok = bloquea === !!motivo; if (!ok) fallos++; console.log(`${ok ? '✓' : '✗'} ${bloquea ? 'bloquea' : 'permite'}: ${desc}${ok ? '' : `  → ${motivo || 'permitido'}`}`); };
+
+// Rutas
+caso(false, 'Edit en /frontend', motivoRuta(P + '\\frontend\\landing.html'));
+caso(false, 'Edit en assets de /frontend', motivoRuta(P + '\\frontend\\assets\\web\\app.css'));
+caso(false, 'HANDOFF.md en la raíz', motivoRuta(P + '\\HANDOFF.md'));
+caso(true, 'Edit en /backend', motivoRuta(P + '\\backend\\escudo.js'));
+caso(true, 'API_CONTRACT.md (es del backend)', motivoRuta(P + '\\API_CONTRACT.md'));
+caso(true, '.github/workflows', motivoRuta(P + '\\.github\\workflows\\deploy.yml'));
+caso(true, '.github dentro de /frontend', motivoRuta(P + '\\frontend\\.github\\x.yml'));
+caso(true, 'PHP dentro de /frontend', motivoRuta(P + '\\frontend\\plugin.php'));
+caso(true, 'README de la raíz del repo', motivoRuta(P + '\\README.md'));
+caso(true, 'kit: _wp de un cliente',motivoRuta(KIT + '\\clientes\\landing-DEMO\\_wp\\includes\\escudo.php'));
+caso(true, 'kit: _fuentes/n8n de un cliente',motivoRuta(KIT + '\\clientes\\landing-DEMO\\_fuentes\\n8n\\01-PROMPT.md'));
+caso(true, 'kit: wp-export', motivoRuta(KIT + '\\clientes\\landing-DEMO\\wp-export\\LEEME.md'));
+caso(true, 'kit: _traspaso-backend', motivoRuta(KIT + '\\_traspaso-backend\\LEEME.md'));
+caso(false, 'kit: sitio.css', motivoRuta(KIT + '\\clientes\\landing-DEMO\\assets\\web\\sitio.css'));
+caso(false, 'kit: HANDOFF.md de un cliente',motivoRuta(KIT + '\\clientes\\landing-DEMO\\HANDOFF.md'));
+caso(false, 'kit: CLAUDE.md', motivoRuta(KIT + '\\CLAUDE.md'));
+caso(false, 'ruta relativa en el kit', motivoRuta('clientes/landing-DEMO/_parciales/header.html', KIT));
+
+// Git
+caso(true, 'git push origin main', motivoComando('git push origin main'));
+caso(true, 'git push origin HEAD:main', motivoComando('git push origin HEAD:main'));
+caso(true, 'git push (sin rama)', motivoComando('git push'));
+caso(true, 'git push origin (sin rama)', motivoComando('git push origin'));
+caso(true, 'git push --force a mi rama', motivoComando('git push --force origin feat/frontend-hero'));
+caso(true, 'git push -f', motivoComando('git push -f origin fix/frontend-x'));
+caso(true, 'git push +rama', motivoComando('git push origin +feat/frontend-x'));
+caso(true, 'git push a rama ajena', motivoComando('git push origin feat/backend-api'));
+caso(true, 'git push --all', motivoComando('git push --all origin'));
+caso(true, 'git -C ruta push origin main', motivoComando(`git -C "${P}" push origin main`));
+caso(false, 'git push -u origin feat/frontend-hero', motivoComando('git push -u origin feat/frontend-hero'));
+caso(false, 'git push origin fix/frontend-menu', motivoComando('git push origin fix/frontend-menu'));
+caso(false, 'git add + commit + push a mi rama (en rama propia)', motivoComando('git add frontend && git push -u origin chore/frontend-limpieza', KIT));
+
+// Escrituras por shell
+caso(true, 'Remove-Item en backend', motivoComando(`Remove-Item "${P}\\backend\\x.js"`, KIT));
+caso(true, 'Set-Content en .github (cwd en el proyecto)', motivoComando('Set-Content .github/workflows/x.yml "a"', P));
+caso(true, 'cp a un .php', motivoComando('cp a.txt plugin.php', KIT));
+caso(true, 'Out-File en _wp del kit', motivoComando('"x" | Out-File clientes/landing-DEMO/_wp/a.txt', KIT));
+caso(false, 'leer backend (cat)', motivoComando(`cat "${P}\\backend\\x.js"`, KIT));
+caso(false, 'qa.mjs', motivoComando('node herramientas/qa.mjs clientes/landing-DEMO/landing-v2.html', KIT));
+caso(false, 'exportar-proyecto.mjs', motivoComando('node herramientas/exportar-proyecto.mjs clientes/landing-PRUEBA', KIT));
+
+// Ejecución real como hook
+const hook = (entrada) => spawnSync(process.execPath, [resolve(KIT, 'herramientas/hooks/guardia-frontend.mjs')], { input: JSON.stringify(entrada), encoding: 'utf8' }).status;
+caso(true, '[hook] Write en backend → exit 2', hook({ tool_name: 'Write', tool_input: { file_path: P + '\\backend\\a.js' }, cwd: KIT }) === 2 ? 'x' : null);
+caso(true, '[hook] PowerShell git push origin main → exit 2', hook({ tool_name: 'PowerShell', tool_input: { command: 'git push origin main' }, cwd: KIT }) === 2 ? 'x' : null);
+caso(false, '[hook] Edit en frontend → exit 0', hook({ tool_name: 'Edit', tool_input: { file_path: P + '\\frontend\\a.html' }, cwd: KIT }) === 0 ? null : 'x');
+caso(false, '[hook] Read no se evalúa → exit 0', hook({ tool_name: 'Read', tool_input: { file_path: P + '\\backend\\a.js' }, cwd: KIT }) === 0 ? null : 'x');
+
+console.log(fallos ? `\n✗ ${fallos} fallo(s)` : '\n✓ Todas las pruebas pasan');
+process.exit(fallos ? 1 : 0);

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ============================================================
+     PLANTILLA BASE DEL KIT — mobile-first, sin build.
+     Sustituir todo lo marcado {{…}}. Secciones en plantilla/componentes/.
+     ============================================================ -->
+<title>{{TITULO ≤ 60}}</title>
+<meta name="description" content="{{DESCRIPCION ≤ 155}}">
+<!-- Tráfico de pago: <meta name="robots" content="noindex, nofollow"> -->
+<link rel="canonical" href="{{URL_FINAL}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{TITULO}}">
+<meta property="og:description" content="{{DESCRIPCION}}">
+<meta property="og:image" content="{{assets/optimizado/og.jpg}}">
+<meta name="theme-color" content="#F7F4EE">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family={{FUENTE_DISPLAY}}&family={{FUENTE_TEXTO}}&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.css">
+<!-- Componentes del kit (nuevo-cliente.mjs copia plantilla/assets/kit/ al cliente). motion = siempre. -->
+<link rel="stylesheet" href="assets/kit/motion.css">
+<!-- Si la dirección de arte los elige: assets/kit/scroll-video.css · assets/kit/logo-animado.css -->
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfessionalService","name":"{{NOMBRE}}","url":"{{URL_FINAL}}","telephone":"{{TELEFONO}}","email":"{{EMAIL}}","areaServed":"ES"}
+</script>
+
+<style>
+/* ---------- 1. TOKENS (los define la dirección de arte) ---------- */
+:root{
+  --c-papel:#F7F4EE; --c-papel-2:#EFEAE1; --c-tinta:#1A1433; --c-tinta-2:#4A4560;
+  --c-acento:#FCBD6B; --c-acento-tinta:#1A1433; --c-suave:#BBE1F8; --c-linea:rgba(26,20,51,.14);
+  --f-display:"Fraunces", Georgia, serif; --f-texto:"Hanken Grotesk", system-ui, sans-serif;
+  --fs-h1:clamp(2.5rem, 8.4vw, 7rem); --fs-h2:clamp(2rem, 5.6vw, 4.25rem); --fs-h3:clamp(1.25rem, 2.2vw, 1.6rem);
+  --fs-lead:clamp(1.125rem, 1.6vw, 1.375rem); --fs-base:1.0625rem; --fs-mini:.8125rem;
+  --gutter:clamp(1.25rem, 5vw, 4rem); --max:1360px; --sec:clamp(5rem, 12vw, 10rem);
+  --radio:4px; --ease:cubic-bezier(.16,1,.3,1); --header-h:72px;
+}
+/* ---------- 2. RESET ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:var(--header-h)}
+body{margin:0;background:var(--c-papel);color:var(--c-tinta);font:400 var(--fs-base)/1.65 var(--f-texto);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+img,video,svg{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--c-tinta);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ---------- 3. TIPOGRAFÍA Y RETÍCULA ---------- */
+h1,h2,h3{font-family:var(--f-display);font-weight:400;letter-spacing:-.025em;line-height:1.02;margin:0;text-wrap:balance;font-optical-sizing:auto}
+h1{font-size:var(--fs-h1)} h2{font-size:var(--fs-h2)} h3{font-size:var(--fs-h3);line-height:1.2;letter-spacing:-.01em}
+p{margin:0 0 1em;text-wrap:pretty}
+.lead{font-size:var(--fs-lead);line-height:1.5;color:var(--c-tinta-2);max-width:38ch}
+.eyebrow{display:inline-flex;gap:.75em;align-items:center;font:500 var(--fs-mini)/1 var(--f-texto);letter-spacing:.14em;text-transform:uppercase;color:var(--c-tinta-2)}
+.eyebrow::before{content:"";width:2.25rem;height:1px;background:currentColor}
+.contenedor{width:100%;max-width:var(--max);margin-inline:auto;padding-inline:var(--gutter)}
+.seccion{padding-block:var(--sec)}
+/* ---------- 4. BOTONES ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;min-height:52px;padding:.9em 1.6em;border-radius:999px;border:1px solid var(--c-tinta);font-weight:600;text-decoration:none;cursor:pointer;transition:background .4s var(--ease),color .4s var(--ease),transform .4s var(--ease)}
+.btn--primario{background:var(--c-tinta);color:var(--c-papel)}
+.btn--primario:hover{background:var(--c-acento);color:var(--c-acento-tinta);border-color:var(--c-acento)}
+.btn--linea{background:transparent}
+.btn--linea:hover{background:var(--c-tinta);color:var(--c-papel)}
+.btn .flecha{transition:transform .4s var(--ease)} .btn:hover .flecha{transform:translateX(4px)}
+.enlace{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s var(--ease)}
+.enlace:hover{background-size:100% 1px}
+/* ---------- 5. HEADER + MENÚ OVERLAY ---------- */
+.header{position:fixed;inset:0 0 auto;z-index:50;height:var(--header-h);display:flex;align-items:center;transition:background .4s,box-shadow .4s,transform .5s var(--ease)}
+.header.is-scrolled{background:color-mix(in srgb,var(--c-papel) 88%,transparent);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--c-linea)}
+.header.is-oculto{transform:translateY(-100%)}
+.header__inner{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.header__logo img{height:36px;width:auto;mix-blend-mode:multiply}
+.header__nav{display:none}
+.header__acciones{display:flex;align-items:center;gap:.5rem}
+.header__cta{display:none}
+.menu-btn{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;min-width:44px;padding:0 .9rem;border:1px solid var(--c-linea);border-radius:999px;background:transparent;cursor:pointer;font-weight:600}
+.menu-btn__lineas{width:18px;height:10px;position:relative}
+.menu-btn__lineas::before,.menu-btn__lineas::after{content:"";position:absolute;left:0;right:0;height:1.5px;background:currentColor;transition:transform .5s var(--ease),top .5s var(--ease)}
+.menu-btn__lineas::before{top:0}.menu-btn__lineas::after{top:8px}
+.menu-abierto .menu-btn__lineas::before{top:4px;transform:rotate(45deg)}
+.menu-abierto .menu-btn__lineas::after{top:4px;transform:rotate(-45deg)}
+@media (min-width:1024px){
+  .header__nav{display:flex;gap:2rem;font-weight:500}
+  .header__nav a{text-decoration:none;position:relative;padding-block:.5rem}
+  .header__nav a.is-activo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor}
+  .header__cta{display:inline-flex;min-height:44px;padding:.6em 1.2em}
+}
+.menu{position:fixed;inset:0;z-index:45;background:var(--c-tinta);color:var(--c-papel);clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .9s var(--ease),visibility 0s .9s;overflow-y:auto;overscroll-behavior:contain}
+.menu-abierto .menu{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .9s var(--ease)}
+.menu-abierto .header{color:var(--c-papel);background:transparent;box-shadow:none;backdrop-filter:none}
+.menu-abierto .header__logo img{filter:brightness(0) invert(1);mix-blend-mode:normal}
+.menu-abierto .menu-btn{border-color:rgba(255,255,255,.3)}
+.menu__inner{padding-top:calc(var(--header-h) + 2rem);padding-bottom:3rem;display:grid;gap:3rem}
+.menu__lista{list-style:none;margin:0;padding:0;counter-reset:m}
+.menu__lista>li{border-bottom:1px solid rgba(255,255,255,.12);counter-increment:m}
+.menu__lista>li>a{display:flex;align-items:baseline;gap:1rem;padding:.7rem 0;text-decoration:none;font:400 clamp(1.75rem,6vw,3.5rem)/1.1 var(--f-display);letter-spacing:-.02em}
+.menu__lista>li>a::before{content:"0" counter(m);font:500 var(--fs-mini) var(--f-texto);letter-spacing:.1em;opacity:.5;min-width:2.2em}
+.menu__lista>li>a:hover{color:var(--c-acento)}
+.menu__sub{list-style:none;margin:0 0 1rem 3.2em;padding:0;display:grid;gap:.35rem}
+.menu__sub a{text-decoration:none;opacity:.75;display:inline-block;padding:.3rem 0}
+.menu__sub a:hover{opacity:1;color:var(--c-acento)}
+.menu__pie{display:grid;gap:1rem;align-content:start;color:rgba(255,255,255,.75)}
+.menu__pie a{text-decoration:none}
+@media (min-width:1024px){.menu__inner{grid-template-columns:1.6fr 1fr;align-items:start}}
+/* ---------- 6. REVEALS: estados y tokens de movimiento en assets/kit/motion.css (skill landing-motion-system) ---------- */
+.linea-mascara{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.linea-mascara>span{display:block}
+/* ---------- 7. VÍDEO ---------- */
+.media-video{position:relative;overflow:hidden;background:var(--c-papel-2) center/cover no-repeat}
+.media-video video{width:100%;height:100%;object-fit:cover}
+/* ---------- 8. FORMULARIO ---------- */
+.form{display:grid;gap:1rem}
+.campo{display:grid;gap:.4rem}
+.campo label{font-weight:600;font-size:.9375rem}
+.campo input,.campo textarea{width:100%;min-height:52px;padding:.85rem 1rem;font-size:1rem;border:1px solid var(--c-linea);border-radius:var(--radio);background:#fff;transition:border-color .3s,box-shadow .3s}
+.campo textarea{min-height:120px;resize:vertical}
+.campo input:focus,.campo textarea:focus{outline:none;border-color:var(--c-tinta);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-acento) 45%,transparent)}
+.campo.is-error input{border-color:#B3261E}
+.campo__error{color:#B3261E;font-size:.875rem;min-height:1.2em}
+.rgpd{display:flex;gap:.75rem;align-items:flex-start;font-size:.9375rem;line-height:1.5;cursor:pointer;padding:.25rem 0}
+.rgpd input{width:22px;height:22px;flex:none;margin-top:.1rem;accent-color:var(--c-tinta)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form button[disabled]{opacity:.45;cursor:not-allowed}
+.form__estado{font-weight:600;min-height:1.5em}
+/* ---------- 9. MODAL LEGAL ---------- */
+.legal{border:0;padding:0;max-width:min(760px,92vw);max-height:86vh;border-radius:8px;background:var(--c-papel);color:var(--c-tinta)}
+.legal::backdrop{background:rgba(10,8,20,.55);backdrop-filter:blur(4px)}
+.legal__inner{padding:clamp(1.5rem,4vw,3rem);overflow:auto;max-height:86vh}
+.legal h2{font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:1rem}
+.legal h3{font-family:var(--f-texto);font-weight:700;font-size:1rem;margin:1.5rem 0 .4rem;letter-spacing:0}
+.legal__cerrar{position:sticky;top:0;float:right;min-width:44px;min-height:44px;border:0;background:var(--c-papel);font-size:1.5rem;cursor:pointer}
+/* ---------- 10. MOVIMIENTO REDUCIDO ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* {{CSS DE COMPONENTES AQUÍ}} */
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="sr-only" href="#contenido">Saltar al contenido</a>
+
+<!-- COMPONENTE: header (ver componentes/header-menu.html) -->
+<!-- COMPONENTE: menú overlay -->
+
+<main id="contenido">
+  <!-- {{SECCIONES desde plantilla/componentes/}} -->
+</main>
+
+<!-- COMPONENTE: footer-legal -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js"></script>
+<script>
+/* ============================================================
+   NÚCLEO JS DEL KIT
+   ============================================================ */
+(() => {
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esMovil = () => matchMedia('(max-width: 767px)').matches;
+  const hayGSAP = typeof gsap !== 'undefined';
+  if (hayGSAP) gsap.registerPlugin(ScrollTrigger, ...(typeof SplitText !== 'undefined' ? [SplitText] : []));
+
+  /* --- Smooth scroll (solo desktop; en táctil scroll nativo) --- */
+  let lenis = null;
+  if (!reducido && typeof Lenis !== 'undefined' && matchMedia('(pointer:fine)').matches) {
+    lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    if (hayGSAP) { lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
+    else { const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
+  }
+  const irA = (destino) => { const el = document.querySelector(destino); if (!el) return; lenis ? lenis.scrollTo(el, { offset: -parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) }) : el.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth' }); };
+
+  /* --- Header: estado al scroll, ocultar al bajar, sección activa --- */
+  const header = document.querySelector('.header');
+  let ultimoY = 0;
+  const alScroll = () => {
+    const y = scrollY;
+    header?.classList.toggle('is-scrolled', y > 20);
+    header?.classList.toggle('is-oculto', y > 400 && y > ultimoY && !document.body.classList.contains('menu-abierto'));
+    ultimoY = y;
+  };
+  addEventListener('scroll', alScroll, { passive: true }); alScroll();
+  const enlacesNav = [...document.querySelectorAll('[data-nav] a[href^="#"]')];
+  const obsSec = new IntersectionObserver((ents) => ents.forEach((e) => {
+    if (e.isIntersecting) enlacesNav.forEach((a) => a.classList.toggle('is-activo', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('main section[id]').forEach((s) => obsSec.observe(s));
+
+  /* --- Menú overlay accesible --- */
+  const btnMenu = document.querySelector('.menu-btn');
+  const menu = document.getElementById('menu');
+  const abrir = (si) => {
+    document.body.classList.toggle('menu-abierto', si);
+    btnMenu?.setAttribute('aria-expanded', si);
+    btnMenu?.querySelector('.menu-btn__txt') && (btnMenu.querySelector('.menu-btn__txt').textContent = si ? 'Cerrar' : 'Menú');
+    menu?.toggleAttribute('inert', !si);
+    si ? lenis?.stop() : lenis?.start();
+    document.documentElement.style.overflow = si ? 'hidden' : '';
+    if (si) setTimeout(() => menu?.querySelector('a')?.focus(), 300);
+  };
+  menu?.setAttribute('inert', '');
+  btnMenu?.addEventListener('click', () => abrir(!document.body.classList.contains('menu-abierto')));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('menu-abierto')) { abrir(false); btnMenu?.focus(); } });
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const h = a.getAttribute('href'); if (h.length < 2 || !document.querySelector(h)) return;
+    e.preventDefault(); const estabaAbierto = document.body.classList.contains('menu-abierto');
+    if (estabaAbierto) abrir(false);
+    setTimeout(() => irA(h), estabaAbierto ? 450 : 0);
+  }));
+
+  /* --- VideoManager: poster móvil, play solo en viewport, fallback a poster --- */
+  document.querySelectorAll('video[data-video]').forEach((v) => {
+    const cont = v.closest('.media-video');
+    const poster = esMovil() && v.dataset.posterMovil ? v.dataset.posterMovil : v.getAttribute('poster');
+    if (poster) { v.setAttribute('poster', poster); if (cont) cont.style.backgroundImage = `url("${poster}")`; }
+    if (reducido) { v.removeAttribute('autoplay'); v.pause(); return; }
+    v.muted = true;
+    v.addEventListener('error', () => v.remove(), true); // queda el poster de fondo
+    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.15 });
+    obs.observe(v);
+  });
+
+  /* --- Reveals, titulares por líneas, parallax, contadores y magnético: assets/kit/motion.js --- */
+  window.KIT = { lenis, reducido, esMovil };
+
+  /* --- Formularios → endpoint INTERNO definido en API_CONTRACT.md (lo gestiona el Agente de Backend) ---
+     · PROHIBIDO poner aquí URLs de webhooks de n8n, API keys o tokens: el navegador solo habla con el propio dominio.
+     · Base del API: window.APP_API (la inyecta el backend) o <body data-api="..."> según el contrato. Tipo: form[data-endpoint="lead"].
+     · Modo pruebas (no envía nada; payload en consola y en window.__kitEnvios): localhost, 127.0.0.1, file:, window.APP_PRUEBAS
+       o si falta la base/endpoint del contrato. */
+  const API_BASE = (window.APP_API || document.body.dataset.api || '').trim();
+  const modoPruebas = window.APP_PRUEBAS === true || location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  document.querySelectorAll('form[data-endpoint]').forEach((form) => {
+    const t0 = Date.now();
+    const btn = form.querySelector('[type=submit]');
+    const rgpd = form.querySelector('input[name=rgpd]');
+    const estado = form.querySelector('.form__estado');
+    const sync = () => { if (btn) btn.disabled = !rgpd?.checked; };
+    rgpd?.addEventListener('change', sync); sync();
+    const validar = () => {
+      let ok = true;
+      form.querySelectorAll('[required]').forEach((c) => {
+        const campo = c.closest('.campo'); if (!campo) return;
+        const err = campo.querySelector('.campo__error');
+        let msg = '';
+        if (!c.value.trim()) msg = 'Este campo es obligatorio.';
+        else if (c.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.value)) msg = 'Revise el email.';
+        else if (c.type === 'tel' && c.value.replace(/\D/g, '').length < 9) msg = 'Revise el teléfono.';
+        campo.classList.toggle('is-error', !!msg); if (err) err.textContent = msg; if (msg) ok = false;
+      });
+      return ok;
+    };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!validar() || !rgpd?.checked) { form.querySelector('.is-error input, .is-error textarea')?.focus(); return; }
+      const tipo = form.dataset.endpoint;
+      const payload = { tipo, ...Object.fromEntries(new FormData(form)), t_form: Date.now() - t0, origen: location.href.split(/[?#]/)[0], utm: location.search.slice(1) };
+      const destino = form.dataset.gracias || 'gracias.html';
+      btn.disabled = true; if (estado) estado.textContent = 'Enviando…';
+      try {
+        if (modoPruebas || !API_BASE || !tipo) {
+          console.info(`[kit] Modo pruebas: NO se envía nada${!API_BASE || !tipo ? ' (falta la base o el endpoint de API_CONTRACT.md)' : ''}. Payload «${tipo}»:`, payload);
+          (window.__kitEnvios = window.__kitEnvios || []).push(payload); // para las pruebas automáticas (e2e)
+          await new Promise((r) => setTimeout(r, 600));
+        } else {
+          const r = await fetch(API_BASE.replace(/\/?$/, '/') + tipo, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(window.APP_NONCE ? { 'X-WP-Nonce': window.APP_NONCE } : {}) }, body: JSON.stringify(payload), credentials: 'same-origin' });
+          if (!r.ok) throw new Error(r.status);
+        }
+        if (typeof gtag === 'function') gtag('event', 'generate_lead');
+        location.href = destino;
+      } catch (err) {
+        if (estado) estado.textContent = 'No se ha podido enviar. Inténtelo de nuevo o llámenos.';
+        btn.disabled = false;
+      }
+    });
+  });
+
+  /* --- Modales legales (<dialog>) --- */
+  document.querySelectorAll('[data-legal]').forEach((a) => a.addEventListener('click', (e) => {
+    const d = document.getElementById(a.dataset.legal); if (!d) return;
+    e.preventDefault(); d.showModal(); lenis?.stop();
+  }));
+  document.querySelectorAll('dialog.legal').forEach((d) => {
+    d.addEventListener('close', () => lenis?.start());
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    d.querySelector('.legal__cerrar')?.addEventListener('click', () => d.close());
+  });
+  /* {{JS DE COMPONENTES AQUÍ}} */
+})();
+</script>
+<script src="assets/kit/motion.js"></script>
+<!-- Si la dirección de arte los elige (ver plantilla/componentes/README.md):
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/DrawSVGPlugin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/MorphSVGPlugin.min.js"></script>
+<script src="assets/kit/logo-animado.js"></script>
+<script src="assets/kit/scroll-video.js"></script> -->
+
+</body>
+</html>

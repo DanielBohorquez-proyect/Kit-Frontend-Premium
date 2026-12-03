@@ -1,0 +1,113 @@
+#!/usr/bin/env node
+// Prueba de los componentes de movimiento del kit (plantilla/assets/kit/: motion, scroll-video, logo-animado)
+// con la demo ficticia plantilla/componentes/demo.html, en Chromium y WebKit, móvil y escritorio,
+// y con movimiento reducido. Genera su propia secuencia de prueba (ffmpeg testsrc2 → optimizar-media).
+// Uso: node herramientas/probar-componentes.mjs [--solo=chromium|webkit]
+// Salida: herramientas/salida/_componentes/ (página servida + capturas en capturas/)
+import { chromium, webkit, devices } from 'playwright';
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, rmSync, cpSync, copyFileSync } from 'node:fs';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import ffmpegPath from 'ffmpeg-static';
+
+const HERR = dirname(fileURLToPath(import.meta.url));
+const RAIZ = resolve(HERR, '..');
+const DIR = join(HERR, 'salida', '_componentes');
+const CAPS = join(DIR, 'capturas');
+const PUERTO = 4185; // WebKit bloquea algunos puertos (p. ej. 4190)
+const solo = process.argv.find((a) => a.startsWith('--solo='))?.split('=')[1];
+
+// 1. Montar la página de prueba con una secuencia generada (nada de material de clientes)
+rmSync(DIR, { recursive: true, force: true });
+mkdirSync(join(DIR, 'assets', 'originales'), { recursive: true }); mkdirSync(CAPS, { recursive: true });
+const r = spawnSync(ffmpegPath, ['-hide_banner', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=30', '-t', '3', '-pix_fmt', 'yuv420p', join(DIR, 'assets', 'originales', 'demo.mp4')]);
+if (r.status !== 0) { console.error('✗ ffmpeg no pudo generar el vídeo de prueba'); process.exit(1); }
+const om = spawnSync(process.execPath, [join(HERR, 'optimizar-media.mjs'), DIR, '--solo=demo.mp4', '--secuencia=demo.mp4', '--frames=48'], { encoding: 'utf8' });
+if (om.status !== 0) { console.error(om.stderr || om.stdout); process.exit(1); }
+console.log(om.stdout.split('\n').filter((l) => /Secuencia/.test(l)).join('\n'));
+cpSync(join(RAIZ, 'plantilla', 'assets', 'kit'), join(DIR, 'assets', 'kit'), { recursive: true });
+copyFileSync(join(RAIZ, 'plantilla', 'componentes', 'demo.html'), join(DIR, 'demo.html'));
+
+// 2. Servir (http: el canvas se puede leer y las fuentes/transiciones van como en producción)
+const srv = spawn(process.execPath, [join(HERR, 'servir.mjs'), DIR, `--puerto=${PUERTO}`], { stdio: 'pipe' });
+await new Promise((ok) => srv.stdout.once('data', ok));
+const URL_DEMO = `http://localhost:${PUERTO}/demo.html`;
+
+let fallos = 0;
+const ok = (c, m) => { console.log(`  ${c ? '✓' : '✗'} ${m}`); if (!c) fallos++; };
+const espera = (p, ms) => p.waitForTimeout(ms);
+
+async function probar(tipo, nombre, opts, reducido = false) {
+  const nav = await tipo.launch();
+  const ctx = await nav.newContext({ ...opts, ...(reducido ? { reducedMotion: 'reduce' } : {}) });
+  const p = await ctx.newPage();
+  const errores = [];
+  p.on('pageerror', (e) => errores.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+  console.log(`\n■ ${tipo.name()} · ${nombre}${reducido ? ' · movimiento reducido' : ''}`);
+  await p.goto(URL_DEMO, { waitUntil: 'load' }); await espera(p, 2600);
+  const ir = async (sel, frac = 0) => { await p.evaluate(([s, f]) => { const el = document.querySelector(s); const y = el.getBoundingClientRect().top + scrollY + (el.offsetHeight - innerHeight) * f; window.scrollTo(0, Math.max(0, y)); }, [sel, frac]); await espera(p, 1300); };
+  const op = (sel) => p.$eval(sel, (e) => +getComputedStyle(e).opacity);
+
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin scroll horizontal');
+  ok(await p.$eval('#logo-intro svg', (e) => getComputedStyle(e).visibility === 'visible'), 'logo de entrada visible');
+
+  if (reducido) {
+    ok(await p.$eval('#scroll-video', (e) => e.classList.contains('sv--estatico')), 'vídeo con scroll → imagen fija y textos apilados');
+    ok(await op('#tarjeta-1') === 1, 'reveals visibles sin animar');
+    ok((await p.textContent('#contador')).trim() === '1250', 'contador en su valor final'); // es-ES no agrupa 4 cifras
+  } else {
+    ok(await p.$eval('#logo-intro', (e) => e.__logo?.progress() === 1), 'entrada del logo completada');
+    ok(await p.$eval('#logo-intro circle', (e) => +getComputedStyle(e).fillOpacity > 0.95), 'logo con relleno al terminar');
+    ok(await p.$$eval('h1 .sl', (l) => l.length > 0 && l.every((x) => Math.abs(new DOMMatrix(getComputedStyle(x).transform).m42) < 1)), 'titular por líneas revelado');
+    ok(await op('#tarjeta-1') < 0.05, 'tarjeta oculta antes de llegar');
+
+    // Vídeo con scroll: avanza, se dibuja y los pasos cambian
+    const movil = (opts.viewport?.width || 1440) < 768;
+    ok(await p.$eval('#scroll-video', (e) => e.__sv.total) === (movil ? 24 : 48), `usa la secuencia ${movil ? 'móvil (24)' : 'de escritorio (48)'}`);
+    const pix = () => p.$eval('#scroll-video canvas', (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 4000) s += d[i] + d[i + 1] * 3 + d[i + 2] * 7; return s; });
+    await ir('#scroll-video', 0.1);
+    const a = await p.$eval('#scroll-video', (e) => ({ ...e.__sv })); const pa = await pix();
+    ok(await p.$eval('.sv__paso:nth-child(1)', (e) => e.classList.contains('is-activo')), 'paso 1 activo al principio');
+    await p.screenshot({ path: join(CAPS, `${tipo.name()}-${nombre}-sv-inicio.png`) });
+    await ir('#scroll-video', 0.9);
+    const b = await p.$eval('#scroll-video', (e) => ({ ...e.__sv })); const pb = await pix();
+    await p.screenshot({ path: join(CAPS, `${tipo.name()}-${nombre}-sv-final.png`) });
+    ok(b.frame > a.frame + b.total * 0.5, `el fotograma avanza con el scroll (${Math.round(a.frame)} → ${Math.round(b.frame)})`);
+    ok(b.cargados >= b.total * 0.9 && b.dibujados > 0, `fotogramas cargados y dibujados (${b.cargados}/${b.total})`);
+    ok(pa !== pb, 'el lienzo cambia de imagen');
+    ok(await p.$eval('.sv__paso:nth-child(3)', (e) => e.classList.contains('is-activo')), 'paso 3 activo al final');
+    ok(await p.$eval('#scroll-video .sv__escena', (e) => Math.abs(e.getBoundingClientRect().top) < 2), 'la escena se queda fija durante el recorrido');
+    await ir('#scroll-video', 0.1);
+    ok(await p.$eval('#scroll-video', (e) => e.__sv.frame) < b.frame * 0.4, 'al subir, el vídeo retrocede');
+
+    // Reveals: solo al bajar; al volver arriba se rearman
+    await ir('#tarjeta-1', -0.3); await espera(p, 600);
+    ok(await op('#tarjeta-1') > 0.95, 'tarjeta aparece al bajar');
+    await p.evaluate(() => window.scrollTo(0, 0)); await espera(p, 1200);
+    ok(await op('#tarjeta-1') < 0.05, 'tarjeta se rearma al volver arriba');
+
+    // Contador (formato español) y logo ligado al scroll en el pie
+    await ir('#cifras', -0.2); await espera(p, 2600);
+    ok((await p.textContent('#contador')).trim() === '1250', 'contador llega a 1250');
+    ok(await p.$eval('[data-decimales]', (e) => e.textContent.trim()) === '4,8', 'contador con decimales en formato español (4,8)');
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await espera(p, 1800);
+    ok(await p.$eval('#logo-scroll', (e) => e.__logo?.scrollTrigger?.progress > 0.95), 'logo del pie se dibuja con el scroll');
+    await p.screenshot({ path: join(CAPS, `${tipo.name()}-${nombre}-pie.png`) });
+  }
+  ok(errores.length === 0, `sin errores de consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`);
+  await nav.close();
+}
+
+const escritorio = { viewport: { width: 1440, height: 900 } };
+const movil = { ...devices['iPhone 13'] }; delete movil.defaultBrowserType;
+try {
+  for (const tipo of [chromium, webkit].filter((t) => !solo || t.name() === solo)) {
+    await probar(tipo, 'escritorio', escritorio);
+    await probar(tipo, 'movil', movil);
+  }
+  if (!solo || solo === 'chromium') await probar(chromium, 'movil', movil, true);
+} finally { srv.kill(); }
+console.log(`\n${fallos ? `✗ ${fallos} fallos` : '✓ Todos los componentes pasan'} · capturas en ${CAPS}`);
+process.exit(fallos ? 1 : 0);

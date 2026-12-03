@@ -1,0 +1,64 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(./clientes/*/_wp/**)",
+      "Edit(./clientes/*/wp-export/**)",
+      "Edit(./clientes/*/PARA-N8N/**)",
+      "Edit(./clientes/*/emails-html/**)",
+      "Edit(./clientes/*/_fuentes/n8n/**)",
+      "Edit(./clientes/*/_fuentes/generar-emails.mjs)",
+      "Edit(./_traspaso-backend/**)",
+      "Edit(//**/*.php)",
+      "Skill(n8n-agents)",
+      "Skill(n8n-binary-and-data)",
+      "Skill(n8n-code-javascript)",
+      "Skill(n8n-code-python)",
+      "Skill(n8n-code-tool)",
+      "Skill(n8n-error-handling)",
+      "Skill(n8n-expression-syntax)",
+      "Skill(n8n-mcp-tools-expert)",
+      "Skill(n8n-node-configuration)",
+      "Skill(n8n-self-hosting)",
+      "Skill(n8n-subworkflows)",
+      "Skill(n8n-validation-expert)",
+      "Skill(n8n-workflow-patterns)",
+      "Skill(using-n8n-mcp-skills)"
+    ],
+    "additionalDirectories": [
+      "../Clientes APPS"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"import(require('url').pathToFileURL(require('path').join(process.env.CLAUDE_PROJECT_DIR || process.cwd(), 'herramientas', 'hooks', 'guardia-frontend.mjs')).href)\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"import(require('url').pathToFileURL(require('path').join(process.env.CLAUDE_PROJECT_DIR || process.cwd(), 'herramientas', 'validar-html.mjs')).href)\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "gsap-skills@gsap-skills": true
+  }
+}
