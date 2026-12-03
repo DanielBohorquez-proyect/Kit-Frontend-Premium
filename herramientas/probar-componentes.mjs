@@ -6,7 +6,7 @@
 // Salida: herramientas/salida/_componentes/ (página servida + capturas en capturas/)
 import { chromium, webkit, devices } from 'playwright';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync, cpSync, copyFileSync } from 'node:fs';
+import { mkdirSync, rmSync, cpSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ffmpegPath from 'ffmpeg-static';
@@ -28,6 +28,10 @@ if (om.status !== 0) { console.error(om.stderr || om.stdout); process.exit(1); }
 console.log(om.stdout.split('\n').filter((l) => /Secuencia/.test(l)).join('\n'));
 cpSync(join(RAIZ, 'plantilla', 'assets', 'kit'), join(DIR, 'assets', 'kit'), { recursive: true });
 copyFileSync(join(RAIZ, 'plantilla', 'componentes', 'demo.html'), join(DIR, 'demo.html'));
+// Núcleo JS real de plantilla/base.html (vídeo, formularios), extraído igual que en nuevo-cliente.mjs --multipagina
+const nucleo = readFileSync(join(RAIZ, 'plantilla', 'base.html'), 'utf8').match(/<script>(\s*\/\* =+\s*NÚCLEO JS DEL KIT[\s\S]*?)<\/script>/)?.[1];
+if (!nucleo) { console.error('✗ No se encuentra el NÚCLEO JS DEL KIT en plantilla/base.html'); process.exit(1); }
+mkdirSync(join(DIR, 'assets', 'web'), { recursive: true }); writeFileSync(join(DIR, 'assets', 'web', 'nucleo.js'), nucleo);
 
 // 2. Servir (http: el canvas se puede leer y las fuentes/transiciones van como en producción)
 const srv = spawn(process.execPath, [join(HERR, 'servir.mjs'), DIR, `--puerto=${PUERTO}`], { stdio: 'pipe' });
@@ -44,7 +48,7 @@ async function probar(tipo, nombre, opts, reducido = false) {
   const p = await ctx.newPage();
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));
-  p.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error' && !/no-existe\./.test(m.location().url || '')) errores.push(m.text()); }); // los no-existe.* son 404 a propósito
   console.log(`\n■ ${tipo.name()} · ${nombre}${reducido ? ' · movimiento reducido' : ''}`);
   await p.goto(URL_DEMO, { waitUntil: 'load' }); await espera(p, 2600);
   const ir = async (sel, frac = 0) => { await p.evaluate(([s, f]) => { const el = document.querySelector(s); const y = el.getBoundingClientRect().top + scrollY + (el.offsetHeight - innerHeight) * f; window.scrollTo(0, Math.max(0, y)); }, [sel, frac]); await espera(p, 1300); };
@@ -61,7 +65,18 @@ async function probar(tipo, nombre, opts, reducido = false) {
     ok(await p.$eval('#logo-intro', (e) => e.__logo?.progress() === 1), 'entrada del logo completada');
     ok(await p.$eval('#logo-intro circle', (e) => +getComputedStyle(e).fillOpacity > 0.95), 'logo con relleno al terminar');
     ok(await p.$$eval('h1 .sl', (l) => l.length > 0 && l.every((x) => Math.abs(new DOMMatrix(getComputedStyle(x).transform).m42) < 1)), 'titular por líneas revelado');
+    ok(await op('.hero [data-reveal]') > 0.95, 'texto del hero visible sin hacer scroll');
     ok(await op('#tarjeta-1') < 0.05, 'tarjeta oculta antes de llegar');
+
+    // Vídeo (núcleo de base.html): un formato roto no lo oculta; si fallan todos, se oculta sin cambiar el hueco
+    await ir('#videos', -0.2); await espera(p, 800);
+    const visible = (s) => p.$eval(s, (v) => getComputedStyle(v).visibility === 'visible' && v.getBoundingClientRect().height > 50).catch(() => false);
+    const mp4 = await p.evaluate(() => !!document.createElement('video').canPlayType('video/mp4'));
+    ok(!mp4 || await visible('#video-bueno'), `vídeo con un formato roto sigue visible${mp4 ? '' : ' (este navegador no reproduce MP4: no aplica)'}`);
+    // WebKit de Playwright en Windows se queda «cargando» ante un 404 de vídeo (networkState 2) y nunca da error: ahí no aplica
+    const cargando = await p.$eval('#video-roto', (v) => v.networkState === HTMLMediaElement.NETWORK_LOADING).catch(() => false);
+    ok((cargando && tipo.name() === 'webkit') || await p.$eval('#video-roto', (v) => getComputedStyle(v).visibility === 'hidden' && v.getBoundingClientRect().height > 50).catch(() => false),
+      `vídeo con todos los formatos rotos se oculta y conserva su hueco${cargando && tipo.name() === 'webkit' ? ' (WebKit no da error ante el 404: no aplica)' : ''}`);
 
     // Vídeo con scroll: avanza, se dibuja y los pasos cambian
     const movil = (opts.viewport?.width || 1440) < 768;
@@ -82,8 +97,8 @@ async function probar(tipo, nombre, opts, reducido = false) {
     await ir('#scroll-video', 0.1);
     ok(await p.$eval('#scroll-video', (e) => e.__sv.frame) < b.frame * 0.4, 'al subir, el vídeo retrocede');
 
-    // Reveals: solo al bajar; al volver arriba se rearman
-    await ir('#tarjeta-1', -0.3); await espera(p, 600);
+    // Reveals: solo al bajar; al volver arriba se rearman (tarjeta centrada: dentro de su recorrido, no pasada de largo)
+    await p.$eval('#tarjeta-1', (e) => e.scrollIntoView({ block: 'center' })); await espera(p, 1900);
     ok(await op('#tarjeta-1') > 0.95, 'tarjeta aparece al bajar');
     await p.evaluate(() => window.scrollTo(0, 0)); await espera(p, 1200);
     ok(await op('#tarjeta-1') < 0.05, 'tarjeta se rearma al volver arriba');
@@ -94,8 +109,17 @@ async function probar(tipo, nombre, opts, reducido = false) {
     ok(await p.$eval('[data-decimales]', (e) => e.textContent.trim()) === '4,8', 'contador con decimales en formato español (4,8)');
     await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await espera(p, 1800);
     ok(await p.$eval('#logo-scroll', (e) => e.__logo?.scrollTrigger?.progress > 0.95), 'logo del pie se dibuja con el scroll');
+    ok(await op('#nota-final') > 0.95, 'lo que está pegado al final de la página también aparece');
     await p.screenshot({ path: join(CAPS, `${tipo.name()}-${nombre}-pie.png`) });
   }
+
+  // Formulario (núcleo de base.html) en local = modo pruebas: RGPD, validación, nada sale y se registra en __kitEnvios
+  await ir('#form-demo', -0.2);
+  ok(await p.$eval('#form-demo [type=submit]', (b) => b.disabled), 'formulario: botón deshabilitado sin RGPD');
+  await p.$eval('#form-demo [name=rgpd]', (c) => c.click()); await p.$eval('#form-demo [type=submit]', (b) => b.click()); await espera(p, 300);
+  ok(await p.$eval('#form-demo .campo', (c) => c.classList.contains('is-error')), 'formulario: exige el email');
+  await p.fill('#f-email', 'ficticio@example.com'); await p.$eval('#form-demo [type=submit]', (b) => b.click()); await espera(p, 1200);
+  ok(await p.evaluate(() => (window.__kitEnvios || []).length === 1 && location.hash === '#enviado'), 'formulario: modo pruebas en local (no envía) y va a la página de gracias');
   ok(errores.length === 0, `sin errores de consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`);
   await nav.close();
 }
@@ -108,6 +132,19 @@ try {
     await probar(tipo, 'movil', movil);
   }
   if (!solo || solo === 'chromium') await probar(chromium, 'movil', movil, true);
+  if (!solo || solo === 'chromium') await publicadaSinEndpoint();
 } finally { srv.kill(); }
+
+// Web publicada (dominio ≠ localhost) sin base del API: debe avisar del error, nunca fingir el envío
+async function publicadaSinEndpoint() {
+  console.log('\n■ chromium · publicada en un dominio, sin endpoint');
+  const nav = await chromium.launch({ args: ['--host-resolver-rules=MAP demo.prueba 127.0.0.1'] });
+  const p = await nav.newPage({ viewport: { width: 1440, height: 900 } });
+  await p.goto(URL_DEMO.replace('localhost', 'demo.prueba'), { waitUntil: 'load' }); await espera(p, 1500);
+  await p.$eval('#form-demo [name=rgpd]', (c) => c.click()); await p.fill('#f-email', 'ficticio@example.com');
+  await p.$eval('#form-demo [type=submit]', (b) => b.click()); await espera(p, 800);
+  ok(await p.evaluate(() => location.hash !== '#enviado' && !(window.__kitEnvios || []).length && /No se ha podido enviar/.test(document.querySelector('#form-demo .form__estado').textContent)), 'sin endpoint: avisa del error y no va a gracias (no se pierden leads en silencio)');
+  await nav.close();
+}
 console.log(`\n${fallos ? `✗ ${fallos} fallos` : '✓ Todos los componentes pasan'} · capturas en ${CAPS}`);
 process.exit(fallos ? 1 : 0);
