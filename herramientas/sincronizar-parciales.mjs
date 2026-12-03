@@ -27,7 +27,7 @@ for (const pagina of readdirSync(dir).filter((f) => f.endsWith('.html') && !EXCL
       const activo = !hash && (href === pagina || (prefijo && pagina.startsWith(prefijo)));
       return activo && !/aria-current/.test(attrs + resto) ? `<a ${attrs}aria-current="${href === pagina ? 'page' : 'true'}" href="${href}"${resto}>` : m;
     });
-    html = html.replace(re, `$1\n${marcado}\n$2`);
+    html = html.replace(re, (_, ini, fin) => `${ini}\n${marcado}\n${fin}`); // función: un «$» del parcial (precios, «$&») no se interpreta
     cambios++;
   }
   if (cambios) { writeFileSync(ruta, html); total++; console.log(`✓ ${pagina}: ${cambios} parcial(es)`); }
