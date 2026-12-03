@@ -50,7 +50,13 @@ caso(true, 'Remove-Item en backend', motivoComando(`Remove-Item "${P}\\backend\\
 caso(true, 'Set-Content en .github (cwd en el proyecto)', motivoComando('Set-Content .github/workflows/x.yml "a"', P));
 caso(true, 'cp a un .php', motivoComando('cp a.txt plugin.php', KIT));
 caso(true, 'Out-File en _wp del kit', motivoComando('"x" | Out-File clientes/landing-DEMO/_wp/a.txt', KIT));
-caso(false, 'leer backend (cat)', motivoComando(`cat "${P}\\backend\\x.js"`, KIT));
+caso(true, 'redirección > a _wp del kit', motivoComando('"x" > clientes/landing-DEMO/_wp/a.txt', KIT));
+caso(true, 'redirección >> a .github', motivoComando(`echo x >> "${P}\\.github\\a.yml"`, KIT));
+caso(false, 'commit cuyo mensaje cita _traspaso-backend y un email <…>', motivoComando('git commit -m "docs: _traspaso-backend es del backend\n\nCo-Authored-By: Demo <demo@ejemplo.com>"', KIT));
+caso(false, 'commit con here-string de PowerShell que cita _wp', motivoComando("git commit -m @'\nfix: el _wp del cliente > no se toca\n'@", KIT));
+caso(true, 'commit -m y después escribe en _traspaso-backend', motivoComando('git commit -m "x"; "y" > _traspaso-backend/a.txt', KIT));
+caso(false, 'leer backend con 2>$null', motivoComando(`Get-Content "${P}\\backend\\x.js" 2>$null`, KIT));
+caso(false, 'leer backend (cat)',motivoComando(`cat "${P}\\backend\\x.js"`, KIT));
 caso(false, 'qa.mjs', motivoComando('node herramientas/qa.mjs clientes/landing-DEMO/landing-v2.html', KIT));
 caso(false, 'exportar-proyecto.mjs', motivoComando('node herramientas/exportar-proyecto.mjs clientes/landing-PRUEBA', KIT));
 

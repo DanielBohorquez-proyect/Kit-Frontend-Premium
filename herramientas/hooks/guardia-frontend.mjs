@@ -79,9 +79,11 @@ export function motivoComando(cmd, cwd = process.cwd()) {
       if (RAMA_PROTEGIDA.test(rama)) return `Estás en ${rama}: crea o usa una rama propia antes (git switch -c feat/frontend-… o fix/frontend-…).`;
     }
   }
-  // Escrituras de shell sobre rutas de backend (best effort)
-  const c = cmd.replace(/\\/g, '/').toLowerCase();
-  const escribe = /\b(?:set-content|add-content|out-file|copy-item|move-item|remove-item|new-item|rename-item|clear-content|rm|rmdir|del|cp|mv|copy|move|tee|touch|mkdir)\b|sed\s+-i|>|\bgit\s+(?:rm|mv|restore|checkout\s+--)\b/.test(c);
+  // Escrituras de shell sobre rutas de backend (best effort). Redirección = «>»/«>>» tras espacio o descriptor y seguida de un archivo
+  // (no el «>» de un email en un mensaje de commit, ni 2>&1, 2>$null o >/dev/null)
+  // sin el texto de los mensajes de commit (-m "…" o here-string de PowerShell): «del», «copy»… en un mensaje no escriben nada
+  const c = cmd.replace(/\s-m\s*(?:@'[\s\S]*?'@|@"[\s\S]*?"@|"[^"]*"|'[^']*')/g, ' ').replace(/\\/g, '/').toLowerCase();
+  const escribe = /\b(?:set-content|add-content|out-file|copy-item|move-item|remove-item|new-item|rename-item|clear-content|rm|rmdir|del|cp|mv|copy|move|tee|touch|mkdir)\b|sed\s+-i|(?:^|[\s\d])>>?[ \t]*(?![&$]|\/dev\/null)["']?[^\s&|;]|\bgit\s+(?:rm|mv|restore|checkout\s+--)\b/.test(c);
   if (escribe) {
     const enProyecto = c.includes(BASE) || norm(cwd).startsWith(BASE + '/');
     if (enProyecto && /(?:^|[\s"'/=])(?:backend|\.github)(?:[/\s"']|$)/.test(c)) return 'Comando que escribe en /backend o .github/ de un proyecto de cliente: no es mío.';
