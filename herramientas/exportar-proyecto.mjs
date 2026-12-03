@@ -23,9 +23,10 @@ const destino = join(base, nombre);
 if (existsSync(destino) && readdirSync(destino).length) { console.error(`✗ ${destino} ya existe y no está vacía. La exportación se hace UNA sola vez; a partir de ahí se trabaja en su /frontend.`); process.exit(1); }
 
 // Qué es de backend (pasa a /backend), qué va a la raíz y qué no se copia (se regenera o es de la vista previa)
-const BACKEND = [/^_wp(\/|$)/, /^_fuentes\/n8n(\/|$)/, /^_fuentes\/generar-emails\.mjs$/, /^emails-html(\/|$)/, /^assets\/email(\/|$)/, /^\.env\.example$/];
+// .env (claves reales) va a /backend: --mover borra el origen, así que no puede quedarse sin copia (el .gitignore lo deja fuera de git)
+const BACKEND = [/^_wp(\/|$)/, /^_fuentes\/n8n(\/|$)/, /^_fuentes\/generar-emails\.mjs$/, /^emails-html(\/|$)/, /^assets\/email(\/|$)/, /^\.env(\..+)?$/];
 const RAIZ = new Set(['HANDOFF.md', 'API_CONTRACT.md']);
-const NO_COPIAR = [/^wp-export(\/|$)/, /^PARA-N8N(\/|$)/, /^PARA-N8N\.zip$/, /^PARA-NETLIFY(\/|$)/, /^\.env$/, /^\.env\.(?!example$)/, /(^|\/)(Thumbs\.db|desktop\.ini|\.DS_Store)$/];
+const NO_COPIAR = [/^wp-export(\/|$)/, /^PARA-N8N(\/|$)/, /^PARA-N8N\.zip$/, /^PARA-NETLIFY(\/|$)/, /(^|\/)(Thumbs\.db|desktop\.ini|\.DS_Store)$/];
 const archivos = [];
 const recorrer = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? recorrer(p) : archivos.push(relative(origen, p).replace(/\\/g, '/')); } };
 recorrer(origen);
@@ -40,7 +41,7 @@ const resumen = (k, l) => { const tops = [...new Set(l.map((r) => r.split('/')[0
 console.log(`Exportar ${nombre}\n  de: ${origen}\n  a:  ${destino}`);
 Object.entries(plan).forEach(([k, l]) => resumen(k, l));
 if (!plan.raiz.includes('HANDOFF.md')) console.log('  ! Falta HANDOFF.md: se creará desde plantilla/HANDOFF.md');
-if (!plan.raiz.includes('API_CONTRACT.md')) console.log('  ! Falta API_CONTRACT.md: lo define el Agente de Backend (los formularios quedan en modo pruebas hasta entonces)');
+if (!plan.raiz.includes('API_CONTRACT.md')) console.log('  ! Falta API_CONTRACT.md: lo define el Agente de Backend (hasta entonces, los formularios no envían: modo pruebas en local, error si se publica)');
 if (seco) { console.log('\n(--seco) No se ha escrito nada.'); process.exit(0); }
 
 const copiar = (r, sub) => { const d = join(destino, sub, r); mkdirSync(dirname(d), { recursive: true }); copyFileSync(join(origen, r), d); };
