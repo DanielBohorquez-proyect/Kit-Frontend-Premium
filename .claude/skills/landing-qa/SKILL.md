@@ -11,6 +11,9 @@ node herramientas/validar-html.mjs clientes/<cliente>/<pagina>.html
 node herramientas/qa.mjs clientes/<cliente>/<pagina>.html            # 4 viewports
 node herramientas/qa.mjs clientes/<cliente>/<pagina>.html --solo=movil   # iteración rápida
 node herramientas/e2e.mjs clientes/<cliente>/<pagina>.html          # menú, CTA, formularios (modo pruebas), cookies…
+# Antes de entregar, también con el motor de Safari/iPhone (sin vídeo: el vídeo se revisa en Chromium y en un iPhone real)
+node herramientas/qa.mjs clientes/<cliente>/<pagina>.html --webkit --secciones
+node herramientas/e2e.mjs clientes/<cliente>/<pagina>.html --webkit
 ```
 En un proyecto exportado, usa la ruta absoluta de `…\Clientes APPS\<c>\frontend\<pagina>.html`.
 Salida en `herramientas/salida/<cliente>/<pagina>/`: `informe.html`, `informe.json`, `<viewport>-pliegue.png`, `<viewport>-completa.png`.
