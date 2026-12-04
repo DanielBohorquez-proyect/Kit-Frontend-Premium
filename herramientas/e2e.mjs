@@ -3,24 +3,35 @@
 // el elemento existe, así sirve para cualquier landing.
 // Pruebas propias de un cliente: <carpeta de la página>/_fuentes/e2e-cliente.mjs (se cargan solas si existe):
 //   export async function porVista({ p, nombre, url, ok, hay, pulsar })  → en móvil y desktop
-//   export async function alFinal({ navegador, url, ok })                → una vez, al terminar
+//   export async function alFinal({ navegador, url, ok, carga })         → una vez, al terminar (p.goto(url, carga))
 //   export const formularioGenerico = false                              → si el cliente prueba sus formularios él mismo
-// Uso: node herramientas/e2e.mjs clientes/<cliente>/<pagina>.html
-import { chromium, devices } from 'playwright';
+// Uso: node herramientas/e2e.mjs clientes/<cliente>/<pagina>.html [--webkit]   (--webkit: motor de Safari/iPhone)
+import { chromium, webkit, devices } from 'playwright';
 import { existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { spawn } from 'node:child_process';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const pagina = process.argv[2];
-if (!pagina) { console.error('Uso: node herramientas/e2e.mjs clientes/<cliente>/<pagina>.html'); process.exit(1); }
-const url = pathToFileURL(resolve(pagina)).href;
+if (!pagina) { console.error('Uso: node herramientas/e2e.mjs clientes/<cliente>/<pagina>.html [--webkit]'); process.exit(1); }
+const enWebkit = process.argv.includes('--webkit');
+let url = pathToFileURL(resolve(pagina)).href;
+// WebKit bloquea fuentes y vídeo con file://: con --webkit la carpeta se sirve por http (servir.mjs; WebKit admite el 4185)
+if (enWebkit) {
+  const servidor = spawn(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), 'servir.mjs'), dirname(resolve(pagina)), '--puerto=4185']);
+  process.on('exit', () => servidor.kill());
+  await new Promise((ok, mal) => { servidor.stdout.once('data', ok); servidor.once('exit', () => mal(new Error('servir.mjs no arranca en el puerto 4185 (¿ya está ocupado?)'))); });
+  url = `http://127.0.0.1:4185/${encodeURIComponent(basename(pagina))}`;
+}
+// WebKit de Playwright en Windows deja el vídeo «cargando» y el evento load no llega: ahí basta con el DOM
+const carga = { waitUntil: enWebkit ? 'domcontentloaded' : 'load' };
 let fallos = 0;
 const ok = (c, m) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) fallos++; };
 const extra = join(dirname(resolve(pagina)), '_fuentes', 'e2e-cliente.mjs');
 const cliente = existsSync(extra) ? await import(pathToFileURL(extra).href) : {};
 if (existsSync(extra)) console.log(`(+ pruebas del cliente: ${extra})`);
 
-const navegador = await chromium.launch();
+const navegador = await (enWebkit ? webkit : chromium).launch();
 for (const [nombre, opts] of [['movil', { ...devices['iPhone 13'] }], ['desktop', { viewport: { width: 1440, height: 900 } }]]) {
   delete opts.defaultBrowserType;
   const ctx = await navegador.newContext(opts);
@@ -28,7 +39,7 @@ for (const [nombre, opts] of [['movil', { ...devices['iPhone 13'] }], ['desktop'
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error' && !/ERR_FILE_NOT_FOUND|net::|Access to font at 'file:/.test(m.text())) errores.push(m.text()); });
-  await p.goto(url); await p.waitForTimeout(1500);
+  await p.goto(url, carga); await p.waitForTimeout(1500);
   const hay = async (sel) => (await p.$(sel)) !== null;
   // Centra el elemento antes de pulsar (evita que el header fijo o la barra móvil intercepten el clic)
   // Comprueba que el elemento es el que recibe el toque en su centro (no tapado) y lo pulsa
@@ -128,7 +139,7 @@ for (const [nombre, opts] of [['movil', { ...devices['iPhone 13'] }], ['desktop'
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.click('.menu-btn'); await p.waitForTimeout(1100);
     const desborda = await p.$eval('#menu', (m) => m.scrollHeight > m.clientHeight + 10);
-    if (desborda) {
+    if (desborda && !(enWebkit && nombre === 'movil')) { // WebKit móvil no tiene rueda de ratón (Playwright no la simula)
       const box = await p.$eval('#menu', (m) => { const r = m.getBoundingClientRect(); return { x: r.width / 2, y: r.height / 2 }; });
       await p.mouse.move(box.x, box.y); await p.mouse.wheel(0, 600); await p.waitForTimeout(600);
       ok(await p.$eval('#menu', (m) => m.scrollTop > 50), 'el menú baja con la rueda del ratón');
@@ -144,7 +155,7 @@ for (const [nombre, opts] of [['movil', { ...devices['iPhone 13'] }], ['desktop'
 {
   const ctx = await navegador.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage();
-  await p.goto(url);
+  await p.goto(url, carga);
   if (await p.$('#salida')) {
     await p.evaluate(() => { const t = Date.now; Date.now = () => t() + 20000; });
     await p.mouse.move(700, 400); await p.mouse.move(700, 2); await p.mouse.move(700, -5);
@@ -156,7 +167,7 @@ for (const [nombre, opts] of [['movil', { ...devices['iPhone 13'] }], ['desktop'
   }
   await ctx.close();
 }
-if (cliente.alFinal) await cliente.alFinal({ navegador, url, ok });
+if (cliente.alFinal) await cliente.alFinal({ navegador, url, ok, carga });
 await navegador.close();
 console.log(`\n${fallos ? '✗' : '✓'} ${fallos} fallos`);
 process.exit(fallos ? 1 : 0);
