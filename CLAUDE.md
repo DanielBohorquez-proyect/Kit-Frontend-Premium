@@ -87,8 +87,8 @@ node herramientas/moodboards.mjs clientes/<c> · node herramientas/capturar-refe
 node herramientas/probar-componentes.mjs             # assets/kit en Chromium + WebKit (tras tocar plantilla/assets/kit/)
 node clientes/<c>/_fuentes/generar-paginas.mjs && node herramientas/sincronizar-parciales.mjs clientes/<c>
 node herramientas/validar-html.mjs <pagina>.html     # también como hook: recursos, poster, RGPD, CDN, webhooks/claves (error)
-node herramientas/qa.mjs <pagina>.html [--solo=movil|desktop] [--secciones] [--sin-capturas-completas]
-node herramientas/e2e.mjs <pagina>.html              # menú, CTA, formularios (modo pruebas), cookies… + _fuentes/e2e-cliente.mjs si existe
+node herramientas/qa.mjs <pagina>.html [--solo=movil|desktop] [--secciones] [--sin-capturas-completas] [--webkit]
+node herramientas/e2e.mjs <pagina>.html [--webkit]   # menú, CTA, formularios (modo pruebas), cookies… + _fuentes/e2e-cliente.mjs si existe
 node herramientas/revision-visual.mjs clientes/<c> <salida> [--fotos]   # 6 tamaños (requiere servir.mjs en :4183)
 node herramientas/servir.mjs clientes/<c>            # http://localhost:4173 (fuentes y transiciones no van con file://)
 node herramientas/empaquetar.mjs clientes/<c>/<pagina>.html --vista-previa=clientes/<c>/PARA-NETLIFY/web   # solo si se pide
@@ -125,6 +125,7 @@ Las herramientas aceptan rutas absolutas de `Clientes APPS\<c>\frontend\` (la sa
 - Con `file://` Chrome bloquea las fuentes locales: revisar con `servir.mjs`.
 - Apariciones (`data-reveal`, SplitText, anillos, marcadores) SOLO al bajar: `onEnter` anima, `onEnterBack` coloca sin animar, `onLeaveBack` rearma.
 - **Vídeo:** nunca borrar el `<video>` (descuadra la página): si fallan todos los formatos se oculta y queda el poster; el error puede llegar antes que el script (comprobar `networkState`); en móvil vertical, solo MP4 H.264 ligero; probar en WebKit (`npx playwright install webkit`) en los puertos 4183/4185 (WebKit bloquea algunos, como el 4190).
+- **WebKit de Playwright en Windows** se cuelga con `<video>` (ni `load` ni capturas) y con `file://` bloquea fuentes: `qa.mjs --webkit` prueba sin vídeo y `e2e.mjs --webkit` sirve por http (4185). El vídeo, en Chromium y en un iPhone real. Su contraste puede medir a mitad de un cambio de fondo: confirmar con la captura.
 - `display` en un selector de igual o mayor especificidad anula `[hidden]` (también `.form{display:grid}`): añadir siempre `X[hidden]{display:none}`, y en e2e comprobar lo VISIBLE (`getClientRects().length`), no el atributo. Los selectores de contenedor, precisos (`div.diag[data-diagnostico]`).
 - Contadores: fijar el ancho del número al del valor final (en em). Triggers de fondo y contadores con `refreshPriority:-1`; contadores con `onEnter/onEnterBack`.
 - Menús y paneles con scroll propio: `data-lenis-prevent`. Apartado activo con subpáginas: `data-activo-en="prefijo-"` (lo procesa `sincronizar-parciales.mjs`).

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// QA visual y técnico de una landing con Playwright (Chromium).
-// Uso: node herramientas/qa.mjs clientes/<cliente>/<pagina>.html [--solo=movil|desktop] [--sin-capturas-completas]
-// Salida: herramientas/salida/<cliente>/<pagina>/  (capturas PNG + informe.json + informe.html)
+// QA visual y técnico de una landing con Playwright (Chromium; con --webkit, el motor de Safari/iPhone).
+// Uso: node herramientas/qa.mjs clientes/<cliente>/<pagina>.html [--solo=movil|desktop] [--sin-capturas-completas] [--webkit]
+// Salida: herramientas/salida/<cliente>/<pagina>[-webkit]/  (capturas PNG + informe.json + informe.html)
 // Código de salida 1 si hay errores bloqueantes.
-import { chromium, devices } from 'playwright';
+import { chromium, webkit, devices } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, dirname, basename, extname, join, relative } from 'node:path';
@@ -17,6 +17,7 @@ const archivo = resolve(pagina);
 const dirSitio = dirname(archivo);
 const solo = args.find((a) => a.startsWith('--solo='))?.split('=')[1];
 const completas = !args.includes('--sin-capturas-completas');
+const enWebkit = args.includes('--webkit');
 
 const VIEWPORTS = [
   { id: 'movil-375', tipo: 'movil', ...devices['iPhone 13 Mini'], viewport: { width: 375, height: 812 } },
@@ -54,7 +55,7 @@ const url = `http://127.0.0.1:${servidor.address().port}/${encodeURIComponent(ba
 
 // En un proyecto exportado (Clientes APPS/<cliente>/frontend/) el cliente es la carpeta padre
 const cliente = basename(dirSitio).toLowerCase() === 'frontend' ? basename(dirname(dirSitio)) : basename(dirSitio);
-const dirSalida = join(RAIZ_KIT, 'herramientas', 'salida', cliente, basename(archivo, '.html'));
+const dirSalida = join(RAIZ_KIT, 'herramientas', 'salida', cliente, basename(archivo, '.html') + (enWebkit ? '-webkit' : ''));
 await mkdir(dirSalida, { recursive: true });
 
 // ---------- Comprobaciones dentro de la página ----------
@@ -195,7 +196,8 @@ async function contraste(page) {
   });
 }
 
-const navegador = await chromium.launch();
+const navegador = await (enWebkit ? webkit : chromium).launch();
+if (enWebkit) console.log('WebKit (motor de Safari): los vídeos no se reproducen en esta prueba; revísalos con Chromium y en un iPhone real.');
 const informe = { pagina: relative(RAIZ_KIT, archivo), fecha: new Date().toISOString(), resultados: [] };
 let bloqueantes = 0;
 
@@ -203,6 +205,11 @@ for (const vp of VIEWPORTS) {
   const { id, tipo, ...opts } = vp;
   const ctx = await navegador.newContext({ ...opts, reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
+  // WebKit de Playwright en Windows se cuelga con <video> (ni load ni capturas): ahí la página se prueba sin las fuentes del vídeo
+  // (queda el poster). El vídeo se comprueba con Chromium y en un iPhone real.
+  if (enWebkit) await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('video').forEach((v) => {
+    v.removeAttribute('autoplay'); v.querySelectorAll('source').forEach((s) => s.remove()); v.removeAttribute('src'); v.load();
+  }), { capture: true }));
   const consola = [], fallos = [];
   page.on('console', (m) => { if (m.type() === 'error' && !/Access to font at 'file:/.test(m.text())) consola.push(m.text().slice(0, 200)); });
   page.on('pageerror', (e) => consola.push('JS: ' + e.message.slice(0, 200)));
@@ -245,6 +252,7 @@ for (const vp of VIEWPORTS) {
   consola.forEach((c) => r.errores.push('Consola: ' + c));
   [...new Set(fallos)].forEach((f) => r.errores.push('Recurso fallido: ' + f));
   tras.videos.forEach((v) => {
+    if (enWebkit) { if (!v.poster) r.errores.push(`Vídeo sin poster: ${v.el}`); return; } // en WebKit se prueba sin vídeo (ver arriba)
     if (v.error) r.errores.push(`Vídeo con error ${v.error}: ${v.src}`);
     else if (v.visible && v.readyState < 2) r.errores.push(`Vídeo visible sin cargar (readyState ${v.readyState}): ${v.src}`);
     if (!v.poster) r.errores.push(`Vídeo sin poster: ${v.el}`);
