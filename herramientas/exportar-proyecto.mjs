@@ -24,9 +24,10 @@ if (existsSync(destino) && readdirSync(destino).length) { console.error(`✗ ${d
 
 // Qué es de backend (pasa a /backend), qué va a la raíz y qué no se copia (se regenera o es de la vista previa)
 // .env (claves reales) va a /backend: --mover borra el origen, así que no puede quedarse sin copia (el .gitignore lo deja fuera de git)
-const BACKEND = [/^_wp(\/|$)/, /^_fuentes\/n8n(\/|$)/, /^_fuentes\/generar-emails\.mjs$/, /^emails-html(\/|$)/, /^assets\/email(\/|$)/, /^\.env(\..+)?$/];
+// El plugin generado (wp-export) y el paquete de n8n (PARA-N8N*, carpeta y .zip) también van a /backend: --mover borra el origen
+const BACKEND = [/^_wp(\/|$)/, /^_fuentes\/n8n(\/|$)/, /^_fuentes\/generar-emails\.mjs$/, /^emails-html(\/|$)/, /^assets\/email(\/|$)/, /^\.env(\..+)?$/, /^wp-export(\/|$)/, /^PARA-N8N[^/]*(\/|$)/];
 const RAIZ = new Set(['HANDOFF.md', 'API_CONTRACT.md']);
-const NO_COPIAR = [/^wp-export(\/|$)/, /^PARA-N8N(\/|$)/, /^PARA-N8N\.zip$/, /^PARA-NETLIFY(\/|$)/, /(^|\/)(Thumbs\.db|desktop\.ini|\.DS_Store)$/];
+const NO_COPIAR = [/^PARA-NETLIFY(\/|$)/, /(^|\/)(Thumbs\.db|desktop\.ini|\.DS_Store)$/];
 const archivos = [];
 const recorrer = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? recorrer(p) : archivos.push(relative(origen, p).replace(/\\/g, '/')); } };
 recorrer(origen);
@@ -84,6 +85,7 @@ Repositorio de producción. **La rama \`main\` despliega automáticamente en Wor
 |---|---|---|
 | \`frontend/\` | Agente de Frontend (kit de landings) | Páginas, CSS/JS, parciales, fuentes y medios optimizados |
 | \`backend/\` | Agente de Backend Core y Seguridad | Plugin de WordPress (PHP), endpoint interno, integración con n8n, correos |
+| \`backend/PARA-N8N*\`, \`backend/wp-export/\` | Backend / n8n | Paquete que lee el agente de n8n y plugin generado (si existen; se regeneran desde esta versión) |
 | \`API_CONTRACT.md\` | Backend | Endpoints internos y campos que consume el frontend |
 | \`HANDOFF.md\` | Ambos | Relevo: qué se cambió, riesgos, impacto en Backend/n8n y siguiente paso |
 | \`.github/\` | Backend | Despliegue |

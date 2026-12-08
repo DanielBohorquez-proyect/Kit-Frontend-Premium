@@ -19,7 +19,7 @@ const exportar = (...a) => spawnSync(process.execPath, [join(HERR, 'exportar-pro
 
 rmSync(BASE, { recursive: true, force: true });
 const archivo = (r, txt = 'ficticio') => { const f = join(ORIGEN, r); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, txt); };
-for (const r of ['brief.md', 'landing.html', 'assets/optimizado/foto.webp', 'HANDOFF.md', '_wp/plugin.php', 'PARA-NETLIFY/web/index.html']) archivo(r);
+for (const r of ['brief.md', 'landing.html', 'assets/optimizado/foto.webp', 'HANDOFF.md', '_wp/plugin.php', 'PARA-NETLIFY/web/index.html', 'PARA-N8N/correos/x.html', 'PARA-N8N (2).zip', 'wp-export/plugin/x.php']) archivo(r);
 archivo('.env', 'CLAVE_FICTICIA=no-es-real\n');
 
 const seco = exportar('--seco');
@@ -32,6 +32,7 @@ ok(hay('frontend/landing.html') && hay('frontend/assets/optimizado/foto.webp') &
 ok(hay('backend/_wp/plugin.php'), 'backend del cliente → /backend');
 ok(hay('HANDOFF.md') && hay('README.md') && hay('.gitignore'), 'HANDOFF.md, README.md y .gitignore en la raíz');
 ok(hay('backend/.env'), 'el .env se conserva en /backend (no se pierde al mover)');
+ok(hay('backend/PARA-N8N/correos/x.html') && hay('backend/PARA-N8N (2).zip') && hay('backend/wp-export/plugin/x.php') && !hay('frontend/PARA-N8N (2).zip'), 'paquete de n8n y plugin generado → /backend (no se pierden al mover)');
 ok(!hay('frontend/PARA-NETLIFY'), 'la vista previa (PARA-NETLIFY) no se copia');
 const versionados = execFileSync('git', ['-C', DESTINO, 'ls-files'], { encoding: 'utf8' });
 ok(!/(^|\/)\.env$/m.test(versionados) && /frontend\/landing\.html/.test(versionados), 'git versiona la web pero NO el .env');

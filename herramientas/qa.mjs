@@ -219,7 +219,8 @@ for (const vp of VIEWPORTS) {
   const t0 = Date.now();
   await page.goto(url, { waitUntil: 'load', timeout: 45000 });
   const tLoad = Date.now() - t0;
-  await page.waitForTimeout(2800); // preloader + animaciones de entrada
+  await page.waitForSelector('[data-cargador]', { state: 'detached', timeout: 8000 }).catch(() => {}); // pantalla de carga (si la hay)
+  await page.waitForTimeout(2800); // animaciones de entrada
   await page.screenshot({ path: join(dirSalida, `${id}-pliegue.png`) });
   const pliegue = await inspeccionar(page, tipo);
 
