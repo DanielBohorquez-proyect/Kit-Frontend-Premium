@@ -39,8 +39,11 @@ for (const [nombre, opts] of [['movil', { ...devices['iPhone 13'] }], ['desktop'
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error' && !/ERR_FILE_NOT_FOUND|net::|Access to font at 'file:/.test(m.text())) errores.push(m.text()); });
-  await p.goto(url, carga); await p.waitForTimeout(1500);
-  const hay = async (sel) => (await p.$(sel)) !== null;
+  await p.goto(url, carga);
+  // Pantalla de carga (convención del kit: [data-cargador]): nunca debe retener la página más de 6 s
+  if (await p.$('[data-cargador]')) ok(await p.waitForSelector('[data-cargador]', { state: 'detached', timeout: 6000 }).then(() => true, () => false), `${nombre}: la pantalla de carga se retira sola (< 6 s)`);
+  await p.waitForTimeout(1500);
+  const hay =async (sel) => (await p.$(sel)) !== null;
   // Centra el elemento antes de pulsar (evita que el header fijo o la barra móvil intercepten el clic)
   // Comprueba que el elemento es el que recibe el toque en su centro (no tapado) y lo pulsa
   const pulsar = async (sel) => {

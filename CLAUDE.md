@@ -106,25 +106,30 @@ Las herramientas aceptan rutas absolutas de `Clientes APPS\<c>\frontend\` (la sa
 ## Reglas del proyecto
 - **Solo datos reales del cliente.** Nada de testimonios, cifras, logos ni notificaciones de actividad inventadas. Lo que falte → `[FALTA: …]` visible y anotado en el brief.
 - **Mobile-first real:** base de 375 px + `min-width`. `svh`/`dvh` para alturas. CTA principal visible sin scroll en móvil, marcado con `data-qa="cta"`.
-- **Vídeo:** siempre `poster`, versión móvil, `muted playsinline`, nunca GIF; el preloader nunca espera a un vídeo (skill `landing-video`).
+- **Vídeo:** siempre `poster`, versión móvil, `muted playsinline`, nunca GIF; una pantalla de carga solo espera al vídeo con tope (≤ 3,5 s, suavizado por tiempo y no por fotograma; su animación CSS empieza con el primer pintado, así que se espera con `getAnimations()`, no con un tiempo fijo) y con salida por CSS si el JS llega tarde; se marca `[data-cargador]` (qa/e2e esperan a que se retire y e2e falla si pasa de 6 s) (skill `landing-video`).
 - **Menos efectos, mejor ejecutados:** sin preloader, exit-intent, tilt 3D ni noise «por defecto». Los decide la dirección de arte.
 - **RGPD en todo formulario:** checkbox sin marcar, botón deshabilitado hasta aceptar, privacidad con responsable/finalidad/base legal/derechos/conservación; footer con Aviso legal + Privacidad + Cookies.
 - **Formularios:** `data-endpoint` según el contrato, honeypot `web_site` y `t_form`. Sin contrato → modo pruebas (en local y en la vista previa) anotado en HANDOFF; publicada sin endpoint, el formulario muestra error, nunca finge el envío.
 - **Nunca entregar sin QA:** 0 errores en `qa.mjs` y `e2e.mjs` + revisión de capturas por `director-arte`. Pruebas solo con datos ficticios.
 
 ## Aprendizajes de frontend (no repetir errores)
-- Los vídeos IA de Veo llevan marca de agua abajo a la derecha: recortar siempre con `--recorte` y revisar el poster con Read. `--bandas` falla con fondos oscuros reales.
-- Grupos de personas en vídeo: en móvil, `--movil-horizontal` + tarjeta 4:3, no recortar a 4:5.
-- Un logo PNG con fondo blanco no se integra con `mix-blend-mode` en un header fijo: generar una versión transparente (ffmpeg `colorkey`).
+- Vídeos IA de Veo: marca de agua abajo a la derecha → `--recorte` y revisar el poster con Read (`--bandas` falla con fondos oscuros). Grupos de personas: en móvil `--movil-horizontal` + tarjeta 4:3. Logo PNG con fondo blanco en header fijo: versión transparente (ffmpeg `colorkey`), no `mix-blend-mode`.
 - Revisar las capturas por sección (`--secciones`); la de página completa en móvil es demasiado alta.
 - Los subagentes, hooks y skills nuevos se cargan **tras reiniciar la sesión**; mientras tanto, usa `general-purpose` con su archivo como instrucciones.
 - Web que sustituye a otra: el mapa de URL antiguas → nuevas va en `_fuentes/redirecciones.txt` (lo implementa el backend). Nada de enlaces a la web antigua.
 - La herramienta Bash a veces pierde las barras invertidas de heredocs y `node -e`: regex nuevas con Edit/Write, y comprobar con `node --check` + prueba real. Nunca `cat > archivo` sin entrada.
 - **Fondos que cambian con el scroll:** el texto usa la paleta del fondo activo (`body[data-fondo]` → `--texto/--texto-2/--linea/--acento`, `--calido`, `--frio`); los componentes con fondo propio fijan su color; nada de `color:var(--blanco)` suelto. `qa.mjs` mide el contraste durante el scroll (< 3:1 = error).
-- No reutilizar nombres de variables CSS existentes (`--f-texto` es la fuente): prefijos propios (`--fc-…`).
-- Con `file://` Chrome bloquea las fuentes locales: revisar con `servir.mjs`.
+- No reutilizar nombres de variables CSS existentes (`--f-texto` es la fuente): prefijos propios (`--fc-…`). Con `file://` Chrome bloquea las fuentes locales: revisar con `servir.mjs`.
 - Apariciones (`data-reveal`, SplitText, anillos, marcadores) SOLO al bajar: `onEnter` anima, `onEnterBack` coloca sin animar, `onLeaveBack` rearma.
 - **Vídeo:** nunca borrar el `<video>` (descuadra la página): si fallan todos los formatos se oculta y queda el poster; el error puede llegar antes que el script (comprobar `networkState`); en móvil vertical, solo MP4 H.264 ligero; probar en WebKit (`npx playwright install webkit`) en los puertos 4183/4185 (WebKit bloquea algunos, como el 4190).
+- **Cámara lenta:** preprocesar con ffmpeg (`setpts=PTS/0.7,minterpolate=fps=30:mi_mode=mci:…`, crf 14) antes de `optimizar-media`; sin interpolar va a tirones. `--solo` busca por subcadena en TODA la carpeta del cliente (también `_historico/`): los archivados, con otro nombre. Si el vídeo vertical tiene techo vacío arriba, en móvil `translate:0 -X%` + `mask-image` en el `<video>` (no en el contenedor que anima GSAP).
+- **Exportar:** el plugin generado (`wp-export/`) y el paquete de n8n (`PARA-N8N*`) van a `/backend` (en disco; zip y plugin fuera de git). Nunca añadir carpetas a «no copiar»: `--mover` borra el origen.
+- **Escenas SVG de portada con scroll** (mejor que imágenes de IA si ya hay vídeo de IA; trazo `pathLength=1` + `stroke-dashoffset` con `--i`, `prefers-reduced-motion`):
+  - Sin `vector-effect:non-scaling-stroke` (el trazo animado no se cierra a escalas grandes). Un `::after` con `z-index:-1` se pinta ENCIMA de un hijo con el mismo `z-index`. `bottom:%` se mide sobre la altura: en `vw`.
+  - viewBox recortado al dibujo en todos los tamaños; el dibujo ocupa su sitio desde la carga (si lo principal entra solo con el scroll, parece una «diapositiva» aparte). Personas con rasgos propios (pelo, gafas…), nunca la silueta genérica de «usuario» (parece hueco de foto).
+  - Nivel: planos de color tras la línea, **encajados en ella** (desplazados parece un fallo de impresión), tintas por variables según el fondo, trazos con jerarquía y sombra en el suelo.
+  - Móvil: en el flujo, pegada bajo los botones y sin recorte. Ordenador y apaisado (`(min-width:800px) and (min-aspect-ratio:5/4)`, iPad tumbado): cada uno en su mitad (texto hasta ~47vw, escena desde ~51vw con `overflow:clip` y `mask-image` en los bordes). Portada fijada (pin) más baja que la pantalla → asoma el hueco del pin: `min-height:100svh`.
+- Palabras largas en tarjetas estrechas: `&shy;` + `hyphens:manual` (`hyphens:auto` parte mal, p. ej. «Consulto-ría»).
 - **WebKit de Playwright en Windows** se cuelga con `<video>` (ni `load` ni capturas) y con `file://` bloquea fuentes: `qa.mjs --webkit` prueba sin vídeo y `e2e.mjs --webkit` sirve por http (4185). El vídeo, en Chromium y en un iPhone real. Su contraste puede medir a mitad de un cambio de fondo: confirmar con la captura.
 - `display` en un selector de igual o mayor especificidad anula `[hidden]` (también `.form{display:grid}`): añadir siempre `X[hidden]{display:none}`, y en e2e comprobar lo VISIBLE (`getClientRects().length`), no el atributo. Los selectores de contenedor, precisos (`div.diag[data-diagnostico]`).
 - Contadores: fijar el ancho del número al del valor final (en em). Triggers de fondo y contadores con `refreshPriority:-1`; contadores con `onEnter/onEnterBack`.
@@ -132,9 +137,8 @@ Las herramientas aceptan rutas absolutas de `Clientes APPS\<c>\frontend\` (la sa
 - **Formularios (navegador):** solo hablan con el endpoint interno (`data-endpoint`); en localhost/127.0.0.1/`file:` → modo pruebas (payload en consola y `window.__kitEnvios`); rutas JS con `ruta('x.html')` (las inyecta el backend); `?formularios=off` simula el modo `preview` («Muy pronto»).
 - **El kit es genérico:** nada de nombres, reglas ni pruebas de un cliente en `herramientas/`, `plantilla/`, skills o este archivo. Lo propio de un cliente va en su carpeta (`LEEME.md`, `_fuentes/e2e-cliente.mjs`, sus scripts). El repo es público.
 - Vista previa de Netlify (`empaquetar --vista-previa`): inyecta `APP_PRUEBAS=true` (modo pruebas, no envía nada).
-- `overflow:hidden` deja que el navegador desplace la sección por dentro: usar también `overflow:clip`; en rejillas, `min-width:0` (y `min-height:0` con `aspect-ratio`).
-- Panel de menú sin pseudo-elementos que sobresalgan (scroll lateral en móvil). Textos de tamaño variable dentro de un medidor → reservar `min-height`.
-- SplitText `mask:'lines'` recorta los descendentes: `linesClass:'sl'` + `.sl-mask{padding-bottom:.2em;margin-bottom:-.2em}`.
+- `overflow:hidden` deja que el navegador desplace la sección por dentro: usar también `overflow:clip`; en rejillas, `min-width:0` (y `min-height:0` con `aspect-ratio`). Panel de menú sin pseudo-elementos que sobresalgan. Textos variables en un medidor → `min-height`.
+- SplitText `mask:'lines'` recorta los descendentes: `linesClass:'sl'` + `.sl-mask{padding-bottom:.2em;margin-bottom:-.2em}`; y separa la puntuación tras `</em>` («excelencia</em>,» deja la coma huérfana).
 - Reglas genéricas tipo `[data-fx]>*` no deben tocar `input` ni capas absolutas: probar la interacción con `e2e.mjs`, no solo el QA visual.
 - `crypto.randomUUID` no existe en http no local: siempre con alternativa.
 - PowerShell 5.1: en reemplazos por lotes, verificar cada cambio; `.NET` usa otro directorio actual → rutas absolutas.
