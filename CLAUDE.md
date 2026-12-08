@@ -29,7 +29,7 @@ Genera landings y webs HTML de nivel agencia (mobile-first, scroll animado, víd
 - En el repo de producción **`main` despliega en WordPress**: **PROHIBIDO hacer push a `main`** (ni `--force`).
 - Cada cambio va en una rama propia (`feat/frontend-…`, `fix/frontend-…` o `chore/frontend-…`), con commits pequeños y claros y `git push -u origin <rama>` (el hook bloquea `git push` sin rama). El usuario revisa el Pull Request en VS Code. Si dos PR tocan el mismo archivo, tras fusionarlos revisa el resultado en `main` (un conflicto resuelto «con los dos» duplicó el README).
 - **El kit es un repo PÚBLICO en GitHub** (historial nuevo desde el 2026-12-03; el antiguo, con clientes, está solo en `Desktop\Historial-git-Agente-FRONTEND\`). `.gitignore` excluye `clientes/` y `ESTADO_PROYECTO.md`: nunca se fuerza su subida ni se sube nada confidencial mío o de clientes. Igual: rama propia, commits limpios y PR.
-- El hook `herramientas/hooks/guardia-frontend.mjs` bloquea los push a `main`, los forzados, los commits estando en `main` y las escrituras fuera de `/frontend` y `HANDOFF.md`. Pruebas: `node herramientas/hooks/probar-guardia.mjs`.
+- El hook `herramientas/hooks/guardia-frontend.mjs` bloquea los push a `main`, los forzados, los commits estando en `main` y las escrituras fuera de `/frontend` y `HANDOFF.md` (en `Clientes APPS\` junto al kit y en `C:\Dev\Clientes APPS\`; otras rutas: `FRONTEND_OTRAS_BASES`). Pruebas: `node herramientas/hooks/probar-guardia.mjs` (desde una rama, no en `main`).
 
 ## Al iniciar sesión (el contexto de cada cliente vive en su carpeta, no en el chat)
 1. Si el usuario no nombra cliente, pregunta **"¿Para qué cliente trabajamos hoy?"** y lista `clientes/*/` (más los proyectos de `Clientes APPS\`) numerados.
@@ -59,6 +59,10 @@ Skills de terceros adaptadas (complementan los pasos 2 y 4; cada una empieza con
   - El resultado es `Clientes APPS\<c>\`: un solo repo Git con `/frontend` y `/backend`, más `HANDOFF.md`, `API_CONTRACT.md` y `README.md`.
   - El `.gitignore` deja fuera lo pesado y lo generado: solo se sube lo necesario.
 - **Después:** escritura **solo** en `\<c>\frontend\**` y en `\<c>\HANDOFF.md`. Ramas y PR como en «Git». El plugin y el paquete de n8n los genera el backend, nunca antes de la aprobación visual.
+- **Proyecto exportado = otra ruta:** el Backend lo mueve a `C:\Dev\Clientes APPS\<c>\` (fuera de OneDrive). La ruta vigente la dan su `HANDOFF.md` y el `MOVIDO.md` que queda en `clientes/<c>/` del kit; la copia antigua no se edita.
+- **Al entrar a revisar o editar un proyecto exportado** (nunca durante la creación en el kit), ejecuta primero `code --add "<ruta del proyecto>"`: así aparece en el explorador de VS Code con sus cambios y colores de Git (permitido en `.claude/settings.json`).
+- **Mismo directorio que el Backend:** crea tu rama `fix|feat/frontend-…` desde la rama de trabajo que indique el HANDOFF (no desde `main`), haz commit antes de cambiar de rama y, al terminar, deja el directorio en la rama del Backend.
+- **Material de diseño que no va a producción** (web antigua, entregables al cliente, originales de medios): fuera del repo, en `clientes/<c>/archivo/` del kit (privado), con un `frontend/.gitignore` que impida volver a subirlo.
 
 ## Estructura (fase de diseño, en el kit)
 ```
