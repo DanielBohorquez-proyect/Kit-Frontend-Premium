@@ -34,6 +34,7 @@ export function crearSitio(cfg) {
     if (d.length > 155) avisos.push(`${archivo}: description de ${d.length} caracteres (> 155)`);
     if ((cuerpo.match(/<h1\b/g) || []).length !== 1) avisos.push(`${archivo}: debe tener exactamente un <h1>`);
     const lds = [...(migas.length ? [migasLD([INICIO, ...migas])] : []), ...ld];
+    const conEscena = /class="escena" data-escena=/.test(cuerpo);
     return `<!doctype html>
 <html lang="${C.idioma}">
 <head>
@@ -53,7 +54,7 @@ ${C.fuentesPreload.map((f) => `<link rel="preload" href="${f}" as="font" type="f
 ${C.googleFonts ? `<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?${C.googleFonts}&display=swap" rel="stylesheet">` : ''}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.css">
 <link rel="stylesheet" href="assets/kit/motion.css">
-${C.css.map((h) => `<link rel="stylesheet" href="${h}">`).join('\n')}
+${conEscena ? '<link rel="stylesheet" href="assets/kit/escena.css">\n' : ''}${C.css.map((h) => `<link rel="stylesheet" href="${h}">`).join('\n')}
 ${lds.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -79,22 +80,23 @@ ${cuerpo.trim()}
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js"></script>
 ${C.js.map((s) => `<script src="${s}"></script>`).join('\n')}
 <script src="assets/kit/motion.js"></script>
-</body>
+${conEscena ? '<script src="assets/kit/escena.js"></script>\n' : ''}</body>
 </html>
 `;
   }
 
   // Bloques
   // acciones: sin indicar → el CTA del sitio; [] → sin botones
-  const hero = ({ migas = [], h1, lead = '', acciones }) => {
+  // escena: ilustración con scroll de ./escena.mjs (escena('nombre', svg, viewBox)); la página carga entonces assets/kit/escena.*
+  const hero = ({ migas = [], h1, lead = '', acciones, escena = '' }) => {
     const acc = acciones ?? (C.cta ? [C.cta] : []);
-    return `<section class="ph" aria-labelledby="ph-titulo">
-  <div class="contenedor">
+    return `<section class="ph${escena ? ' ph--escena' : ''}" aria-labelledby="ph-titulo">
+  <div class="contenedor${escena ? ' ph__texto' : ''}">
     ${migas.length ? `<ol class="migas" aria-label="Estás en">${[INICIO, ...migas].map(([n, h], i, a) => i < a.length - 1 ? `<li><a href="${h}">${n}</a></li>` : `<li aria-current="page">${n}</li>`).join('')}</ol>` : ''}
     <h1 id="ph-titulo" data-split>${h1}</h1>
     ${lead ? `<p class="ph__lead" data-reveal>${lead}</p>` : ''}
     ${acc.length ? `<div class="ph__acciones" data-reveal>${acc.map((a, i) => boton({ ...a, primario: i === 0, qa: i === 0 })).join('')}</div>` : ''}
-  </div>
+  </div>${escena ? `\n  ${escena}` : ''}
 </section>`;
   };
 

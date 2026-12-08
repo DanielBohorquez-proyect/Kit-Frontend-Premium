@@ -27,7 +27,7 @@ Genera landings y webs HTML de nivel agencia (mobile-first, scroll animado, víd
 
 ## Git y despliegue seguro
 - En el repo de producción **`main` despliega en WordPress**: **PROHIBIDO hacer push a `main`** (ni `--force`).
-- Cada cambio va en una rama propia (`feat/frontend-…`, `fix/frontend-…` o `chore/frontend-…`), con commits pequeños y claros y `git push -u origin <rama>`. El usuario revisa el Pull Request en VS Code.
+- Cada cambio va en una rama propia (`feat/frontend-…`, `fix/frontend-…` o `chore/frontend-…`), con commits pequeños y claros y `git push -u origin <rama>` (el hook bloquea `git push` sin rama). El usuario revisa el Pull Request en VS Code. Si dos PR tocan el mismo archivo, tras fusionarlos revisa el resultado en `main` (un conflicto resuelto «con los dos» duplicó el README).
 - **El kit es un repo PÚBLICO en GitHub** (historial nuevo desde el 2026-12-03; el antiguo, con clientes, está solo en `Desktop\Historial-git-Agente-FRONTEND\`). `.gitignore` excluye `clientes/` y `ESTADO_PROYECTO.md`: nunca se fuerza su subida ni se sube nada confidencial mío o de clientes. Igual: rama propia, commits limpios y PR.
 - El hook `herramientas/hooks/guardia-frontend.mjs` bloquea los push a `main`, los forzados, los commits estando en `main` y las escrituras fuera de `/frontend` y `HANDOFF.md`. Pruebas: `node herramientas/hooks/probar-guardia.mjs`.
 
@@ -44,7 +44,7 @@ Genera landings y webs HTML de nivel agencia (mobile-first, scroll animado, víd
 | 1. Brief | `landing-brief` | `brief.md` aprobado (Agent Reach solo al rediseñar una web existente o con un ejemplo de referencia) |
 | 2. Dirección de arte | `landing-direccion-arte` | 2-3 moodboards (`moodboards.mjs`) → estética, fuentes, paleta, personalidad de movimiento, 1 efecto firma + ≤ 2 de apoyo |
 | 3. Medios | `landing-video` (+ `landing-scroll-video`) | `assets/optimizado/` + plan de vídeo (secuencias para scroll) |
-| 4. Construcción | `landing-generar` + `landing-motion-system` (firma: `landing-scroll-video`, `landing-logo-animado`) | `landing*.html` / `index.html` + interiores generadas desde `plantilla/` |
+| 4. Construcción | `landing-generar` + `landing-motion-system` (firma: `landing-scroll-video`, `landing-logo-animado`, `landing-escena-portada`) | `landing*.html` / `index.html` + interiores generadas desde `plantilla/` |
 | 5. Formularios | `landing-formularios` | Validación en cliente + RGPD + `data-endpoint` según `API_CONTRACT.md` |
 | 6. Verificación | `landing-qa` | 0 errores QA y e2e + aprobación del subagente `director-arte` |
 | 7. Vista previa y cierre | `landing-exportar` | Vista previa para el cliente; con la **aprobación al 100 %**, el repo en `Clientes APPS\` |
@@ -71,7 +71,7 @@ clientes/landing-<CLIENTE>/
   _fuentes/docs/ (consulta) · _fuentes/redirecciones.txt (mapa SEO de 301; lo implementa el backend)
   _fuentes/e2e-cliente.mjs   pruebas e2e propias del cliente (las carga e2e.mjs) · herramientas solo de ese cliente
   [backend, solo lectura] _wp/ · _fuentes/n8n/ · emails-html/ · wp-export/ · .env.example
-plantilla/base.html · assets/kit/ (motion, scroll-video, logo-animado: probados) · generador/ (motor de interiores)
+plantilla/base.html · assets/kit/ (motion, scroll-video, logo-animado, escena: probados) · generador/ (motor de interiores + escena.mjs)
 plantilla/componentes/ (índice + demo.html) · HANDOFF.md · direcciones.ejemplo.json
 herramientas/            scripts Node (npm --prefix herramientas install) · hooks/guardia-frontend.mjs
 ```
@@ -122,11 +122,7 @@ Las herramientas aceptan rutas absolutas de `Clientes APPS\<c>\frontend\` (la sa
 - **Vídeo:** nunca borrar el `<video>` (descuadra la página): si fallan todos los formatos se oculta y queda el poster; el error puede llegar antes que el script (comprobar `networkState`); en móvil vertical, solo MP4 H.264 ligero; probar en WebKit (`npx playwright install webkit`) en los puertos 4183/4185 (WebKit bloquea algunos, como el 4190).
 - **Cámara lenta:** preprocesar con ffmpeg (`setpts=PTS/0.7,minterpolate=fps=30:mi_mode=mci:…`, crf 14) antes de `optimizar-media`; sin interpolar va a tirones. `--solo` busca por subcadena en TODA la carpeta del cliente (también `_historico/`): los archivados, con otro nombre. Si el vídeo vertical tiene techo vacío arriba, en móvil `translate:0 -X%` + `mask-image` en el `<video>` (no en el contenedor que anima GSAP).
 - **Exportar:** el plugin generado (`wp-export/`) y el paquete de n8n (`PARA-N8N*`) van a `/backend` (en disco; zip y plugin fuera de git). Nunca añadir carpetas a «no copiar»: `--mover` borra el origen.
-- **Escenas SVG de portada con scroll** (mejor que imágenes de IA si ya hay vídeo de IA; trazo `pathLength=1` + `stroke-dashoffset` con `--i`, `prefers-reduced-motion`):
-  - Sin `vector-effect:non-scaling-stroke` (el trazo animado no se cierra a escalas grandes). Un `::after` con `z-index:-1` se pinta ENCIMA de un hijo con el mismo `z-index`. `bottom:%` se mide sobre la altura: en `vw`.
-  - viewBox recortado al dibujo en todos los tamaños; el dibujo ocupa su sitio desde la carga (si lo principal entra solo con el scroll, parece una «diapositiva» aparte). Personas con rasgos propios (pelo, gafas…), nunca la silueta genérica de «usuario» (parece hueco de foto).
-  - Nivel: planos de color tras la línea, **encajados en ella** (desplazados parece un fallo de impresión), tintas por variables según el fondo, trazos con jerarquía y sombra en el suelo.
-  - Móvil: en el flujo, pegada bajo los botones y sin recorte. Ordenador y apaisado (`(min-width:800px) and (min-aspect-ratio:5/4)`, iPad tumbado): cada uno en su mitad (texto hasta ~47vw, escena desde ~51vw con `overflow:clip` y `mask-image` en los bordes). Portada fijada (pin) más baja que la pantalla → asoma el hueco del pin: `min-height:100svh`.
+- **Escenas SVG de portada con scroll:** componente `assets/kit/escena.*` + `generador/escena.mjs`; sus reglas de dibujo y maquetación, en la skill `landing-escena-portada`. Un `::after` con `z-index:-1` se pinta ENCIMA de un hijo con el mismo `z-index`; `bottom:%` se mide sobre la altura: en `vw`.
 - Palabras largas en tarjetas estrechas: `&shy;` + `hyphens:manual` (`hyphens:auto` parte mal, p. ej. «Consulto-ría»).
 - **WebKit de Playwright en Windows** se cuelga con `<video>` (ni `load` ni capturas) y con `file://` bloquea fuentes: `qa.mjs --webkit` prueba sin vídeo y `e2e.mjs --webkit` sirve por http (4185). El vídeo, en Chromium y en un iPhone real. Su contraste puede medir a mitad de un cambio de fondo: confirmar con la captura.
 - `display` en un selector de igual o mayor especificidad anula `[hidden]` (también `.form{display:grid}`): añadir siempre `X[hidden]{display:none}`, y en e2e comprobar lo VISIBLE (`getClientRects().length`), no el atributo. Los selectores de contenedor, precisos (`div.diag[data-diagnostico]`).
