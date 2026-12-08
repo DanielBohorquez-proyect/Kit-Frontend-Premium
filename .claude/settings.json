@@ -1,5 +1,9 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(code --add:*)",
+      "PowerShell(code --add:*)"
+    ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
@@ -29,7 +33,8 @@
       "Skill(using-n8n-mcp-skills)"
     ],
     "additionalDirectories": [
-      "../Clientes APPS"
+      "../Clientes APPS",
+      "C:/Dev/Clientes APPS"
     ]
   },
   "hooks": {

@@ -21,6 +21,13 @@ caso(true, '.github/workflows', motivoRuta(P + '\\.github\\workflows\\deploy.yml
 caso(true, '.github dentro de /frontend', motivoRuta(P + '\\frontend\\.github\\x.yml'));
 caso(true, 'PHP dentro de /frontend', motivoRuta(P + '\\frontend\\plugin.php'));
 caso(true, 'README de la raíz del repo', motivoRuta(P + '\\README.md'));
+// Proyecto movido a C:\Dev (fuera de OneDrive): mismas reglas
+const PD = 'C:\\Dev\\Clientes APPS\\landing-PRUEBA';
+caso(false, 'C:\\Dev: Edit en /frontend', motivoRuta(PD + '\\frontend\\LEEME.md'));
+caso(false, 'C:\\Dev: HANDOFF.md en la raíz', motivoRuta(PD + '\\HANDOFF.md'));
+caso(true, 'C:\\Dev: API_CONTRACT.md', motivoRuta(PD + '\\API_CONTRACT.md'));
+caso(true, 'C:\\Dev: .gitignore de la raíz', motivoRuta(PD + '\\.gitignore'));
+caso(true, 'C:\\Dev: comando que escribe en .github', motivoComando('Remove-Item "C:\\Dev\\Clientes APPS\\landing-PRUEBA\\.github\\x.yml"', KIT));
 caso(true, 'kit: _wp de un cliente',motivoRuta(KIT + '\\clientes\\landing-DEMO\\_wp\\includes\\escudo.php'));
 caso(true, 'kit: _fuentes/n8n de un cliente',motivoRuta(KIT + '\\clientes\\landing-DEMO\\_fuentes\\n8n\\01-PROMPT.md'));
 caso(true, 'kit: wp-export', motivoRuta(KIT + '\\clientes\\landing-DEMO\\wp-export\\LEEME.md'));

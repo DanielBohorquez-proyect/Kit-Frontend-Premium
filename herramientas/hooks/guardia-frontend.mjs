@@ -15,7 +15,10 @@ import { execFileSync } from 'node:child_process';
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const BASE_CLIENTES = process.env.FRONTEND_BASE_CLIENTES || resolve(KIT, '..', 'Clientes APPS'); // carpeta hermana del kit
 const norm = (p) => resolve(p).replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
-const BASE = norm(BASE_CLIENTES);
+// Dónde puede vivir un proyecto exportado: la carpeta hermana del kit (destino de exportar-proyecto) y C:\Dev, adonde el Backend
+// los mueve fuera de OneDrive. Otras: FRONTEND_OTRAS_BASES="ruta1;ruta2".
+const BASES = [BASE_CLIENTES, 'C:/Dev/Clientes APPS', ...(process.env.FRONTEND_OTRAS_BASES || '').split(';').filter(Boolean)].map(norm);
+const baseDe = (p) => BASES.find((b) => p.startsWith(b + '/'));
 const RAIZ_KIT = norm(KIT);
 const RAMA_OK = /^(?:refs\/heads\/)?(?:feat|fix|chore)\/frontend-[\w.\-/]+$/i;
 const RAMA_PROTEGIDA = /^(?:refs\/heads\/)?(?:main|master)$/i;
@@ -31,8 +34,9 @@ const KIT_PROTEGIDO = [
 export function motivoRuta(ruta, cwd = process.cwd()) {
   const p = norm(isAbsolute(ruta) ? ruta : resolve(cwd, ruta));
   if (/\.php$/.test(p)) return 'Los archivos PHP (plugins de WordPress) son del Agente de Backend.';
-  if (p.startsWith(BASE + '/')) {
-    const [, ...resto] = p.slice(BASE.length + 1).split('/');
+  const base = baseDe(p);
+  if (base) {
+    const [, ...resto] = p.slice(base.length + 1).split('/');
     if (resto.length === 1 && resto[0] === 'handoff.md') return null;
     if (resto[0] === 'frontend' && resto.length > 1 && !resto.includes('.github')) return null;
     return 'En los proyectos de «Clientes APPS» solo puedo escribir en /frontend y en HANDOFF.md (backend, .github, API_CONTRACT.md y la configuración de despliegue no son míos).';
@@ -85,7 +89,7 @@ export function motivoComando(cmd, cwd = process.cwd()) {
   const c = cmd.replace(/\s-m\s*(?:@'[\s\S]*?'@|@"[\s\S]*?"@|"[^"]*"|'[^']*')/g, ' ').replace(/\\/g, '/').toLowerCase();
   const escribe = /\b(?:set-content|add-content|out-file|copy-item|move-item|remove-item|new-item|rename-item|clear-content|rm|rmdir|del|cp|mv|copy|move|tee|touch|mkdir)\b|sed\s+-i|(?:^|[\s\d])>>?[ \t]*(?![&$]|\/dev\/null)["']?[^\s&|;]|\bgit\s+(?:rm|mv|restore|checkout\s+--)\b/.test(c);
   if (escribe) {
-    const enProyecto = c.includes(BASE) || norm(cwd).startsWith(BASE + '/');
+    const enProyecto = BASES.some((b) => c.includes(b)) || !!baseDe(norm(cwd));
     if (enProyecto && /(?:^|[\s"'/=])(?:backend|\.github)(?:[/\s"']|$)/.test(c)) return 'Comando que escribe en /backend o .github/ de un proyecto de cliente: no es mío.';
     if (/\.php\b/.test(c)) return 'Comando que escribe en archivos PHP: no es mío.';
     if (/clientes\/[^\s"'/]+\/(?:_wp|wp-export|para-n8n|emails-html|_fuentes\/n8n)\b|_traspaso-backend/.test(c)) return 'Comando que escribe en el backend de un cliente o en el traspaso: solo lectura para el frontend.';
