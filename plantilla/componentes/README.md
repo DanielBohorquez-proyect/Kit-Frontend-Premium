@@ -8,6 +8,7 @@ Los copia `nuevo-cliente.mjs` a `clientes/<c>/assets/kit/`. Pruebas: `node herra
 | Sistema de movimiento | `motion.css/js` (enlazado en `base.html`) | `landing-motion-system` | Tokens por personalidad (`data-motion`), `data-reveal`, `data-split`, `data-parallax`, `data-contador`, `data-magnetico`, View Transitions (`data-vt`) |
 | Vídeo que avanza con el scroll | `scroll-video.css/js` | `landing-scroll-video` | Secuencia WebP en canvas, escena sticky, pasos de texto por tramos, versión móvil |
 | Logo animado | `logo-animado.css/js` | `landing-logo-animado` | `intro` (DrawSVG + nombre por letras), `hover` (morph) y `scroll` (se construye con el scroll) |
+| Escena de portada con scroll | `escena.css/js` + `generador/escena.mjs` (demo: `componentes/escena-demo.mjs`) | `landing-escena-portada` | Ilustración SVG «línea + color por planos»: portada fijada, trazos y planos por tramos, personas con rasgos, capas con el ratón, firma final |
 
 Si cambias un componente: `probar-componentes.mjs` con 0 fallos y, después, copia el archivo a los clientes que lo usen.
 

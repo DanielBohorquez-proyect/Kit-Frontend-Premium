@@ -8,7 +8,7 @@ import { chromium, webkit, devices } from 'playwright';
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, cpSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import ffmpegPath from 'ffmpeg-static';
 
 const HERR = dirname(fileURLToPath(import.meta.url));
@@ -32,6 +32,8 @@ copyFileSync(join(RAIZ, 'plantilla', 'componentes', 'demo.html'), join(DIR, 'dem
 const nucleo = readFileSync(join(RAIZ, 'plantilla', 'base.html'), 'utf8').match(/<script>(\s*\/\* =+\s*NÚCLEO JS DEL KIT[\s\S]*?)<\/script>/)?.[1];
 if (!nucleo) { console.error('✗ No se encuentra el NÚCLEO JS DEL KIT en plantilla/base.html'); process.exit(1); }
 mkdirSync(join(DIR, 'assets', 'web'), { recursive: true }); writeFileSync(join(DIR, 'assets', 'web', 'nucleo.js'), nucleo);
+const { paginaEscena } = await import(pathToFileURL(join(RAIZ, 'plantilla', 'componentes', 'escena-demo.mjs')).href);
+writeFileSync(join(DIR, 'escena.html'), paginaEscena());
 
 // 2. Servir (http: el canvas se puede leer y las fuentes/transiciones van como en producción)
 const srv = spawn(process.execPath, [join(HERR, 'servir.mjs'), DIR, `--puerto=${PUERTO}`], { stdio: 'pipe' });
@@ -126,12 +128,53 @@ async function probar(tipo, nombre, opts, reducido = false) {
 
 const escritorio = { viewport: { width: 1440, height: 900 } };
 const movil = { ...devices['iPhone 13'] }; delete movil.defaultBrowserType;
+const ipadApaisado = { ...devices['iPad (gen 7) landscape'] }; delete ipadApaisado.defaultBrowserType;
+
+// Escena de portada con scroll (escena.css/js + generador/escena.mjs) en plantilla/componentes/escena-demo.mjs
+async function probarEscena(tipo, nombre, opts, reducido = false) {
+  const nav = await tipo.launch();
+  const p = await (await nav.newContext({ ...opts, ...(reducido ? { reducedMotion: 'reduce' } : {}) })).newPage();
+  const errores = [];
+  p.on('pageerror', (e) => errores.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+  console.log(`\n■ ${tipo.name()} · escena · ${nombre}${reducido ? ' · movimiento reducido' : ''}`);
+  await p.goto(URL_DEMO.replace('demo.html', 'escena.html'), { waitUntil: 'load' }); await espera(p, 2600);
+  const e = () => p.$eval('.escena', (x) => ({ ...x.__escena }));
+  const opEstrella = () => p.$eval('.escena .estrella', (x) => +getComputedStyle(x.closest('[data-op]')).opacity);
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin scroll horizontal');
+  ok(await p.$eval('[data-qa="cta"]', (b) => b.getBoundingClientRect().bottom <= innerHeight), 'CTA visible sin hacer scroll');
+  // El dibujo nunca pisa el texto: a los lados (ordenador / apaisado) o debajo de los botones (móvil)
+  const solape = await p.evaluate(() => { const es = document.querySelector('.escena').getBoundingClientRect();
+    const tx = ['#ph-titulo', '#lead', '#acciones'].map((s) => document.querySelector(s).getBoundingClientRect());
+    const lado = getComputedStyle(document.querySelector('.escena')).position === 'absolute';
+    return { lado, ok: tx.every((r) => (lado ? r.right <= es.left + 1 : r.bottom <= es.top + 1)) }; });
+  ok(solape.ok, `la escena no pisa el texto (${solape.lado ? 'a los lados' : 'debajo de los botones'})`);
+  await p.screenshot({ path: join(CAPS, `${tipo.name()}-escena-${nombre}${reducido ? '-reducido' : ''}-inicio.png`) });
+  if (reducido) {
+    ok((await e()).p === 1 && await opEstrella() === 1, 'movimiento reducido: la historia ya contada');
+  } else {
+    ok((await e()).p < 0.05, 'al cargar, la historia empieza en 0');
+    const inicio = await p.$eval('#portada', (ph) => Math.max(0, ph.offsetHeight - innerHeight));
+    await p.evaluate((y) => window.scrollTo(0, y), inicio + Math.round(opts.viewport.height * 0.3)); await espera(p, 1500);
+    const mitad = await e();
+    ok(mitad.fijada && await p.$eval('#portada', (ph) => Math.abs(ph.getBoundingClientRect().bottom - Math.min(innerHeight, ph.offsetHeight)) < 3 || Math.abs(ph.getBoundingClientRect().top) < 3), 'la portada se queda fija mientras se cuenta la historia');
+    ok(mitad.p > 0.25 && mitad.p < 0.75, `a mitad de recorrido, historia a medias (${mitad.p.toFixed(2)})`);
+    await p.evaluate((y) => window.scrollTo(0, y), inicio + Math.round(opts.viewport.height * 0.7)); await espera(p, 2000);
+    ok((await e()).p > 0.95 && await opEstrella() > 0.95 && await p.$eval('.escena .firma', (x) => x.classList.contains('on')), 'al final: historia completa y la firma brilla');
+    await p.screenshot({ path: join(CAPS, `${tipo.name()}-escena-${nombre}-final.png`) });
+    await p.evaluate(() => window.scrollTo(0, 0)); await espera(p, 2000);
+    ok((await e()).p < 0.05 && await opEstrella() < 0.05, 'al volver arriba, la historia retrocede');
+  }
+  ok(errores.length === 0, `sin errores de consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`);
+  await nav.close();
+}
 try {
   for (const tipo of [chromium, webkit].filter((t) => !solo || t.name() === solo)) {
     await probar(tipo, 'escritorio', escritorio);
     await probar(tipo, 'movil', movil);
+    for (const [nombre, opts] of [['escritorio', escritorio], ['ipad-apaisado', ipadApaisado], ['movil', movil]]) await probarEscena(tipo, nombre, opts);
   }
-  if (!solo || solo === 'chromium') await probar(chromium, 'movil', movil, true);
+  if (!solo || solo === 'chromium') { await probar(chromium, 'movil', movil, true); await probarEscena(chromium, 'movil', movil, true); }
   if (!solo || solo === 'chromium') await publicadaSinEndpoint();
 } finally { srv.kill(); }
 

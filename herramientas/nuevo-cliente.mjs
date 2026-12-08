@@ -34,6 +34,7 @@ if (process.argv.includes('--multipagina')) {
     .replace(/<!-- COMPONENTE: header[^>]*-->\s*<!-- COMPONENTE: menú overlay -->/, '<!-- parcial:header -->\n<!-- /parcial:header -->\n\n<!-- parcial:menu -->\n<!-- /parcial:menu -->')
     .replace('<!-- COMPONENTE: footer-legal -->', '<!-- parcial:footer -->\n<!-- /parcial:footer -->'));
   copyFileSync(join(G, 'motor-paginas.mjs'), join(dir, '_fuentes', 'motor-paginas.mjs'));
+  copyFileSync(join(G, 'escena.mjs'), join(dir, '_fuentes', 'escena.mjs')); // piezas para dibujar escenas de portada (opcional)
   writeFileSync(join(dir, '_fuentes', 'generar-paginas.mjs'), readFileSync(join(G, 'generar-paginas.mjs'), 'utf8')
     .replaceAll('{{NOMBRE}}', nombre).replaceAll('{{CARPETA}}', `landing-${nombre}`));
   console.log(`✓ Multipágina: index.html (portada), assets/web/sitio.{css,js}, _fuentes/generar-paginas.mjs + motor-paginas.mjs

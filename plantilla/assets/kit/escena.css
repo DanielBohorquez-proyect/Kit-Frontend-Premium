@@ -1,0 +1,70 @@
+/* ============================================================
+   ESCENA DE PORTADA CON SCROLL (skill landing-escena-portada) · ilustración SVG «línea + color por planos».
+   La línea se dibuja al cargar (.t con --i) o con el scroll (.d); detrás, los planos de color (.pl) aparecen
+   encajados en su línea. La portada se fija mientras se cuenta la historia (escena.js).
+   <section class="ph ph--escena">
+     <div class="contenedor ph__texto">…h1, lead, botones…</div>
+     <div class="escena" data-escena="nombre" style="--ar:560/440" aria-hidden="true"><svg viewBox="…">…</svg></div>
+   </section>
+   El SVG lo construye plantilla/generador/escena.mjs. Tintas por fondo: --es-tinta, --es-a…--es-e, --es-fondo, --es-sombra, --es-papel.
+   ============================================================ */
+.escena{--es-tinta:currentColor;--es-a:#E9A23B;--es-b:#5B8DB8;--es-c:#FBF5EC;--es-d:#2B3A67;--es-e:#D9643A;--es-fondo:rgba(255,255,255,.08);--es-sombra:rgba(0,0,0,.25);--es-papel:#FBF5EC;
+  position:relative;z-index:0;pointer-events:none;width:100%;aspect-ratio:var(--ar,1);margin:clamp(1.25rem,5vw,2.5rem) auto 0;color:var(--es-tinta)}
+.escena svg{display:block;width:100%;height:100%;overflow:visible}
+/* sin non-scaling-stroke: el trazo animado no se cierra a escalas grandes */
+.escena :is(circle,path,rect,ellipse){fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.escena .grueso{stroke-width:5} .escena .muy-grueso{stroke-width:10} .escena .tenue{stroke-width:2;opacity:.45}
+.escena .e-a{stroke:var(--es-a);stroke-width:4.5} .escena .e-b{stroke:var(--es-e);stroke-width:4.5}
+.escena .relleno,.escena .relleno-claro,.escena .ojo{fill:currentColor;stroke:none}
+.escena text{fill:currentColor;stroke:none;font:700 15px var(--f-texto,system-ui);letter-spacing:.14em;text-transform:uppercase;text-anchor:middle}
+
+/* Planos de color: encajados en su línea (desplazados parecen un fallo de impresión); solo cambian de opacidad */
+.escena .pl{stroke:none}
+.escena .pl--a{fill:var(--es-a)} .escena .pl--b{fill:var(--es-b)} .escena .pl--c{fill:var(--es-c)} .escena .pl--d{fill:var(--es-d)} .escena .pl--e{fill:var(--es-e)}
+.escena .pl--fondo{fill:var(--es-fondo)}
+.escena .sombra-suelo{fill:var(--es-sombra);stroke:none}
+.escena .papel{fill:var(--es-papel)}
+.escena .nube{fill:var(--es-papel);fill-opacity:.55;stroke:none}
+.escena .sendero{stroke-dasharray:3 12;opacity:.6}
+.escena .luz{fill:var(--es-a);stroke:none;fill-opacity:0;transition:fill-opacity .9s ease}
+.escena .luz.on{fill-opacity:.9}
+.escena .estrella{fill:var(--es-a);stroke-width:2}
+
+/* Personas: busto con rasgos propios (nunca la silueta genérica de «usuario», que parece un hueco de foto) */
+.escena .busto :is(.hombros,.cara){fill:color-mix(in srgb,currentColor 24%,transparent);stroke-width:3.5}
+.escena .busto .pelo{fill:currentColor;stroke:none}
+.escena .busto .pelo--canas{fill:#fff;stroke-width:2}
+.escena .busto .gafas{stroke-width:2.2}
+.escena .busto .pendiente{fill:var(--es-e);stroke:none}
+.escena .busto .brazo{stroke-width:3.5}
+.escena .busto .palma{fill:color-mix(in srgb,currentColor 24%,transparent);stroke-width:2.5}
+.escena .busto .barba{fill:color-mix(in srgb,currentColor 45%,#fff);stroke-width:2}
+.escena .boca{stroke-width:2.5}
+.escena .fig path{stroke-width:3.5}
+
+/* Al cargar: trazos .t y planos .pc en cascada (--i) · con el scroll: trazos .d (los mueve escena.js) */
+.js .escena .t{stroke-dasharray:1.2;stroke-dashoffset:1.2;animation:es-trazo 1.6s cubic-bezier(.65,0,.35,1) forwards;animation-delay:calc(.35s + var(--i,0) * .16s)}
+.js .escena .pc{animation:es-pinta 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.8s + var(--i,0) * .16s)}
+.js .escena .d{stroke-dasharray:1.2;stroke-dashoffset:1.2}
+@keyframes es-trazo{to{stroke-dashoffset:0}}
+@keyframes es-pinta{from{opacity:0}}
+/* Firma: la marca brilla un instante al terminar la historia */
+.escena .firma.on{animation:es-firma 1.4s ease-out}
+@keyframes es-firma{40%{filter:drop-shadow(0 0 12px var(--es-a))}}
+@media (prefers-reduced-motion:reduce){
+  .escena *{animation:none!important;transition:none!important}
+  .js .escena :is(.t,.d){stroke-dashoffset:0}
+}
+
+/* Maquetación de la portada. Móvil: la escena en el flujo, pegada bajo los botones y sin recorte.
+   min-height:100svh → si la portada fijada (pin) es más baja que la pantalla, asoma el hueco del pin. */
+.ph--escena{display:flex;flex-direction:column;justify-content:flex-start;min-height:100svh}
+.ph--escena>.contenedor{width:100%}
+@media (min-width:640px){.ph--escena .escena{width:min(100%,780px,calc(44svh * var(--ar,1)))}} /* tableta: que la portada no se alargue */
+/* Ordenador y apaisado (iPad tumbado): texto y escena cada uno en su mitad; nada del dibujo cruza al texto y lo recortado se funde */
+@media (min-width:1024px),(min-width:800px) and (min-aspect-ratio:5/4) and (min-height:520px){
+  .ph--escena{position:relative;flex-direction:row;align-items:center}
+  .ph--escena .ph__texto>*{max-width:min(600px,calc(50vw - max(var(--gutter,1.25rem),(100vw - var(--max,1360px)) / 2 + var(--gutter,1.25rem)) - 3vw))}
+  .ph--escena .escena{position:absolute;z-index:-1;margin:0;left:calc(50% + 1vw);right:2vw;top:var(--header-h,72px);bottom:0;width:auto;aspect-ratio:auto;overflow:clip;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 96%,transparent)}
+}
