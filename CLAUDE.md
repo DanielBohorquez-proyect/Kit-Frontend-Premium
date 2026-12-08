@@ -12,10 +12,9 @@ Genera landings y webs HTML de nivel agencia (mobile-first, scroll animado, víd
   - Conexiones directas con Brevo, Google Drive, Calendly (más allá del widget público de reserva), correos o n8n.
   - Poner URLs de webhooks de n8n, API keys o tokens en el frontend: los formularios solo envían al endpoint interno de `API_CONTRACT.md` (skill `landing-formularios`).
   - Editar `/backend`, `.github/`, archivos `*.php`, `API_CONTRACT.md` o la configuración de despliegue.
-  - En el kit: `_wp/`, `_fuentes/n8n/`, `generar-emails.mjs`, `emails-html/`, `wp-export/`, `PARA-N8N/` y `_traspaso-backend/`.
+  - En el kit: `_wp/`, `_fuentes/n8n/`, `generar-emails.mjs`, `emails-html/`, `wp-export/` y `PARA-N8N/`.
   - Si hace falta algo de backend, se pide en `HANDOFF.md`.
 - Las skills `n8n-*` y el subagente `automatizador-n8n` son globales para el Agente de n8n: aquí no se usan.
-- Lo que antes hacía de backend está documentado en `_traspaso-backend/LEEME.md` (es del backend; no se edita).
 
 ## Protocolo de relevo (obligatorio)
 1. **Antes de empezar cualquier tarea** en un proyecto compartido, lee `HANDOFF.md` y `API_CONTRACT.md`. Si no existe `API_CONTRACT.md`, los formularios quedan en modo pruebas y se anota en HANDOFF.
@@ -29,7 +28,7 @@ Genera landings y webs HTML de nivel agencia (mobile-first, scroll animado, víd
 ## Git y despliegue seguro
 - En el repo de producción **`main` despliega en WordPress**: **PROHIBIDO hacer push a `main`** (ni `--force`).
 - Cada cambio va en una rama propia (`feat/frontend-…`, `fix/frontend-…` o `chore/frontend-…`), con commits pequeños y claros y `git push -u origin <rama>`. El usuario revisa el Pull Request en VS Code.
-- **El kit es un repo PÚBLICO en GitHub** (historial nuevo desde el 2026-12-03; el antiguo, con clientes, está solo en `Desktop\Historial-git-Agente-FRONTEND\`). `.gitignore` excluye `clientes/`, `_traspaso-backend/` y `ESTADO_PROYECTO.md`: nunca se fuerza su subida ni se sube nada confidencial mío o de clientes. Igual: rama propia, commits limpios y PR.
+- **El kit es un repo PÚBLICO en GitHub** (historial nuevo desde el 2026-12-03; el antiguo, con clientes, está solo en `Desktop\Historial-git-Agente-FRONTEND\`). `.gitignore` excluye `clientes/` y `ESTADO_PROYECTO.md`: nunca se fuerza su subida ni se sube nada confidencial mío o de clientes. Igual: rama propia, commits limpios y PR.
 - El hook `herramientas/hooks/guardia-frontend.mjs` bloquea los push a `main`, los forzados, los commits estando en `main` y las escrituras fuera de `/frontend` y `HANDOFF.md`. Pruebas: `node herramientas/hooks/probar-guardia.mjs`.
 
 ## Al iniciar sesión (el contexto de cada cliente vive en su carpeta, no en el chat)
@@ -75,7 +74,6 @@ clientes/landing-<CLIENTE>/
 plantilla/base.html · assets/kit/ (motion, scroll-video, logo-animado: probados) · generador/ (motor de interiores)
 plantilla/componentes/ (índice + demo.html) · HANDOFF.md · direcciones.ejemplo.json
 herramientas/            scripts Node (npm --prefix herramientas install) · hooks/guardia-frontend.mjs
-_traspaso-backend/       lo retirado al Agente de Backend (no se edita)
 ```
 
 ## Comandos

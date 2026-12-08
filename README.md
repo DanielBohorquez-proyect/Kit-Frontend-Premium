@@ -13,8 +13,7 @@ Abre **siempre esta carpeta** (`Agente de FRONTEND`) en VS Code con Claude Code 
 4. Plugins globales: **Ponytail** (`claude plugin install ponytail@ponytail --scope user`) y **Agent Reach** (`uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip`; no desde PyPI).
 
 ## Quién hace qué
-Este kit es el **Agente de Frontend**: diseño, maquetación, animación y formularios en el navegador. El servidor, los envíos, n8n, los correos y el despliegue son del **Agente de Backend** y del **Agente de n8n**. Se coordinan con `HANDOFF.md` (qué se ha cambiado y qué hay que probar) y `API_CONTRACT.md` (qué envía cada formulario), en la carpeta de cada cliente. Lo que antes hacía este kit de backend está en `_traspaso-backend/`.
-
+Este kit es el **Agente de Frontend**: diseño, maquetación, animación y formularios en el navegador. El servidor, los envíos, n8n, los correos y el despliegue son del **Agente de Backend** y del **Agente de n8n**. Se coordinan con `HANDOFF.md` (qué se ha cambiado y qué hay que probar) y `API_CONTRACT.md` (qué envía cada formulario), en la carpeta de cada cliente.
 ## Cliente nuevo
 1. Dile a Claude el nombre del cliente (o ejecuta `node herramientas/nuevo-cliente.mjs NOMBRE`).
 2. Mete en `clientes/landing-NOMBRE/`: `client-original.html` (su web guardada, opcional), y en `assets/` el logo, fotos y vídeos.
