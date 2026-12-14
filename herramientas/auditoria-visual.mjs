@@ -23,8 +23,9 @@ const enWebkit = args.includes('--webkit');
 const capturas = args.includes('--capturas');
 // Giro (vertical táctil), enlaces internos y menú tocado; --sin-interaccion para solo medir
 const INTERACCION = args.includes('--sin-interaccion') ? [] : null; // null = en todos los tamaños
-// Móviles (Safari del iPhone con barras: 390×664), iPad vertical y horizontal (Safari del iPad: 1180×740), portátil y monitor
-const TAMANOS = (opt('tamanos') || '375x667,390x664,390x844,430x932,820x1180,1024x1366,1180x740,1180x820,1366x1024,1440x900,1920x1080')
+// Móviles (Safari del iPhone con barras: 390×664), iPad vertical (Safari del iPad de 10,2" con pestañas: 810×970) y horizontal
+// (Safari del iPad: 1180×740), portátil y monitor
+const TAMANOS = (opt('tamanos') || '375x667,390x664,390x844,430x932,810x970,820x1180,1024x1366,1180x740,1180x820,1366x1024,1440x900,1920x1080')
   .split(',').map((t) => t.split('x').map(Number));
 const paginas = opt('paginas')?.split(',') || (await readdir(dirSitio)).filter((f) => f.endsWith('.html') && !/^(client-original|_)/.test(f)).sort();
 
@@ -180,6 +181,32 @@ function auditar() {
     if (cs.vectorEffect !== 'non-scaling-stroke' || cs.strokeDasharray === 'none' || !svg.getClientRects().length) continue;
     const gira = [svg, ...(function* () { let e = svg.parentElement; while (e && e !== document.body) { yield e; e = e.parentElement; } })()].some((e) => e.getAnimations().some((a) => a.effect?.getComputedTiming().iterations === Infinity));
     if (gira) { nota('trazo-salta', 'error', svg, 'trazo discontinuo con non-scaling-stroke + pathLength dentro de algo que gira: el trazo se mide en píxeles de pantalla y los arcos saltan de sitio. Usar vector-effect:none y dasharray en unidades del viewBox (sin pathLength)'); break; }
+    // Aunque no gire: el dasharray «en unidades de pathLength» se mide en píxeles → un medidor a 0 enseña arcos (y crece con el tamaño)
+    nota('trazo-pathlength', 'error', svg, 'trazo con non-scaling-stroke + pathLength + dasharray: el guion se mide en píxeles de pantalla, así que un anillo o medidor «vacío» enseña arcos (más cuanto más grande se pinta). Quitar non-scaling-stroke (grosor en unidades del viewBox, por tamaño) y ocultar el trazo a 0 (el remate redondeado pinta un punto)'); break;
+  }
+  // 15. Portada que no cabe en pantallas verticales: en móvil y en iPad vertical la portada ENTERA (título, entradilla, botones, cifras)
+  //     debe verse sin bajar con las barras del navegador visibles (los tamaños 390×664 y 810×970 son Safari/Chrome con barras y pestañas).
+  //     Alturas con 100svh (= pantalla con barras), no con 100vh ni vw; lo que mide el texto lo puede calcular el JS (p. ej. --bloque)
+  const portada = document.querySelector('main > section, main > div > section');
+  if (portada && innerHeight > innerWidth && vw <= 1366 && scrollY < 5) {
+    const piezas = [...portada.querySelectorAll('h1, p, .btn, li, dd, dt')].filter((e) => visible(e) && texto(e) && getComputedStyle(e).position !== 'fixed');
+    const fin = Math.max(0, ...piezas.map((e) => e.getBoundingClientRect().bottom));
+    const ultima = piezas.find((e) => e.getBoundingClientRect().bottom === fin);
+    if (ultima && fin > innerHeight + 2) nota('portada-no-cabe', 'error', ultima, `la portada acaba a ${Math.round(fin)} px y la pantalla visible mide ${innerHeight}: ${Math.round(fin - innerHeight)} px (p. ej. las cifras) quedan escondidos bajo la barra del navegador. Ajustar con 100svh: botones en una fila, menos aire, vídeo/imagen que ceda alto`);
+  }
+  // 16. iPad vertical (768–1366, una sola columna): textos con un tope de ancho pensado para la columna de ordenador (42ch, 24ch…) que se quedan
+  //     en la mitad izquierda sin nada a su lado. Ampliar el tope solo en iPad vertical (~68ch para entradillas)
+  if (innerHeight > innerWidth && vw >= 768 && vw <= 1366) {
+    let encajonados = 0;
+    for (const el of document.querySelectorAll('main :is(p, .lead, [class*="__lead"], [class*="__nota"])')) {
+      if (encajonados >= 10 || !visible(el) || texto(el).length < 60 || el.closest('[data-auditoria="ignorar"], .card, [class*="tarjeta"], [class*="tesela"], form, figure, blockquote')) continue;
+      const cs = getComputedStyle(el); if (cs.maxWidth === 'none' || cs.textAlign === 'center') continue;
+      const sec = el.closest('section') || document.body, cont = sec.querySelector('.contenedor, .container') || sec;
+      const cc = getComputedStyle(cont), cr = cont.getBoundingClientRect(), izq = cr.left + parseFloat(cc.paddingLeft), util = cr.width - parseFloat(cc.paddingLeft) - parseFloat(cc.paddingRight);
+      const r = el.getBoundingClientRect(); if (r.right - izq > util * 0.62) continue;
+      const alLado = [...sec.querySelectorAll('*')].some((o) => { if (o.contains(el) || el.contains(o)) return false; const q = o.getBoundingClientRect(); return q.width > 8 && q.height > 8 && q.left >= r.right - 2 && q.top < r.bottom - 4 && q.bottom > r.top + 4 && getComputedStyle(o).visibility !== 'hidden'; });
+      if (!alLado) { encajonados++; nota('texto-encajonado', 'aviso', el, `en iPad vertical el texto ocupa ${Math.round(r.width)} de ${Math.round(util)} px (max-width ${cs.maxWidth}) y deja vacía la mitad derecha: ampliar su tope en (orientation:portrait) and (min-width:768px) and (max-width:1366px)`); }
+    }
   }
   // 14. Decoración absoluta que no mide lo que pide su CSS (p. ej. width:118% recortado por una regla general svg{max-width:100%}): queda descentrada
   for (const d of document.querySelectorAll('svg[aria-hidden="true"]')) {
