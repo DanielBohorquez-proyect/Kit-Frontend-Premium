@@ -52,7 +52,7 @@ Complementa a `landing-qa` (que prueba UNA página en 5 tamaños: consola, 404, 
   - el título de la portada sin tope en `ch` y con `text-wrap:balance` (2 líneas en vez de 3);
   - los componentes (medidor + botón, resultados) a todo el ancho: botón al 100 %, anillo más grande;
   - **ojo con la especificidad:** una regla base que va DESPUÉS en el archivo (`.hero h1{max-width:15ch}`) gana a la del `@media` anterior; subir la especificidad o poner el bloque al final.
-- **Portadas interiores con ilustración en móvil:** el texto y los botones caben; si la ilustración queda cortada abajo, se decide con el usuario (reducirla al alto que queda o dejarla bajo el pliegue), no se cambia por cuenta propia.
+- **Portadas interiores con ilustración en móvil:** si la ilustración queda cortada abajo, se decide con el usuario (reducirla al alto que queda o dejarla bajo el pliegue), no se cambia por cuenta propia. La opción probada: botones en una fila con texto corto y la ilustración con `width:min(100%, max(140px * --ar, (100svh - --ph-texto - margen) * --ar))`, donde `--ph-texto` (fin del texto, con `offsetTop`, sin transformaciones) lo mide el JS al cargar, al redimensionar y con `document.fonts.ready` (y después `ScrollTrigger.refresh()`). Así la portada no es más alta que la pantalla y, si se fija con el scroll, se fija arriba desde el primer gesto. Si una prueba e2e exigía un tamaño mínimo de la ilustración, ajustarla.
 
 ## Límites (decirlo siempre)
 - WebKit de Playwright en Windows no es un Safari real: tipografía y cortes de línea pueden variar unos píxeles. Si el usuario ve algo en su dispositivo que la medición no ve, se mide en su tamaño exacto (`--tamanos=WxH`) y se deja margen (p. ej. reducir el título hasta que quepa también 40 px más estrecho).
