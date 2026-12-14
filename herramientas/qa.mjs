@@ -251,7 +251,8 @@ for (const vp of VIEWPORTS) {
   }
   if (tras.desborde) r.errores.push(`Scroll horizontal: ancho ${tras.scrollWidth}px. Culpables: ${tras.culpablesDesborde.join(', ')}`);
   consola.forEach((c) => r.errores.push('Consola: ' + c));
-  [...new Set(fallos)].forEach((f) => r.errores.push('Recurso fallido: ' + f));
+  // ERR_ABORTED = la propia página canceló la descarga (p. ej. el póster que un script cambia al de móvil); un recurso roto da 404 o «not found»
+  [...new Set(fallos)].forEach((f) => (/^net::ERR_ABORTED /.test(f) ? r.avisos : r.errores).push('Recurso fallido: ' + f));
   tras.videos.forEach((v) => {
     if (enWebkit) { if (!v.poster) r.errores.push(`Vídeo sin poster: ${v.el}`); return; } // en WebKit se prueba sin vídeo (ver arriba)
     if (v.error) r.errores.push(`Vídeo con error ${v.error}: ${v.src}`);
