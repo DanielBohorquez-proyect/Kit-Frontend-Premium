@@ -47,6 +47,7 @@ Genera landings y webs HTML de nivel agencia (mobile-first, scroll animado, víd
 | 4. Construcción | `landing-generar` + `landing-motion-system` (firma: `landing-scroll-video`, `landing-logo-animado`, `landing-escena-portada`) | `landing*.html` / `index.html` + interiores generadas desde `plantilla/` |
 | 5. Formularios | `landing-formularios` | Validación en cliente + RGPD + `data-endpoint` según `API_CONTRACT.md` |
 | 6. Verificación | `landing-qa` | 0 errores QA y e2e + aprobación del subagente `director-arte` |
+| 6b. Auditoría exhaustiva | `landing-auditoria-visual` + subagente `auditor-visual` | Tras cada bloque de varios cambios y antes de un PR: todas las páginas × 11 tamaños × Chromium/WebKit con 0 errores |
 | 7. Vista previa y cierre | `landing-exportar` | Vista previa para el cliente; con la **aprobación al 100 %**, el repo en `Clientes APPS\` |
 
 Guías de consulta (no se cargan solas; lee solo la necesaria): `.claude/referencias/` (diseño, animación GSAP/Lenis, marketing, SEO, calidad). `_archivo/` = descartadas para este stack.
@@ -92,6 +93,7 @@ node herramientas/validar-html.mjs <pagina>.html     # también como hook: recur
 node herramientas/qa.mjs <pagina>.html [--solo=movil|desktop] [--secciones] [--sin-capturas-completas] [--webkit]
 node herramientas/e2e.mjs <pagina>.html [--webkit]   # menú, CTA, formularios (modo pruebas), cookies… + _fuentes/e2e-cliente.mjs si existe
 node herramientas/revision-visual.mjs clientes/<c> <salida> [--fotos]   # 6 tamaños (requiere servir.mjs en :4183)
+node herramientas/auditoria-visual.mjs <carpeta-web> [--webkit] [--capturas] [--paginas=…] [--tamanos=WxH,…]   # toda la web: títulos, botones, recortes, solapes
 node herramientas/servir.mjs clientes/<c>            # http://localhost:4173 (fuentes y transiciones no van con file://)
 node herramientas/empaquetar.mjs clientes/<c>/<pagina>.html --vista-previa=clientes/<c>/PARA-NETLIFY/web   # solo si se pide
 node herramientas/descargar-pdfs.mjs clientes/<c> · node herramientas/portadas-pdf.mjs clientes/<c>
@@ -102,7 +104,7 @@ Las herramientas aceptan rutas absolutas de `Clientes APPS\<c>\frontend\` (la sa
 ## Stack y versiones (verificadas 2026-11-27)
 - HTML/CSS/JS vanilla sin build (CSS/JS compartidos en `assets/web/` para webs multipágina).
 - GSAP **3.15.1** cdnjs (`gsap.min.js`, `ScrollTrigger.min.js`, `SplitText.min.js`…). Todos los plugins son gratuitos; la 3.12.5 NO tiene SplitText en cdnjs.
-- Lenis **1.3.29** jsDelivr (`lenis.min.js` + `lenis.css`).
+- Lenis **1.3.29** jsDelivr (`lenis.min.js` + `lenis.css`). **En producción, sin CDN:** las mismas versiones en `frontend/assets/vendor/<lib>/<versión>/` (seguridad y RGPD), comprobadas byte a byte contra un 2.º CDN.
 - Fuentes auto-alojadas (`assets/fuentes/`, RGPD) o Google Fonts con `display=swap`. Prohibido Inter, Poppins o Montserrat como display.
 
 ## Reglas del proyecto
@@ -136,7 +138,9 @@ Las herramientas aceptan rutas absolutas de `Clientes APPS\<c>\frontend\` (la sa
 - **El kit es genérico:** nada de nombres, reglas ni pruebas de un cliente en `herramientas/`, `plantilla/`, skills o este archivo. Lo propio de un cliente va en su carpeta (`LEEME.md`, `_fuentes/e2e-cliente.mjs`, sus scripts). El repo es público.
 - Vista previa de Netlify (`empaquetar --vista-previa`): inyecta `APP_PRUEBAS=true` (modo pruebas, no envía nada).
 - `overflow:hidden` deja que el navegador desplace la sección por dentro: usar también `overflow:clip`; en rejillas, `min-width:0` (y `min-height:0` con `aspect-ratio`). Panel de menú sin pseudo-elementos que sobresalgan. Textos variables en un medidor → `min-height`.
-- SplitText `mask:'lines'` recorta los descendentes: `linesClass:'sl'` + `.sl-mask{padding-bottom:.2em;margin-bottom:-.2em}`; y separa la puntuación tras `</em>` («excelencia</em>,» deja la coma huérfana).
+- SplitText `mask:'lines'` recorta los descendentes: `linesClass:'sl'` + `.sl-mask{padding-bottom:.2em;margin-bottom:-.2em}`; y la puntuación tras `</em>` queda huérfana («excelencia</em>,»): por JS, antes de SplitText, envolver elemento + signo en `<span class="nw">` (`white-space:nowrap`).
+- **iPad Pro vertical (1024 × 1366) no es ordenador:** las reglas de «ordenador» van con `(orientation:landscape)` o `min-width:1367px`, y las de vertical hasta 1366 px. Medir las líneas de los títulos (móvil, iPad vertical/horizontal, 1440, 1920 y los de Safari 1180 × 740 y 390 × 664): h2 ≤ 2, h1 ≤ 3 y sin palabra o signo sueltos. Un subrayado o un efecto por `IntersectionObserver` dentro de un titular de SplitText no se dispara en móvil: pintarlo desde el ScrollTrigger del titular.
+- **Safari real ≠ Playwright:** SplitText puede partir distinto que el navegador (separaba una `<em>` en su propia línea): comparar con una copia sin partir y, si no coinciden, `revert()`. Al girar la pantalla, anclar al texto visible bajo la cabecera (no a `<section>`) y volver a la misma proporción. No cambiar de rama mientras corre una auditoría (mide los archivos del disco).
 - Reglas genéricas tipo `[data-fx]>*` no deben tocar `input` ni capas absolutas: probar la interacción con `e2e.mjs`, no solo el QA visual.
 - `crypto.randomUUID` no existe en http no local: siempre con alternativa.
 - PowerShell 5.1: en reemplazos por lotes, verificar cada cambio; `.NET` usa otro directorio actual → rutas absolutas.
