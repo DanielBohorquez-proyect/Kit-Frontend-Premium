@@ -1,23 +1,48 @@
 ---
 name: landing-auditoria-visual
-description: Auditoría visual EXHAUSTIVA de una web del kit - todas las páginas × 12 tamaños (móviles, Safari del iPhone, iPad vertical y horizontal, Safari del iPad con y sin pestañas, portátil y monitor) en Chromium y WebKit. Mide líneas de títulos, palabras o signos sueltos, botones partidos o desbordados, texto recortado, solapes, scroll horizontal e imágenes deformadas, y revisa capturas por sección con el subagente auditor-visual. Úsala tras cualquier bloque de cambios que toque varias cosas, antes de un PR, o cuando pidan "revisar toda la web", "buscar bugs visuales" o "que todo cuadre en todos los formatos". Para uno o dos cambios leves basta con la comprobación puntual.
+description: Auditoría visual de una web del kit centrada en LO EDITADO - las páginas y los formatos que toca el cambio (móviles, Safari del iPhone, iPad vertical y horizontal, Safari del iPad con y sin pestañas, portátil y monitor) en Chromium y, si aplica, WebKit; la web entera solo cuando el cambio la afecta casi entera. Mide líneas y anchos de títulos y textos, palabras o signos sueltos, botones partidos o desbordados, texto recortado o encajonado, portadas que no caben con las barras del navegador, solapes, scroll horizontal e imágenes deformadas, y revisa capturas por sección. Úsala tras un cambio visual, antes de un PR, o cuando pidan "buscar bugs visuales", "que cuadre en todos los formatos" o "revisar toda la web".
 ---
 
-# Auditoría visual exhaustiva
+# Auditoría visual (de lo editado)
 
-Complementa a `landing-qa` (que prueba UNA página en 5 tamaños: consola, 404, vídeo, CTA, contraste). Esta recorre **toda la web** y busca lo que «queda mal» aunque no falle nada.
+Complementa a `landing-qa` (que prueba UNA página en 5 tamaños: consola, 404, vídeo, CTA, contraste). Esta busca lo que «queda mal» aunque no falle nada: títulos y textos mal partidos o encajonados, botones, recortes, solapes, portadas que no caben…
 
-## Cuándo
-- **Obligatoria** después de un bloque de cambios que toque varias cosas (CSS compartido, varias secciones o páginas) y antes de abrir o actualizar un PR.
-- No hace falta para uno o dos cambios leves y localizados: ahí basta medir lo tocado.
+## Alcance: solo lo editado (por defecto)
+**Se audita la página o páginas editadas y los formatos afectados, no la web entera.** Una pasada completa (19 páginas × 12 tamaños × 2 motores) tarda mucho: solo cuando haga falta de verdad.
+
+1. **Páginas** (`--paginas=`):
+   - las que has editado (su HTML o su parte del generador);
+   - si tocas CSS o JS compartido, las páginas que usan ese componente: búscalas con `grep -l "clase-tocada" <carpeta>/*.html`, no todas.
+2. **Formatos** (`--formatos=`, uno o varios):
+
+   | Grupo | Tamaños | Cuándo |
+   |---|---|---|
+   | `movil` | 375×667, 390×664 (Safari con barras), 390×844, 430×932 | reglas `max-width:767px` o sin media query |
+   | `ipad-vertical` | 810×970 (Safari con pestañas), 820×1180, 1024×1366 | `(orientation:portrait)` de 768 a 1366 |
+   | `ipad-horizontal` | 1180×740 (Safari), 1180×820, 1366×1024 | `(orientation:landscape)` o 1024–1366 |
+   | `ordenador` | 1440×900, 1920×1080 | `min-width:1367px` y estilos generales |
+
+   - Cambio dentro de una media query → su grupo + el grupo vecino (para comprobar que no se ha colado).
+   - Cambio sin media query (estilos generales del componente) → todos los grupos, pero solo en sus páginas.
+3. **Motor:** Chromium siempre. **WebKit** solo si el cambio toca algo sensible a Safari (vídeo, títulos con SplitText, trazos SVG, cabecera fija, giro, `svh`) o antes del PR, y siempre en las mismas páginas y formatos.
+4. **Interacción** (giro, anclas, menú, vídeo, pie): solo si tocas scroll, anclas, menú, cabecera o vídeo. Si no, `--sin-interaccion`.
+
+**Web entera** (sin `--paginas` ni `--formatos`) solo si:
+- cambian cosas compartidas por casi todas las páginas (tipografía o tokens base, contenedor, cabecera, menú, pie, motor de animaciones);
+- se han editado muchas páginas distintas;
+- lo pide el usuario («revisa toda la web»);
+- o antes de exportar el proyecto.
+
+Para uno o dos cambios leves basta medir lo tocado con un script puntual o `--paginas=x.html --formatos=…`.
 
 ## Pasos
 1. **Medición automática** (desde la raíz del kit; la carpeta puede ser `clientes/<c>` o `…\Clientes APPS\<c>\frontend`):
    ```
-   node herramientas/auditoria-visual.mjs <carpeta-web> --capturas
-   node herramientas/auditoria-visual.mjs <carpeta-web> --webkit --capturas    # Safari: usa el puerto 4185 (que esté libre)
+   node herramientas/auditoria-visual.mjs <carpeta-web> --paginas=servicios.html --formatos=movil,ipad-vertical [--sin-interaccion]
+   node herramientas/auditoria-visual.mjs <carpeta-web> --paginas=… --formatos=… --webkit    # Safari: usa el puerto 4185 (que esté libre)
+   node herramientas/auditoria-visual.mjs <carpeta-web> --capturas                              # web entera, solo en los casos de arriba
    ```
-   - Opciones: `--paginas=a.html,b.html` · `--tamanos=390x844,1180x820` · `--puerto=N`.
+   - Opciones: `--paginas=a.html,b.html` · `--formatos=movil,ipad-vertical,ipad-horizontal,ordenador` · `--tamanos=390x844,1180x820` (un tamaño exacto, p. ej. el del dispositivo del usuario) · `--capturas` · `--puerto=N`.
    - **Una auditoría cada vez** (no Chromium y WebKit en paralelo) y sin editar archivos mientras corre: con la máquina cargada las pruebas de giro, menú y anclas dan falsos errores. Ante un error de interacción, repetir esa página sola antes de arreglar nada.
    - Informe en `herramientas/salida/<cliente>/auditoria[-webkit]/informe.md` (agrupado por elemento) + recortes PNG de cada error.
    - Reglas: h1 ≤ 3 líneas; h2 ≤ 2 desde 768 px y ≤ 3 en móvil; h3 ≤ 3; sin palabra corta (≤ 6 letras) ni signo solos en la última línea; botones ≤ 2 líneas y sin desbordar; nada fuera de la pantalla; sin scroll horizontal; imágenes sin deformar. Avisos: texto recortado, solapes, signo suelto en párrafos.
@@ -26,7 +51,7 @@ Complementa a `landing-qa` (que prueba UNA página en 5 tamaños: consola, 404, 
    - **iPad vertical sin aprovechar el ancho** (aviso `texto-encajonado`, 768–1366 en vertical): entradillas, notas y párrafos con un tope en `ch` pensado para la columna de ordenador que se quedan en la mitad izquierda sin nada a su lado.
    - **Trazos con `non-scaling-stroke` + `pathLength` + `dasharray`** (error `trazo-pathlength`, aunque no giren): el guion se mide en píxeles, así que un medidor «vacío» enseña arcos y un anillo que se dibuja con el scroll no se cierra.
    - **Además mide** (aviso): tarjetas de una misma fila con alturas muy distintas, huecos vacíos entre secciones de más de un tercio de pantalla, fotos redondas con anillos que Safari puede pintar cuadradas, y títulos cuya división en líneas por JS no coincide con la del navegador (`data-split-revertido`).
-   - **Pruebas de interacción** (en los 12 tamaños: móviles, iPad vertical y horizontal, portátil y monitor; el giro, en los verticales táctiles; `--sin-interaccion` para saltarlas):
+   - **Pruebas de interacción** (en los tamaños auditados; el giro, en los verticales táctiles; `--sin-interaccion` para saltarlas):
      - giro de pantalla: lo que estaba arriba debe seguir a la vista al girar y al volver;
      - cada enlace interno `#ancla`: el destino queda arriba, ni pasado ni a media pantalla;
      - menú abierto con un toque: el JS no debe mover el foco (Safari dibuja un recuadro).
@@ -36,9 +61,9 @@ Complementa a `landing-qa` (que prueba UNA página en 5 tamaños: consola, 404, 
      - enlace del pie a otra página: la nueva se abre arriba (`pie-no-abre-arriba`).
    - **Calibrada contra fallos reales:** antes de fiarte de una versión nueva de la herramienta, pásala por una versión antigua con fallos conocidos (`git archive <rama-vieja> frontend | tar -x -C <tmp>`) y comprueba que los caza.
    - Excluir algo a propósito: `data-auditoria="ignorar"` (o `data-auditoria="solape-ok"` para solapes buscados).
-2. **Revisión de capturas con el subagente `auditor-visual`. Cobertura completa:** se lanza un subagente por grupo de páginas (p. ej. 3-4 páginas cada uno, en paralelo) y cada uno abre TODAS sus capturas, en todos los tamaños; nada de muestras. **Además, el usuario manda fotos de su dispositivo real** cuando vea algo: la medición simulada no ve todo lo que pasa en un iPad o un iPhone. (tras reiniciar la sesión; mientras tanto, `general-purpose` con `.claude/agents/auditor-visual.md` como instrucciones). Le pasas la carpeta y el informe; hace capturas por sección con `revision-visual.mjs`/`qa.mjs --secciones` y devuelve una lista priorizada de fallos con selector y arreglo propuesto: alineaciones, alturas desiguales de tarjetas en la misma fila, espacios desproporcionados, recortes de fotos, foco o contornos que no deberían verse, saltos al girar la pantalla, anclas que no llegan bien.
-3. **Arreglar TODO de una vez** (en el CSS/JS compartido, causa raíz, sin tocar textos del cliente) y **repetir 1-2 hasta 0 errores**. Los avisos se revisan uno a uno: arreglar o justificar.
-4. **Pruebas de siempre:** `validar-html`, `e2e.mjs` en las páginas con formularios y `qa.mjs` en 2-3 páginas clave.
+2. **Revisión de capturas de lo auditado:** capturas por sección (`--capturas`, `qa.mjs --secciones` o un script) de las páginas y formatos editados, y se miran TODAS (nada de muestras). Con una o dos páginas, se revisan directamente; con muchas (web entera), con el subagente `auditor-visual`, uno por grupo de 3-4 páginas en paralelo. **Además, el usuario manda fotos de su dispositivo real** cuando vea algo: la medición simulada no ve todo lo que pasa en un iPad o un iPhone. (tras reiniciar la sesión; mientras tanto, `general-purpose` con `.claude/agents/auditor-visual.md` como instrucciones). Le pasas la carpeta y el informe; hace capturas por sección con `revision-visual.mjs`/`qa.mjs --secciones` y devuelve una lista priorizada de fallos con selector y arreglo propuesto: alineaciones, alturas desiguales de tarjetas en la misma fila, espacios desproporcionados, recortes de fotos, foco o contornos que no deberían verse, saltos al girar la pantalla, anclas que no llegan bien.
+3. **Arreglar TODO de una vez** (en el CSS/JS compartido, causa raíz, sin tocar textos del cliente) y **repetir 1-2 solo en las páginas y formatos que fallaron, hasta 0 errores**. Los avisos se revisan uno a uno: arreglar o justificar.
+4. **Pruebas de siempre, en las páginas editadas:** `validar-html`, `e2e.mjs` (si tienen formularios, menú o enlaces tocados) y `qa.mjs` si cambió algo de vídeo, CTA o contraste.
 5. Anotar en `HANDOFF.md`/`ESTADO-CLIENTE.md` qué se auditó (páginas, tamaños, motores) y lo que quedó pendiente.
 
 ## Patrones que la revisión de capturas también vigila (aprendidos en proyectos reales)

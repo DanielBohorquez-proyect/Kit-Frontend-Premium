@@ -47,7 +47,7 @@ Genera landings y webs HTML de nivel agencia (mobile-first, scroll animado, víd
 | 4. Construcción | `landing-generar` + `landing-motion-system` (firma: `landing-scroll-video`, `landing-logo-animado`, `landing-escena-portada`) | `landing*.html` / `index.html` + interiores generadas desde `plantilla/` |
 | 5. Formularios | `landing-formularios` | Validación en cliente + RGPD + `data-endpoint` según `API_CONTRACT.md` |
 | 6. Verificación | `landing-qa` | 0 errores QA y e2e + aprobación del subagente `director-arte` |
-| 6b. Auditoría exhaustiva | `landing-auditoria-visual` + subagente `auditor-visual` | Tras cada bloque de varios cambios y antes de un PR: todas las páginas × 12 tamaños × Chromium/WebKit con 0 errores |
+| 6b. Auditoría visual | `landing-auditoria-visual` (+ subagente `auditor-visual` si hay muchas capturas) | Tras cada cambio visual y antes de un PR: SOLO las páginas y formatos editados (`--paginas`, `--formatos`) con 0 errores; la web entera solo si el cambio la afecta casi entera |
 | 7. Vista previa y cierre | `landing-exportar` | Vista previa para el cliente; con la **aprobación al 100 %**, el repo en `Clientes APPS\` |
 
 Guías de consulta (no se cargan solas; lee solo la necesaria): `.claude/referencias/` (diseño, animación GSAP/Lenis, marketing, SEO, calidad). `_archivo/` = descartadas para este stack.
@@ -93,7 +93,7 @@ node herramientas/validar-html.mjs <pagina>.html     # también como hook: recur
 node herramientas/qa.mjs <pagina>.html [--solo=movil|desktop] [--secciones] [--sin-capturas-completas] [--webkit]
 node herramientas/e2e.mjs <pagina>.html [--webkit]   # menú, CTA, formularios (modo pruebas), cookies… + _fuentes/e2e-cliente.mjs si existe
 node herramientas/revision-visual.mjs clientes/<c> <salida> [--fotos]   # 6 tamaños (requiere servir.mjs en :4183)
-node herramientas/auditoria-visual.mjs <carpeta-web> [--webkit] [--capturas] [--paginas=…] [--tamanos=WxH,…]   # toda la web: títulos, botones, recortes, solapes
+node herramientas/auditoria-visual.mjs <carpeta-web> --paginas=… --formatos=movil,ipad-vertical,… [--webkit] [--capturas] [--sin-interaccion]   # lo editado; sin filtros = web entera
 node herramientas/servir.mjs clientes/<c>            # http://localhost:4173 (fuentes y transiciones no van con file://)
 node herramientas/empaquetar.mjs clientes/<c>/<pagina>.html --vista-previa=clientes/<c>/PARA-NETLIFY/web   # solo si se pide
 node herramientas/descargar-pdfs.mjs clientes/<c> · node herramientas/portadas-pdf.mjs clientes/<c>
