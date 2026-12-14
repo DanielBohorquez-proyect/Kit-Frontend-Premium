@@ -157,6 +157,40 @@ function auditar() {
     const hueco = zonas[i].top - zonas[i - 1].bottom;
     if (hueco > Math.max(280, innerHeight * 0.36)) nota('hueco-grande', 'aviso', zonas[i].s, `${Math.round(hueco)} px vacíos desde la sección anterior (${Math.round(hueco / innerHeight * 100)} % de la pantalla)`);
   }
+  // 11. Cabecera fija transparente arriba sobre una portada de otro color: el Safari nuevo tiñe su barra con el fondo de la cabecera
+  //     (o, si no tiene, con el de la página) → franja blanca encima de una portada naranja y, al bajar, oscura
+  const cab = [...document.querySelectorAll('header, .header')].find((e) => getComputedStyle(e).position === 'fixed' && visible(e));
+  if (cab && scrollY < 5) {
+    const rgba = (c) => (c.match(/[\d.]+/g) || []).map(Number), fc = rgba(getComputedStyle(cab).backgroundColor);
+    const debajo = document.querySelector('main > section, main > div > section'), fd = debajo && rgba(getComputedStyle(debajo).backgroundColor), fb = rgba(getComputedStyle(document.body).backgroundColor);
+    const distinto = (a, b) => a && b && a.length >= 3 && b.length >= 3 && Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 60;
+    if ((fc[3] ?? 1) < 0.5 && getComputedStyle(cab).backgroundImage === 'none' && fd && (fd[3] ?? 1) > 0.9 && distinto(fd, fb))
+      nota('cabecera-barra-safari', 'error', cab, `cabecera transparente sobre una portada de ${getComputedStyle(debajo).backgroundColor} y página de ${getComputedStyle(document.body).backgroundColor}: en iPad/iPhone la barra de Safari sale de otro color (p. ej. blanca) y cambia al bajar. Dar a la cabecera el fondo sólido de la portada`);
+  }
+  // 12. Vídeo de fondo parado (aquí siempre: el vídeo se bloquea) sin una imagen encima: en iOS con el autoplay bloqueado se ve el botón de play
+  for (const v of document.querySelectorAll('video[autoplay]')) {
+    if (!v.getClientRects().length || getComputedStyle(v).visibility === 'hidden' || v.currentTime > 0.05) continue; // parado o «reproduciendo» sin avanzar
+    const r = v.getBoundingClientRect();
+    const tapa = [...v.parentElement.querySelectorAll('img, picture')].some((i) => { const q = i.getBoundingClientRect(); return getComputedStyle(i).opacity > 0.5 && q.left <= r.left + 2 && q.right >= r.right - 2 && q.top <= r.top + 2 && q.bottom >= r.bottom - 2; });
+    if (!tapa) nota('video-boton-play', 'error', v, 'vídeo de fondo parado sin su poster encima: si iOS bloquea el autoplay (ahorro de batería) se ve parado con el botón de play, y el CSS ::-webkit-media-controls ya no lo oculta. Poner una <img> del poster encima hasta que el vídeo avance (currentTime > 0)');
+  }
+  // 13. Trazos discontinuos medidos en pantalla (non-scaling-stroke + pathLength + dasharray): Safari y Chrome los recolocan al escalar o girar → arcos que saltan
+  for (const c of document.querySelectorAll('svg :is(circle, path, ellipse, rect, line, polyline)[pathLength]')) {
+    const cs = getComputedStyle(c), svg = c.ownerSVGElement;
+    if (cs.vectorEffect !== 'non-scaling-stroke' || cs.strokeDasharray === 'none' || !svg.getClientRects().length) continue;
+    const gira = [svg, ...(function* () { let e = svg.parentElement; while (e && e !== document.body) { yield e; e = e.parentElement; } })()].some((e) => e.getAnimations().some((a) => a.effect?.getComputedTiming().iterations === Infinity));
+    if (gira) { nota('trazo-salta', 'error', svg, 'trazo discontinuo con non-scaling-stroke + pathLength dentro de algo que gira: el trazo se mide en píxeles de pantalla y los arcos saltan de sitio. Usar vector-effect:none y dasharray en unidades del viewBox (sin pathLength)'); break; }
+  }
+  // 14. Decoración absoluta que no mide lo que pide su CSS (p. ej. width:118% recortado por una regla general svg{max-width:100%}): queda descentrada
+  for (const d of document.querySelectorAll('svg[aria-hidden="true"]')) {
+    const cs = getComputedStyle(d), p = d.parentElement;
+    if (cs.position !== 'absolute' || !d.getClientRects().length || !p || cs.maxWidth === 'none') continue;
+    const pr = p.getBoundingClientRect(), dr = d.getBoundingClientRect();
+    const dx = Math.abs((dr.left + dr.right) / 2 - (pr.left + pr.right) / 2), dy = Math.abs((dr.top + dr.bottom) / 2 - (pr.top + pr.bottom) / 2);
+    const [l, r, t, b] = [cs.left, cs.right, cs.top, cs.bottom].map(parseFloat);
+    const quiere = l < 0 && Math.abs(l - r) < 2 && Math.abs(t - b) < 2; // inset negativo e igual por los lados = pensado para sobresalir centrado
+    if (quiere && dr.width <= pr.width + 1 && (dx > 8 || dy > 8)) nota('decoracion-descentrada', 'error', d, `la decoración pide sobresalir por los dos lados pero mide ${Math.round(dr.width)} px (lo mismo que su contenedor) por max-width: queda ${Math.round(dx)} px descentrada. Añadir max-width:none`);
+  }
   return hallazgos;
 }
 
