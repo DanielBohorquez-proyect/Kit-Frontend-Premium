@@ -165,6 +165,10 @@ async function interaccion(pg, w, h) {
   const res = [], nota = (tipo, gravedad, selector, texto, detalle) => res.push({ tipo, gravedad, selector, texto, detalle });
   const quieto = async () => { let a = -1; for (let i = 0; i < 25; i++) { await pg.waitForTimeout(200); const y = await pg.evaluate(() => scrollY); if (y === a) return; a = y; } };
   const tactil = w < 1400;
+  // f) Vídeo de fondo con el autoplay rechazado (iOS en ahorro de batería, o el play() llegó antes de tener datos): la página debe reintentarlo
+  const hayVideo = await pg.evaluate(() => [...document.querySelectorAll('video[autoplay]')].some((v) => v.getClientRects().length));
+  await pg.waitForTimeout(2500); // sin tocar ni hacer scroll: solo cuentan los reintentos propios de la página
+  if (hayVideo && (await pg.evaluate(() => window.__auditoriaPlays || 0)) < 2) nota('video-sin-reintento', 'error', 'video[autoplay]', '', 'si el primer play() falla (iPad/iPhone), el vídeo se queda parado con el botón de play hasta tocar o hacer scroll: reintentar al tener datos y con temporizadores, y ocultar el botón nativo');
   // a) Giro: el elemento que estaba arriba debe seguir a la vista tras girar y al volver
   if (tactil && h > w) for (const f of [0.35, 0.7]) {
     await pg.evaluate((f) => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), f); await quieto(); await pg.waitForTimeout(400);
@@ -204,6 +208,39 @@ async function interaccion(pg, w, h) {
       await pg.tap('[data-auditoria-menu]', { timeout: 4000 }).catch(() => {});
     }
   }
+  // g) Enlace del pie a otra página: la nueva debe abrirse ARRIBA (no a media página ni en su pie)
+  if (['390x844', '820x1180', '1180x820', '1440x900'].includes(`${w}x${h}`)) {
+    const destino = await pg.evaluate(() => { const a = [...document.querySelectorAll('footer a[href]')].find((a) => a.getClientRects().length && a.origin === location.origin && a.pathname !== location.pathname && !a.hash); if (!a) return null; a.dataset.auditoriaPie = '1'; return a.getAttribute('href'); });
+    if (destino) {
+      await pg.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await quieto();
+      await Promise.all([pg.waitForNavigation({ timeout: 15000 }).catch(() => {}), pg.click('[data-auditoria-pie]', { timeout: 4000 }).catch(() => {})]);
+      await pg.waitForTimeout(1800);
+      const y = await pg.evaluate(() => scrollY);
+      if (y > 40) nota('pie-no-abre-arriba', 'error', `footer a[href="${destino}"]`, '', `la página enlazada desde el pie se abre con ${Math.round(y)} px de scroll: debe empezar arriba`);
+      await pg.goBack({ timeout: 15000 }).catch(() => {}); await pg.waitForTimeout(800);
+    }
+  }
+  // d) Cabecera al empezar a bajar: si el texto cambia de color al instante y el fondo con transición, se ve un instante mal (p. ej. blanca y luego oscura)
+  await pg.evaluate(() => scrollTo(0, 0)); await quieto(); await pg.waitForTimeout(300);
+  const colorAntes = await pg.evaluate(() => { const c = document.querySelector('header, .header'); return c && getComputedStyle(c).color; });
+  if (colorAntes) {
+    await pg.evaluate(() => scrollTo(0, 90)); await pg.waitForTimeout(60);
+    const c = await pg.evaluate((antes) => { const el = document.querySelector('header, .header'); const an = el.getAnimations(); return { cambia: getComputedStyle(el).color !== antes, fondo: an.some((a) => /background/.test(a.transitionProperty || '')), color: an.some((a) => a.transitionProperty === 'color') }; }, colorAntes);
+    if (c.cambia && c.fondo && !c.color) nota('cabecera-parpadea', 'error', 'header', '', 'al bajar, el texto/logo de la cabecera cambia al instante pero el fondo entra con transición: durante ese tiempo se ve con el color equivocado (iPad/Safari lo hace muy visible)');
+  }
+  // e) Animaciones continuas (giro infinito con un trazo que se dibuja): bajar y volver a subir no debe reiniciarlas ni redibujarlas desde otro punto
+  const continuas = await pg.evaluate(() => [...new Set(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity && a.effect.target?.closest?.('main')).map((a) => a.effect.target))].slice(0, 6).map((el, i) => { el.dataset.auditoriaContinua = i; return i; }));
+  for (const i of continuas) {
+    const sel = `[data-auditoria-continua="${i}"]`;
+    const estado = () => pg.evaluate((sel) => { const el = document.querySelector(sel); return { trazo: [...el.querySelectorAll('circle, path')].map((c) => parseFloat(getComputedStyle(c).strokeDashoffset) || 0), t: el.getAnimations().map((a) => a.currentTime) }; }, sel);
+    await pg.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: 'center' }), sel); await quieto(); await pg.waitForTimeout(3000);
+    const a = await estado();
+    await pg.evaluate(() => scrollTo(0, 0)); await quieto();
+    await pg.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: 'center' }), sel); await quieto(); await pg.waitForTimeout(250);
+    const b = await estado();
+    const redibuja = b.trazo.some((v, k) => v > (a.trazo[k] ?? 0) + 0.05), reinicia = b.t.some((v, k) => v != null && a.t[k] != null && v < a.t[k]);
+    if (redibuja || reinicia) nota('animacion-se-reinicia', 'error', sel.replace(/data-auditoria-continua="\d+"/, 'animación continua'), '', `al subir y volver a bajar, la animación ${redibuja ? 'se vuelve a dibujar desde cero (con el giro, empieza por otro lado)' : 'vuelve al principio'}: tiene que seguir fluida, sin depender del scroll`);
+  }
   return res;
 }
 
@@ -238,6 +275,8 @@ const uno = async ({ p, w, h }) => {
     // Fase de interacción en una página limpia (sin el estilo que congela animaciones), solo en los tamaños representativos
     if (!INTERACCION || INTERACCION.includes(`${w}x${h}`)) {
       const pg2 = await ctx.newPage();
+      // Simula el autoplay rechazado de iOS: el primer play() falla; se cuentan los intentos (el vídeo está bloqueado, solo importa si se reintenta)
+      await pg2.addInitScript(() => { const play = HTMLMediaElement.prototype.play; window.__auditoriaPlays = 0; HTMLMediaElement.prototype.play = function () { if (++window.__auditoriaPlays === 1) return Promise.reject(new DOMException('simulado', 'NotAllowedError')); return play.call(this).catch(() => {}); }; });
       await pg2.goto(base + p, { waitUntil: 'domcontentloaded', timeout: 45000 });
       await pg2.waitForFunction(() => !document.querySelector('[data-cargador]'), null, { timeout: 9000 }).catch(() => {});
       await pg2.waitForTimeout(800);
