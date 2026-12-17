@@ -9,7 +9,8 @@ Una landing premium no es la que lleva más efectos, sino la que tiene **una ide
 
 ## Proceso (obligatorio, en este orden)
 
-1. Lee `brief.md` del cliente (o créalo con la skill `landing-brief`). El criterio estético de base es la skill `frontend-design`: evita los rasgos genéricos que enumera.
+1. Lee `brief.md` del cliente (o créalo con la skill `landing-brief`). El criterio estético de base es la skill `frontend-design`: evita los rasgos genéricos que enumera. Pasa además la lista de la skill `taste-skill` (voz propia, un sistema, material real; con su adaptación al kit).
+1b. **Decide la intensidad según el público** (tabla «Intensidad según el público», más abajo) y anótala en el brief. Si hay una referencia («como esta web»), analízala con `node herramientas/capturar-referencia.mjs <url>` (`--webgl` si es un lienzo 3D) y tradúcela con `.claude/referencias/01-diseno/cine-y-3d.md` (efecto → técnica → componente).
 2. **Moodboards antes de programar (obligatorio en clientes nuevos y rediseños):**
    - Propón 2-3 direcciones del catálogo (o mezclas justificadas) en `clientes/<c>/_fuentes/direcciones.json` (plantilla: `plantilla/direcciones.ejemplo.json`).
    - Usa los textos REALES del brief y la personalidad de movimiento de cada una.
@@ -34,6 +35,18 @@ Una landing premium no es la que lleva más efectos, sino la que tiene **una ide
 | **Bold expresivo** | Agencias creativas, eventos, marcas jóvenes, fitness | *Bricolage Grotesque* / *Archivo* (ancho) | Bloques de color saturado | Marquee tipográfico gigante + split text + bloques que cambian el color de fondo |
 | **Clínico moderno** | Clínicas, dental, fisio, veterinaria | *Figtree* / *Onest* | Blanco, azul-verde limpio, gris frío | Antes/después con slider, contadores, tarjetas limpias con hover sutil |
 | **Artesano local** | Restaurantes, reformas, oficios, comercio | *DM Serif Display* / *Young Serif* + *DM Sans* | Crema, marrón, verde botella, textura | Galería horizontal de trabajos + grano/textura + mapa |
+| **Futurista limpio** (Apple/moooi + escultura 3D) | IA, software, consultoría tecnológica, marca personal técnica | Serif fina editorial para titulares grandes + grotesca + mono para etiquetas HUD | Negro o marfil liso, plata/cristal, 1 acento | Escultura 3D flotante (cristal o metal) que gira con el scroll y cambia de forma por sección; el resto, limpio (ver `cine-y-3d.md`) |
+
+## Intensidad según el público (decídela antes de elegir efectos)
+
+| Público | Mezcla | Material que conviene |
+|---|---|---|
+| Tecnología/IA, creativos, startups | Futurista dominante: 3D en tiempo real en la portada + película con el scroll + sonido opcional | Abstractos de luz y cristal, transiciones «caos → orden», grabaciones reales de producto |
+| B2B serio y consultoría | **70 % limpio (Apple/moooi), 30 % futurista:** 1 momento 3D (portada) + 1 capítulo de película; el resto, limpio | Producto o proceso real, la persona real y resultados (cifras, gráficas) |
+| Servicios de confianza, sector social o salud | Limpio y editorial; como mucho imágenes con un efecto suave y vídeo real; sin 3D | Personas y lugares reales, nunca robots ni abstractos |
+| Producto físico, moda o diseño | Película de producto con fotogramas + imágenes vivas | Producto girando, desmontándose o en su ambiente |
+
+El «wow» demuestra oficio, pero no puede tapar la oferta ni el CTA: un directivo decide con claridad y rapidez. El 3D nunca va sin respaldo (imagen o vídeo pre-renderizado de la misma escena).
 
 **Prohibido** (delata "plantilla de IA"): Inter/Poppins/Montserrat como display, degradado morado-azul, glassmorphism en todo, cards redondeadas idénticas en rejilla de 3, iconos genéricos en círculo, emojis en la UI, sombras difusas por todas partes, "Lorem ipsum", stock evidente.
 
@@ -60,7 +73,7 @@ Una landing premium no es la que lleva más efectos, sino la que tiene **una ide
 - **Retícula**: contenedor máx. 1280–1360px, 12 columnas en desktop; márgenes laterales `clamp(1.25rem, 5vw, 4rem)`. Alinear todo a la retícula; romperla solo a propósito (imagen a sangre).
 - **Ritmo vertical**: secciones `clamp(5rem, 12vw, 10rem)` de padding. Más aire del que parece necesario.
 - **Etiquetas de sección** (eyebrow): solo si aportan información; numeradas solo si el contenido es una secuencia real (criterio de `frontend-design`). Tamaño mínimo 0.8125rem.
-- **Movimiento**: un solo lenguaje en toda la página, con los tokens de `landing-motion-system` (`data-motion` + `assets/kit/motion`). Respetar `prefers-reduced-motion`.
+- **Movimiento**: un solo lenguaje en toda la página, con los tokens de `landing-motion-system` (`data-motion` + `assets/kit/motion`). Decide aquí qué ve quien tiene «Reducir movimiento» (con `base.html` casi todo se apaga y la web puede parecer rota en iOS).
 - **Imágenes**: proporciones consistentes (3:4 retratos, 16:10 paisaje), `object-fit: cover` con `object-position` pensado, WebP/AVIF con `srcset`. Nunca imágenes estiradas.
 - **Color**: 60/30/10. El acento solo en CTA, enlaces y detalles. Comprobar contraste AA.
 - **Detalles de autor**: subrayados animados en enlaces, numeración de secciones, línea de progreso de lectura, indicador de sección activa en el menú, hora/ubicación en el footer, transición suave al menú.
@@ -87,3 +100,5 @@ Cuando la landing deba dar acceso al resto de la web: header fino fijo (logo + 3
 ## Referencias de apoyo (leer solo lo necesario)
 - Animación: `.claude/referencias/02-animacion/` (gsap-core, gsap-scrolltrigger, lenis-smooth-scroll, pinned-sections, split-text-reveal…).
 - Diseño: `.claude/referencias/01-diseno/ui-ux-pro-max.md` (solo la sección que necesites, con Grep), `noise-texture.md`, `section-shapes.md`.
+- Cine y 3D: `.claude/referencias/01-diseno/cine-y-3d.md` (referencias analizadas, fórmula futurista + limpio, efecto → técnica → componente, dónde buscar más) y `.claude/referencias/03-3d/` (Three.js, por tema).
+- Inspiración: Awwwards (colecciones «Scroll» y «Three.js»), A1 Gallery, Three.js Resources y Codrops.

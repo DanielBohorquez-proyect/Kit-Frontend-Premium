@@ -43,6 +43,7 @@ Un solo lenguaje de movimiento en toda la web, definido una vez por marca. Los e
 - Vídeo o secuencia ligada al scroll → skill `landing-scroll-video`.
 - Logo que se dibuja, morph o construcción con el scroll → skill `landing-logo-animado`.
 - Otros efectos firma (escenas horizontales, revelado palabra a palabra, sistema cinemático): skills `horizontal-scroll-scenes`, `scroll-scrubbed-word-reveal`, `masked-reveal` y `cinematic-gsap-lenis-motion-system`, con su bloque «Adaptación al kit». Si un efecto nuevo se repite en dos clientes, pásalo a `plantilla/assets/kit/` con su caso en `probar-componentes.mjs`.
+- Criterio de movimiento (skills de Emil Kowalski, con su adaptación al kit): `choreograph` para entradas y grupos que se mueven juntos, `apple-design` para física y gestos, `animation-performance` si algo da tirones, `fix-layout-shift` si algo salta, y `review-animations` / `improve-animations` para revisar el movimiento de una página entera.
 
 ## 5. Verificación
 1. Si has cambiado `plantilla/assets/kit/`: `node herramientas/probar-componentes.mjs` con 0 fallos (Chromium + WebKit, móvil, escritorio y movimiento reducido). Después copia los cambios a los clientes que los usen.

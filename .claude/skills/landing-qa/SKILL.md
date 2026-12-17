@@ -34,6 +34,7 @@ Salida en `herramientas/salida/<cliente>/<pagina>/`: `informe.html`, `informe.js
 1. Mira con Read `movil-375-pliegue.png`, `movil-375-completa.png` y `desktop-1440-pliegue.png`.
 2. Lanza el subagente `director-arte` con la ruta de las capturas y el `brief.md`. Aplica sus correcciones y repite.
 3. Para la seguridad del lado del cliente (XSS, secretos o URLs de backend en el HTML/JS) y el RGPD del formulario, lanza el subagente `revisor` sobre la página.
+4. **Crítica de oficio** (web nueva o cambio visual grande): skill `impeccable` con `critique` (puntuación y prioridades) y `audit` (accesibilidad, rendimiento y responsive), sobre las mismas capturas. Lista final de `taste-skill` («¿parece hecha por IA?»). Si hay movimiento nuevo, `review-animations`. Aplica lo que no choque con el brief y repite el paso 2.
 
 ## 3. Checklist final
 - [ ] 0 errores en QA en los 4 viewports.
