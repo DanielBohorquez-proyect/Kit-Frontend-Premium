@@ -2,7 +2,7 @@
 // Auditoría visual exhaustiva: TODAS las páginas de una web × muchos tamaños (móvil, iPad vertical/horizontal, Safari, ordenador).
 // Mide lo que las capturas no dejan ver de un vistazo: líneas de títulos, palabras o signos sueltos, botones partidos o
 // desbordados, texto recortado, solapes de texto, scroll horizontal e imágenes deformadas.
-// Uso: node herramientas/auditoria-visual.mjs <carpeta-web> [--paginas=a.html,b.html] [--tamanos=390x844,1180x820] [--webkit] [--capturas] [--sin-interaccion]
+// Uso: node herramientas/auditoria-visual.mjs <carpeta-web> [--paginas=a.html,b.html] [--formatos=movil,ipad-vertical,ipad-horizontal,ordenador] [--tamanos=390x844,1180x820] [--webkit] [--capturas] [--sin-interaccion]
 // Además: alturas desiguales en una fila, huecos grandes entre secciones, fotos redondas frágiles en Safari, y en todos los tamaños
 // pruebas de interacción (giro de pantalla, enlaces internos #ancla, menú abierto con un toque).
 // Salida: herramientas/salida/<cliente>/auditoria[-webkit]/informe.md + informe.json (+ recortes PNG de cada hallazgo con --capturas)
@@ -23,8 +23,13 @@ const enWebkit = args.includes('--webkit');
 const capturas = args.includes('--capturas');
 // Giro (vertical táctil), enlaces internos y menú tocado; --sin-interaccion para solo medir
 const INTERACCION = args.includes('--sin-interaccion') ? [] : null; // null = en todos los tamaños
-// Móviles (Safari del iPhone con barras: 390×664), iPad vertical y horizontal (Safari del iPad: 1180×740), portátil y monitor
-const TAMANOS = (opt('tamanos') || '375x667,390x664,390x844,430x932,820x1180,1024x1366,1180x740,1180x820,1366x1024,1440x900,1920x1080')
+// Móviles (Safari del iPhone con barras: 390×664), iPad vertical (Safari del iPad de 10,2" con pestañas: 810×970) y horizontal
+// (Safari del iPad: 1180×740), portátil y monitor
+// --formatos=movil,ipad-vertical,… audita solo los formatos que toca el cambio (se puede combinar con --paginas)
+const FORMATOS = { movil: '375x667,390x664,390x844,430x932', 'ipad-vertical': '810x970,820x1180,1024x1366', 'ipad-horizontal': '1180x740,1180x820,1366x1024', ordenador: '1440x900,1920x1080' };
+const malos = opt('formatos')?.split(',').filter((f) => !FORMATOS[f]);
+if (malos?.length) { console.error(`Formato desconocido: ${malos.join(', ')}. Válidos: ${Object.keys(FORMATOS).join(', ')}`); process.exit(1); }
+const TAMANOS = (opt('tamanos') || opt('formatos')?.split(',').map((f) => FORMATOS[f]).join(',') || Object.values(FORMATOS).join(','))
   .split(',').map((t) => t.split('x').map(Number));
 const paginas = opt('paginas')?.split(',') || (await readdir(dirSitio)).filter((f) => f.endsWith('.html') && !/^(client-original|_)/.test(f)).sort();
 
@@ -157,6 +162,66 @@ function auditar() {
     const hueco = zonas[i].top - zonas[i - 1].bottom;
     if (hueco > Math.max(280, innerHeight * 0.36)) nota('hueco-grande', 'aviso', zonas[i].s, `${Math.round(hueco)} px vacíos desde la sección anterior (${Math.round(hueco / innerHeight * 100)} % de la pantalla)`);
   }
+  // 11. Cabecera fija transparente arriba sobre una portada de otro color: el Safari nuevo tiñe su barra con el fondo de la cabecera
+  //     (o, si no tiene, con el de la página) → franja blanca encima de una portada naranja y, al bajar, oscura
+  const cab = [...document.querySelectorAll('header, .header')].find((e) => getComputedStyle(e).position === 'fixed' && visible(e));
+  if (cab && scrollY < 5) {
+    const rgba = (c) => (c.match(/[\d.]+/g) || []).map(Number), fc = rgba(getComputedStyle(cab).backgroundColor);
+    const debajo = document.querySelector('main > section, main > div > section'), fd = debajo && rgba(getComputedStyle(debajo).backgroundColor), fb = rgba(getComputedStyle(document.body).backgroundColor);
+    const distinto = (a, b) => a && b && a.length >= 3 && b.length >= 3 && Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 60;
+    if ((fc[3] ?? 1) < 0.5 && getComputedStyle(cab).backgroundImage === 'none' && fd && (fd[3] ?? 1) > 0.9 && distinto(fd, fb))
+      nota('cabecera-barra-safari', 'error', cab, `cabecera transparente sobre una portada de ${getComputedStyle(debajo).backgroundColor} y página de ${getComputedStyle(document.body).backgroundColor}: en iPad/iPhone la barra de Safari sale de otro color (p. ej. blanca) y cambia al bajar. Dar a la cabecera el fondo sólido de la portada`);
+  }
+  // 12. Vídeo de fondo parado (aquí siempre: el vídeo se bloquea) sin una imagen encima: en iOS con el autoplay bloqueado se ve el botón de play
+  for (const v of document.querySelectorAll('video[autoplay]')) {
+    if (!v.getClientRects().length || getComputedStyle(v).visibility === 'hidden' || v.currentTime > 0.05) continue; // parado o «reproduciendo» sin avanzar
+    const r = v.getBoundingClientRect();
+    const tapa = [...v.parentElement.querySelectorAll('img, picture')].some((i) => { const q = i.getBoundingClientRect(); return getComputedStyle(i).opacity > 0.5 && q.left <= r.left + 2 && q.right >= r.right - 2 && q.top <= r.top + 2 && q.bottom >= r.bottom - 2; });
+    if (!tapa) nota('video-boton-play', 'error', v, 'vídeo de fondo parado sin su poster encima: si iOS bloquea el autoplay (ahorro de batería) se ve parado con el botón de play, y el CSS ::-webkit-media-controls ya no lo oculta. Poner una <img> del poster encima hasta que el vídeo avance (currentTime > 0)');
+  }
+  // 13. Trazos discontinuos medidos en pantalla (non-scaling-stroke + pathLength + dasharray): Safari y Chrome los recolocan al escalar o girar → arcos que saltan
+  for (const c of document.querySelectorAll('svg :is(circle, path, ellipse, rect, line, polyline)[pathLength]')) {
+    const cs = getComputedStyle(c), svg = c.ownerSVGElement;
+    if (cs.vectorEffect !== 'non-scaling-stroke' || cs.strokeDasharray === 'none' || !svg.getClientRects().length) continue;
+    const gira = [svg, ...(function* () { let e = svg.parentElement; while (e && e !== document.body) { yield e; e = e.parentElement; } })()].some((e) => e.getAnimations().some((a) => a.effect?.getComputedTiming().iterations === Infinity));
+    if (gira) { nota('trazo-salta', 'error', svg, 'trazo discontinuo con non-scaling-stroke + pathLength dentro de algo que gira: el trazo se mide en píxeles de pantalla y los arcos saltan de sitio. Usar vector-effect:none y dasharray en unidades del viewBox (sin pathLength)'); break; }
+    // Aunque no gire: el dasharray «en unidades de pathLength» se mide en píxeles → un medidor a 0 enseña arcos (y crece con el tamaño)
+    nota('trazo-pathlength', 'error', svg, 'trazo con non-scaling-stroke + pathLength + dasharray: el guion se mide en píxeles de pantalla, así que un anillo o medidor «vacío» enseña arcos (más cuanto más grande se pinta). Quitar non-scaling-stroke (grosor en unidades del viewBox, por tamaño) y ocultar el trazo a 0 (el remate redondeado pinta un punto)'); break;
+  }
+  // 15. Portada que no cabe en pantallas verticales: en móvil y en iPad vertical la portada ENTERA (título, entradilla, botones, cifras)
+  //     debe verse sin bajar con las barras del navegador visibles (los tamaños 390×664 y 810×970 son Safari/Chrome con barras y pestañas).
+  //     Alturas con 100svh (= pantalla con barras), no con 100vh ni vw; lo que mide el texto lo puede calcular el JS (p. ej. --bloque)
+  const portada = document.querySelector('main > section, main > div > section');
+  if (portada && innerHeight > innerWidth && vw <= 1366 && scrollY < 5) {
+    const piezas = [...portada.querySelectorAll('h1, p, .btn, li, dd, dt')].filter((e) => visible(e) && texto(e) && getComputedStyle(e).position !== 'fixed');
+    const fin = Math.max(0, ...piezas.map((e) => e.getBoundingClientRect().bottom));
+    const ultima = piezas.find((e) => e.getBoundingClientRect().bottom === fin);
+    if (ultima && fin > innerHeight + 2) nota('portada-no-cabe', 'error', ultima, `la portada acaba a ${Math.round(fin)} px y la pantalla visible mide ${innerHeight}: ${Math.round(fin - innerHeight)} px (p. ej. las cifras) quedan escondidos bajo la barra del navegador. Ajustar con 100svh: botones en una fila, menos aire, vídeo/imagen que ceda alto`);
+  }
+  // 16. iPad vertical (768–1366, una sola columna): textos con un tope de ancho pensado para la columna de ordenador (42ch, 24ch…) que se quedan
+  //     en la mitad izquierda sin nada a su lado. Ampliar el tope solo en iPad vertical (~68ch para entradillas)
+  if (innerHeight > innerWidth && vw >= 768 && vw <= 1366) {
+    let encajonados = 0;
+    for (const el of document.querySelectorAll('main :is(p, .lead, [class*="__lead"], [class*="__nota"])')) {
+      if (encajonados >= 10 || !visible(el) || texto(el).length < 60 || el.closest('[data-auditoria="ignorar"], .card, [class*="tarjeta"], [class*="tesela"], form, figure, blockquote')) continue;
+      const cs = getComputedStyle(el); if (cs.maxWidth === 'none' || cs.textAlign === 'center') continue;
+      const sec = el.closest('section') || document.body, cont = sec.querySelector('.contenedor, .container') || sec;
+      const cc = getComputedStyle(cont), cr = cont.getBoundingClientRect(), izq = cr.left + parseFloat(cc.paddingLeft), util = cr.width - parseFloat(cc.paddingLeft) - parseFloat(cc.paddingRight);
+      const r = el.getBoundingClientRect(); if (r.right - izq > util * 0.62) continue;
+      const alLado = [...sec.querySelectorAll('*')].some((o) => { if (o.contains(el) || el.contains(o)) return false; const q = o.getBoundingClientRect(); return q.width > 8 && q.height > 8 && q.left >= r.right - 2 && q.top < r.bottom - 4 && q.bottom > r.top + 4 && getComputedStyle(o).visibility !== 'hidden'; });
+      if (!alLado) { encajonados++; nota('texto-encajonado', 'aviso', el, `en iPad vertical el texto ocupa ${Math.round(r.width)} de ${Math.round(util)} px (max-width ${cs.maxWidth}) y deja vacía la mitad derecha: ampliar su tope en (orientation:portrait) and (min-width:768px) and (max-width:1366px)`); }
+    }
+  }
+  // 14. Decoración absoluta que no mide lo que pide su CSS (p. ej. width:118% recortado por una regla general svg{max-width:100%}): queda descentrada
+  for (const d of document.querySelectorAll('svg[aria-hidden="true"]')) {
+    const cs = getComputedStyle(d), p = d.parentElement;
+    if (cs.position !== 'absolute' || !d.getClientRects().length || !p || cs.maxWidth === 'none') continue;
+    const pr = p.getBoundingClientRect(), dr = d.getBoundingClientRect();
+    const dx = Math.abs((dr.left + dr.right) / 2 - (pr.left + pr.right) / 2), dy = Math.abs((dr.top + dr.bottom) / 2 - (pr.top + pr.bottom) / 2);
+    const [l, r, t, b] = [cs.left, cs.right, cs.top, cs.bottom].map(parseFloat);
+    const quiere = l < 0 && Math.abs(l - r) < 2 && Math.abs(t - b) < 2; // inset negativo e igual por los lados = pensado para sobresalir centrado
+    if (quiere && dr.width <= pr.width + 1 && (dx > 8 || dy > 8)) nota('decoracion-descentrada', 'error', d, `la decoración pide sobresalir por los dos lados pero mide ${Math.round(dr.width)} px (lo mismo que su contenedor) por max-width: queda ${Math.round(dx)} px descentrada. Añadir max-width:none`);
+  }
   return hallazgos;
 }
 
@@ -165,6 +230,10 @@ async function interaccion(pg, w, h) {
   const res = [], nota = (tipo, gravedad, selector, texto, detalle) => res.push({ tipo, gravedad, selector, texto, detalle });
   const quieto = async () => { let a = -1; for (let i = 0; i < 25; i++) { await pg.waitForTimeout(200); const y = await pg.evaluate(() => scrollY); if (y === a) return; a = y; } };
   const tactil = w < 1400;
+  // f) Vídeo de fondo con el autoplay rechazado (iOS en ahorro de batería, o el play() llegó antes de tener datos): la página debe reintentarlo
+  const hayVideo = await pg.evaluate(() => [...document.querySelectorAll('video[autoplay]')].some((v) => v.getClientRects().length));
+  await pg.waitForTimeout(2500); // sin tocar ni hacer scroll: solo cuentan los reintentos propios de la página
+  if (hayVideo && (await pg.evaluate(() => window.__auditoriaPlays || 0)) < 2) nota('video-sin-reintento', 'error', 'video[autoplay]', '', 'si el primer play() falla (iPad/iPhone), el vídeo se queda parado con el botón de play hasta tocar o hacer scroll: reintentar al tener datos y con temporizadores, y ocultar el botón nativo');
   // a) Giro: el elemento que estaba arriba debe seguir a la vista tras girar y al volver
   if (tactil && h > w) for (const f of [0.35, 0.7]) {
     await pg.evaluate((f) => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), f); await quieto(); await pg.waitForTimeout(400);
@@ -204,6 +273,39 @@ async function interaccion(pg, w, h) {
       await pg.tap('[data-auditoria-menu]', { timeout: 4000 }).catch(() => {});
     }
   }
+  // g) Enlace del pie a otra página: la nueva debe abrirse ARRIBA (no a media página ni en su pie)
+  if (['390x844', '820x1180', '1180x820', '1440x900'].includes(`${w}x${h}`)) {
+    const destino = await pg.evaluate(() => { const a = [...document.querySelectorAll('footer a[href]')].find((a) => a.getClientRects().length && a.origin === location.origin && a.pathname !== location.pathname && !a.hash); if (!a) return null; a.dataset.auditoriaPie = '1'; return a.getAttribute('href'); });
+    if (destino) {
+      await pg.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await quieto();
+      await Promise.all([pg.waitForNavigation({ timeout: 15000 }).catch(() => {}), pg.click('[data-auditoria-pie]', { timeout: 4000 }).catch(() => {})]);
+      await pg.waitForTimeout(1800);
+      const y = await pg.evaluate(() => scrollY);
+      if (y > 40) nota('pie-no-abre-arriba', 'error', `footer a[href="${destino}"]`, '', `la página enlazada desde el pie se abre con ${Math.round(y)} px de scroll: debe empezar arriba`);
+      await pg.goBack({ timeout: 15000 }).catch(() => {}); await pg.waitForTimeout(800);
+    }
+  }
+  // d) Cabecera al empezar a bajar: si el texto cambia de color al instante y el fondo con transición, se ve un instante mal (p. ej. blanca y luego oscura)
+  await pg.evaluate(() => scrollTo(0, 0)); await quieto(); await pg.waitForTimeout(300);
+  const colorAntes = await pg.evaluate(() => { const c = document.querySelector('header, .header'); return c && getComputedStyle(c).color; });
+  if (colorAntes) {
+    await pg.evaluate(() => scrollTo(0, 90)); await pg.waitForTimeout(60);
+    const c = await pg.evaluate((antes) => { const el = document.querySelector('header, .header'); const an = el.getAnimations(); return { cambia: getComputedStyle(el).color !== antes, fondo: an.some((a) => /background/.test(a.transitionProperty || '')), color: an.some((a) => a.transitionProperty === 'color') }; }, colorAntes);
+    if (c.cambia && c.fondo && !c.color) nota('cabecera-parpadea', 'error', 'header', '', 'al bajar, el texto/logo de la cabecera cambia al instante pero el fondo entra con transición: durante ese tiempo se ve con el color equivocado (iPad/Safari lo hace muy visible)');
+  }
+  // e) Animaciones continuas (giro infinito con un trazo que se dibuja): bajar y volver a subir no debe reiniciarlas ni redibujarlas desde otro punto
+  const continuas = await pg.evaluate(() => [...new Set(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity && a.effect.target?.closest?.('main')).map((a) => a.effect.target))].slice(0, 6).map((el, i) => { el.dataset.auditoriaContinua = i; return i; }));
+  for (const i of continuas) {
+    const sel = `[data-auditoria-continua="${i}"]`;
+    const estado = () => pg.evaluate((sel) => { const el = document.querySelector(sel); return { trazo: [...el.querySelectorAll('circle, path')].map((c) => parseFloat(getComputedStyle(c).strokeDashoffset) || 0), t: el.getAnimations().map((a) => a.currentTime) }; }, sel);
+    await pg.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: 'center' }), sel); await quieto(); await pg.waitForTimeout(3000);
+    const a = await estado();
+    await pg.evaluate(() => scrollTo(0, 0)); await quieto();
+    await pg.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: 'center' }), sel); await quieto(); await pg.waitForTimeout(250);
+    const b = await estado();
+    const redibuja = b.trazo.some((v, k) => v > (a.trazo[k] ?? 0) + 0.05), reinicia = b.t.some((v, k) => v != null && a.t[k] != null && v < a.t[k]);
+    if (redibuja || reinicia) nota('animacion-se-reinicia', 'error', sel.replace(/data-auditoria-continua="\d+"/, 'animación continua'), '', `al subir y volver a bajar, la animación ${redibuja ? 'se vuelve a dibujar desde cero (con el giro, empieza por otro lado)' : 'vuelve al principio'}: tiene que seguir fluida, sin depender del scroll`);
+  }
   return res;
 }
 
@@ -238,6 +340,8 @@ const uno = async ({ p, w, h }) => {
     // Fase de interacción en una página limpia (sin el estilo que congela animaciones), solo en los tamaños representativos
     if (!INTERACCION || INTERACCION.includes(`${w}x${h}`)) {
       const pg2 = await ctx.newPage();
+      // Simula el autoplay rechazado de iOS: el primer play() falla; se cuentan los intentos (el vídeo está bloqueado, solo importa si se reintenta)
+      await pg2.addInitScript(() => { const play = HTMLMediaElement.prototype.play; window.__auditoriaPlays = 0; HTMLMediaElement.prototype.play = function () { if (++window.__auditoriaPlays === 1) return Promise.reject(new DOMException('simulado', 'NotAllowedError')); return play.call(this).catch(() => {}); }; });
       await pg2.goto(base + p, { waitUntil: 'domcontentloaded', timeout: 45000 });
       await pg2.waitForFunction(() => !document.querySelector('[data-cargador]'), null, { timeout: 9000 }).catch(() => {});
       await pg2.waitForTimeout(800);
