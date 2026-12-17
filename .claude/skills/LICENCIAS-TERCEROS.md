@@ -25,3 +25,18 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+---
+
+## Skills añadidas el 2026-12-17
+
+Solo se ha copiado el **texto** (SKILL.md y guías). No se han copiado scripts, hooks, instaladores, binarios, fotos ni iconos. Cada SKILL.md empieza con el bloque «Adaptación al kit», que manda sobre el original y resume los cambios.
+
+| Skill o carpeta del kit | Origen | Commit | Licencia |
+|---|---|---|---|
+| `taste-skill` (SKILL.md + `references/`) | https://github.com/Leonxlnx/taste-skill (`skills/taste-skill`) | `952435f` | MIT, © 2026 Leonxlnx |
+| `impeccable` (SKILL.md + `reference/`, sin lo nativo de iOS/Android ni el modo live) | https://github.com/pbakaus/impeccable (`.claude/skills/impeccable`) | `c4e8ace` | Apache 2.0, texto completo en `impeccable/LICENSE`. Cambios: bloque «Adaptación al kit», descripción traducida y referencias omitidas. |
+| `emil-design-eng`, `review-animations`, `improve-animations`, `animation-performance`, `fix-layout-shift`, `choreograph`, `apple-design` | https://github.com/emilkowalski/skills | `82d613b` | MIT, © 2026 Emil Kowalski |
+| `.claude/referencias/03-3d/threejs-*.md` (guías de consulta, no skills) | https://github.com/CloudAI-X/threejs-skills | `0e18186` | MIT, © 2026 CloudAI-X |
+
+Las tres licencias MIT tienen el mismo texto que la de arriba, con su titular de copyright.

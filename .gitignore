@@ -24,3 +24,6 @@ dist/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Sesiones de playwright-cli (instantáneas y capturas locales)
+.playwright-cli/
