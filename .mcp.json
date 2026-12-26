@@ -7,13 +7,13 @@
     "playwright": {
       "type": "stdio",
       "command": "cmd",
-      "args": ["/c", "npx", "@playwright/mcp@latest"],
+      "args": ["/c", "npx", "-y", "@playwright/mcp@0.0.88"],
       "env": {}
     },
     "chrome-devtools": {
       "type": "stdio",
       "command": "cmd",
-      "args": ["/c", "npx", "-y", "chrome-devtools-mcp@latest", "--no-usage-statistics"],
+      "args": ["/c", "npx", "-y", "chrome-devtools-mcp@1.17.0", "--no-usage-statistics"],
       "env": {}
     }
   }
