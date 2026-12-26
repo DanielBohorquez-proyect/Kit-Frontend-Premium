@@ -71,7 +71,8 @@ flowchart LR
 | `e2e.mjs` | Pruebas de interacción reales (menú, formularios, cookies, CTA), ampliables por cliente |
 | `validar-html.mjs` | Validación estática: recursos, posters, RGPD, CDN, claves o webhooks expuestos |
 | `optimizar-media.mjs` | Vídeo MP4/WebM para móvil y escritorio, posters, recortes y secuencias de fotogramas con ffmpeg |
-| `moodboards.mjs` · `capturar-referencia.mjs` | Direcciones de arte y estudio de cómo se mueve una web de referencia |
+| `moodboards.mjs` · `muestras-fijas.mjs` | Direcciones de arte y 2–3 imágenes fijas de la portada para elegir antes de animar |
+| `medir-referencia.mjs` · `comparar-referencia.mjs` · `capturar-referencia.mjs` | Ficha de una web de referencia (retícula, letras, colores y movimiento), comparación lado a lado y grabación del recorrido |
 | `revision-visual.mjs` | Capturas en 6 tamaños para la revisión del director de arte |
 | `probar-componentes.mjs` | Prueba los componentes de animación en Chromium y WebKit |
 | `exportar-proyecto.mjs` | Convierte el proyecto aprobado en un repositorio de producción (con su prueba automática) |

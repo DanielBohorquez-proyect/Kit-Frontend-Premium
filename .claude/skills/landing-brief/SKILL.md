@@ -12,7 +12,7 @@ Si existen, analiza (delegando en el subagente `investigador` si el archivo pasa
 - `client-original.html` → identidad (nombre, sector, HEX de marca, fuentes, tono tú/usted), servicios y precios, cifras de autoridad, testimonios literales, contacto, redes, mapa de secciones.
 - `landing.html` previa → estructura, copy, CTA, formulario, textos legales.
 - `assets/` → logo, fotos, vídeos (ejecuta `optimizar-media.mjs` y mira los posters).
-- `assets/referencia.html` o una URL de referencia → solo estilo, nunca copiar.
+- **Una web de ejemplo («quiero algo así»)** → mídela y pregunta cuánto debe parecerse (inspiración, estilo fiel o réplica adaptada): `.claude/referencias/01-diseno/replicar-referencia.md`, apartados 1 y 2. Nunca se copian textos, fotos, código, logo ni fuentes de pago.
 - **Agent Reach** (`agent-reach web read <url>`, salida JSON con `title` y `text`). Úsalo **SOLO** en dos casos:
   - (a) El usuario elige **actualizar o rediseñar una web existente**: extrae los textos, la estructura (página a página, incluidas las URL antiguas para las 301) y los datos clave del sitio actual del cliente.
   - (b) El usuario te enseña un **ejemplo de lo que pide su cliente**.
@@ -20,10 +20,7 @@ Si existen, analiza (delegando en el subagente `investigador` si el archivo pasa
   - Solo URLs públicas: la lectura pasa por un servicio externo (Jina o Exa), así que nada de entornos de pruebas con contraseña ni datos privados.
   - Sin canales con inicio de sesión ni claves (`agent-reach add/login/configure`, no).
   - Guarda lo extraído en `_fuentes/docs/` y vuélcalo al brief como `[EXTRAÍDO de <url>]`, para confirmarlo con el usuario.
-- **Referencias en movimiento** (mismos dos casos y mismas reglas de URL pública): Agent Reach lee el texto, pero no cómo se mueve la web. Para el movimiento, ejecuta `node herramientas/capturar-referencia.mjs <url> [--movil] [--nombre=ref-cliente]`.
-  - Recorre la página con la rueda, como una persona, y guarda capturas por tramo y `recorrido.webm` en `herramientas/salida/referencias/`.
-  - Mira las capturas con Read y anota en el brief, en «Dirección de arte», qué efectos usa (máscaras, pin, vídeo con scroll, cambios de fondo…) y cuál encaja con el presupuesto de efectos.
-  - Es solo inspiración: nunca copies textos, imágenes ni código.
+- **Referencias en movimiento:** la ficha da duraciones y curvas; para ver el recorrido, `node herramientas/capturar-referencia.mjs <url> [--movil] [--webgl] [--nombre=ref-cliente]` graba capturas por tramo y `recorrido.webm`. Anota en el brief qué efectos usa y cuál encaja con el presupuesto de efectos.
 
 Presenta un resumen breve de lo extraído y pide confirmación.
 
@@ -40,6 +37,7 @@ Presenta un resumen breve de lo extraído y pide confirmación.
 10. Analítica: GA4 / GTM / Meta Pixel IDs (públicos, no secretos).
 11. ¿Necesita navegación de web completa o landing sin fugas?
 12. Medios: ¿hay vídeo/fotos propias? Si no, propón el plan de vídeo (skill `landing-video`).
+13. Si hay web de ejemplo: parecido, qué le gusta en concreto y qué no quiere de ella.
 
 ## 3. Calibradores (aplícalos y anótalos en el brief)
 - **Pago**: sin menú de fugas (salvo petición expresa), CTA visible siempre, formulario 3–4 campos, `noindex,nofollow`.
