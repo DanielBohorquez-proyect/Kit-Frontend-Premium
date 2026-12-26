@@ -10,3 +10,4 @@ yeso_color.jpg https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_p
 yeso_normal.jpg https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_nor_gl_2k.jpg
 planta/potted_plant_02_2k.gltf https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/potted_plant_02/potted_plant_02_2k.gltf
 gafas/round_spectacles_2k.gltf https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/round_spectacles/round_spectacles_2k.gltf
+limon/lemon_2k.gltf https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/lemon/lemon_2k.gltf

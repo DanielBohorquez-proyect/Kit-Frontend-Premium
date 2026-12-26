@@ -25,6 +25,7 @@ description: Recomienda qué vídeos producir o generar con IA para una landing 
 - Composición con **zona limpia** donde irá el titular (tercio izquierdo o inferior), contraste bajo en esa zona.
 - Generar **dos encuadres**: 16:9 (desktop) y 9:16 o 4:5 (móvil), o uno 16:9 con el sujeto **centrado** para que el recorte central funcione.
 - Para scroll-scrub: un único plano continuo (sin cortes), movimiento lineal, 3–6 s.
+- **Escena realista con primer y último fotograma** (lugares, personas, ambientes): petición completa lista para pegar en `.claude/referencias/03-3d/render-realista.md`, apartado 6.
 - Plantilla de prompt: *"[sujeto] in [entorno], [luz], slow cinematic dolly/pan, shallow depth of field, [paleta de marca], clean negative space on the left third for headline, no text, no logos, seamless loop, 16:9"*.
 
 **Nunca GIF**: pesa 5–10× más que MP4, 256 colores y sin control de carga. Convertir siempre. Gemini/Veo exporta los GIF a 640 px y 10 fps: pedir siempre la descarga en **MP4** (720p/1080p, 24 fps). Los originales van en `assets/originales/`, nunca en `optimizado/`.

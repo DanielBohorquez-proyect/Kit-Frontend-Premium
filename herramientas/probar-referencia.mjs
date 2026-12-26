@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ajustarCurva, carpetaPrivada, curvaCss, medir, queCambia, resumirMovimiento } from './medir-referencia.mjs';
-import { comparar, compararSeccion, contar, escribir } from './comparar-referencia.mjs';
+import { comparar, compararSeccion, contar, escribir, leerAcabado, preguntas } from './comparar-referencia.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = resolve(AQUI, '..', 'plantilla'), SALIDA = join(AQUI, 'salida', 'comparaciones', '_prueba');
 const TIPO = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
@@ -22,6 +22,10 @@ const pasoAPaso = Array.from({ length: 21 }, (_, i) => [i * 16, i < 20 ? `transl
 assert.equal(resumirMovimiento({ js: [{ sec: 0, sel: 'p', vivo: true, props: { transform: pasoAPaso } }], css: [] })[0].curva, 'power1.out');
 assert.deepEqual(queCambia('transform', 'translate3d(0px, 28px, 0px)', 'translate(0px, 0px)'), [{ que: 'desplazamiento vertical', distancia: 28, unidad: 'px' }]);
 assert.throws(() => carpetaPrivada(join(RAIZ, 'galeria')), /público/);
+
+// Foto frente a dibujo: si no se contesta, queda la pregunta; contestada, distinto acabado es una diferencia e igual no lo es
+const conFoto = { web: { ordenador: { secciones: [{ medios: { fotos: 1 }, movimiento: [] }] } } }, acaba = (t) => comparar(conFoto, conFoto, { acabados: leerAcabado(t) });
+assert.equal(preguntas(acaba('')), 1); assert.equal(contar(acaba('foto:foto')), 0); assert.equal(contar(acaba('1=foto:dibujo')), 1); assert.equal(preguntas(acaba('foto:dibujo')), 0); assert.throws(() => leerAcabado('foto:cuadro'), /referencia:tuya/);
 
 const srv = createServer(async (q, r) => {
   const u = new URL(q.url, 'http://x'), f = resolve(RAIZ, '.' + decodeURIComponent(u.pathname));

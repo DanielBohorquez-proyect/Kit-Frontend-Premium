@@ -39,7 +39,7 @@ Salida en `herramientas/salida/<cliente>/<pagina>/`: `informe.html`, `informe.js
 4. **Crítica de oficio** (web nueva o cambio visual grande): skill `impeccable` con `critique` (puntuación y prioridades) y `audit` (accesibilidad, rendimiento y responsive), sobre las mismas capturas. Lista final de `taste-skill` («¿parece hecha por IA?»). Si hay movimiento nuevo, `review-animations`. Aplica lo que no choque con el brief y repite el paso 2.
 
 ## 2b. Parecido con la referencia (solo si el brief dice «estilo fiel» o «réplica adaptada»)
-Antes del `director-arte`: compara con la ficha, corrige y repite, 3 vueltas como máximo; después decide el usuario (`.claude/referencias/01-diseno/replicar-referencia.md`, apartado 4).
+Antes del `director-arte`: compara con la ficha (con `--acabado`, mirando si la referencia es foto y la tuya dibujo), corrige y repite, 3 vueltas como máximo; después decide el usuario (`.claude/referencias/01-diseno/replicar-referencia.md`, apartado 4).
 
 ## 3. Checklist final
 - [ ] 0 errores en QA en los 4 viewports.

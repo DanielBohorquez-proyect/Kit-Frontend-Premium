@@ -79,13 +79,13 @@ Otras: `01-diseno/` (con `cine-y-3d.md`), `02-animacion/` (GSAP, Lenis), `03-3d/
 clientes/landing-<CLIENTE>/
   brief.md · ESTADO-CLIENTE.md · LEEME.md · HANDOFF.md · API_CONTRACT.md (del backend) · archivo/ (históricos y copias)
   client-original.html (solo lectura) · landing.html, gracias.html · landing-v2.html (rediseños = archivos nuevos)
-  <páginas>.html         generadas por _fuentes/generar-paginas.mjs (editar el generador, no el .html)
+  <páginas>.html  generadas por _fuentes/generar-paginas.mjs (editar el generador, no el .html)
   _parciales/{header,menu,footer}.html · assets/web/ · assets/fuentes/ · assets/optimizado/
   _fuentes/docs/ · _fuentes/redirecciones.txt (301, los implementa el backend) · _fuentes/e2e-cliente.mjs
 plantilla/base.html · HANDOFF.md · direcciones.ejemplo.json · componentes/ (índice + demo.html) · generador/ (interiores + escena.mjs)
-plantilla/galeria/       muestra de cada plantilla (marca ficticia): se elige y se copia el bloque
-plantilla/assets/kit/    motion, scroll-video, logo-animado, escena, tactil, carga, portatil-3d, foto-viva, hojas (probados) · metal-3d, escena-3d, imagen-viva, sonido (en prueba)
-herramientas/            scripts Node (npm --prefix herramientas install) · hooks/
+plantilla/galeria/  muestra de cada plantilla (marca ficticia): se elige y se copia el bloque
+plantilla/assets/kit/  motion, scroll-video, logo-animado, escena, tactil, carga, portatil-3d, foto-viva, hojas (probados) · metal-3d, escena-3d, imagen-viva, sonido (en prueba)
+herramientas/  scripts Node (npm --prefix herramientas install) · hooks/
 ```
 
 ## Comandos
@@ -94,19 +94,20 @@ node herramientas/optimizar-media.mjs clientes/<c> [--solo=x.mp4] [--inicio=1.5]
   … --secuencia=x.mp4 --frames=120 [--frames-movil=60] [--ancho-frames=1920 --ancho-frames-movil=1080]
 node herramientas/moodboards.mjs clientes/<c> · node herramientas/muestras-fijas.mjs clientes/<c>
 node herramientas/medir-referencia.mjs <url> [--salida=…] · capturar-referencia.mjs <url> [--movil] [--webgl]
-node herramientas/comparar-referencia.mjs <ficha.json> <pagina>.html [--parecido=replica|fiel] [--pares=6:1]   # máx. 3 vueltas
-node herramientas/probar-componentes.mjs             # tras tocar plantilla/assets/kit/
+node herramientas/comparar-referencia.mjs <ficha.json> <pagina>.html [--parecido=replica|fiel] [--pares=6:1]  # máx. 3 vueltas
+node herramientas/render-escena.mjs <escena.js> <salida> [--prueba] [--secuencia=120 --web=…]  # 03-3d/render-realista.md
+node herramientas/probar-componentes.mjs  # tras tocar plantilla/assets/kit/
 node clientes/<c>/_fuentes/generar-paginas.mjs && node herramientas/sincronizar-parciales.mjs clientes/<c>
-node herramientas/validar-html.mjs <pagina>.html     # también como hook
+node herramientas/validar-html.mjs <pagina>.html  # también como hook
 node herramientas/qa.mjs <pagina>.html [--solo=movil|desktop] [--secciones] [--sin-capturas-completas] [--webkit]
 node herramientas/e2e.mjs <pagina>.html [--webkit]
-node herramientas/revision-visual.mjs clientes/<c> <salida> [--fotos]   # requiere servir.mjs en :4183
+node herramientas/revision-visual.mjs clientes/<c> <salida> [--fotos]  # requiere servir.mjs en :4183
 node herramientas/auditoria-visual.mjs <carpeta-web> --paginas=… --formatos=movil,ipad-vertical,… [--webkit] [--capturas] [--sin-interaccion]
-node herramientas/servir.mjs clientes/<c>            # http://localhost:4173 (con `plantilla` → /galeria/)
-node herramientas/probar-movil.mjs <pagina>.html [--raiz=carpeta]   # dedo rápido, giro y móvil lento; al tocar una escena con scroll
-node herramientas/empaquetar.mjs clientes/<c>/<pagina>.html --vista-previa=clientes/<c>/PARA-NETLIFY/web   # solo si se pide
+node herramientas/servir.mjs clientes/<c>  # http://localhost:4173 (con `plantilla` → /galeria/)
+node herramientas/probar-movil.mjs <pagina>.html [--raiz=carpeta]  # dedo rápido, giro y móvil lento; al tocar una escena con scroll
+node herramientas/empaquetar.mjs clientes/<c>/<pagina>.html --vista-previa=clientes/<c>/PARA-NETLIFY/web  # solo si se pide
 node herramientas/descargar-pdfs.mjs clientes/<c> · node herramientas/portadas-pdf.mjs clientes/<c>
-node herramientas/exportar-proyecto.mjs clientes/<c> --seco | --mover   # SOLO con aprobación (prueba: probar-exportar.mjs)
+node herramientas/exportar-proyecto.mjs clientes/<c> --seco | --mover  # SOLO con aprobación (prueba: probar-exportar.mjs)
 ```
 Aceptan rutas absolutas de `Clientes APPS\<c>\frontend\` (la salida de QA va a `herramientas/salida/<c>/`).
 

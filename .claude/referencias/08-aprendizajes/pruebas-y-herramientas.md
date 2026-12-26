@@ -34,3 +34,7 @@ Leer antes de: escribir una prueba propia, usar WebKit, empaquetar para Netlify,
 ## Formularios (navegador)
 - Solo hablan con el endpoint interno (`data-endpoint`); en localhost/127.0.0.1/`file:` → modo pruebas (payload en consola y `window.__kitEnvios`).
 - Rutas JS con `ruta('x.html')` (las inyecta el backend); `?formularios=off` simula el modo `preview` («Muy pronto»).
+
+## Medir tiempos y fluidez
+- `probar-referencia.mjs` y cualquier medida de fluidez van solas: con un render u otra prueba en paralelo dan fallos falsos («copia idéntica: 14 px → 27 px»).
+- Chrome baja a un fotograma por segundo si su ventana queda tapada: lanzarlo con `--disable-backgrounding-occluded-windows --disable-features=CalculateNativeWinOcclusion`.

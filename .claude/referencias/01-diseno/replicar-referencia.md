@@ -37,6 +37,7 @@ node herramientas/comparar-referencia.mjs <ruta>/ficha.json clientes/<c>/<pagina
 ```
 - `--pares=referencia:tuya` si las secciones no van en el mismo orden o solo se replica alguna.
 - Mira `par-<formato>-NN.png` **y** la lista: la lista no ve si una foto está mal elegida o encuadrada, y la imagen no enseña los tiempos.
+- **Foto o dibujo:** si las dos secciones tienen imagen, hay que mirarlas y contestar con `--acabado=foto:dibujo` (referencia:tuya; valores `foto`, `3d`, `dibujo`; por sección, `--acabado=6=foto:foto,7=foto:dibujo`). Un render que parece foto es `foto`. Sin contestar, la comparación queda a medias. No se mide sola: una foto comprimida sale tan «plana» como un dibujo.
 - Letra y color de marca salen aparte y no cuentan. Lo demás se corrige, o se justifica si es a propósito.
 - La herramienta cuenta las vueltas y se niega a la cuarta: se enseña `comparacion.html` al usuario y él decide. `--desde-cero` solo con su sí.
 
@@ -47,6 +48,16 @@ Obligatoria en portadas, escenas 3D y efecto firma: lo quieto se corrige en minu
 2. `node herramientas/muestras-fijas.mjs clientes/<c>`: las fotografía en ordenador y móvil y avisa si algo se mueve, falta texto real, no carga una foto o no se ve el botón.
 3. Mira `hoja.png`, corrige y enséñasela al usuario (`_muestras/index.html`). **Espera a que elija.**
 4. Apunta la elegida en `brief.md` → «Muestra elegida» y anima solo esa. Si pide cambios de composición, se hacen en la muestra, no en la animada.
+
+## 6. «Quiero algo así, animado, en la portada»
+Cinco pasos, en este orden; en el 2 y el 3 se para y decide el usuario:
+1. **Ficha** (apartado 1) y, si la portada es un vídeo o un lienzo, `capturar-referencia.mjs <url>`: se apunta qué se mueve, cuánto y durante cuántas pantallas.
+2. **Acabado:** se propone el de la referencia, enseñando los tres (`/galeria/#acabado`), y se elige la vía con la tabla de `03-3d/render-realista.md`. Se avisa si algo queda fuera de su alcance (personas, cristal, habitaciones enteras → IA).
+3. **Imagen fija** (apartado 5) con el objeto del cliente y ese acabado, en ordenador y móvil. **Espera a que elija.**
+4. **Guion de cámara y luz**, con lo medido en el paso 1 (tabla del apartado 5 de `render-realista.md`). Prueba rápida, corregir, commit.
+5. **Render** largo (o la petición de IA, apartado 6 de esa guía) → `scroll-video` en la portada → comparar (apartado 4) con `--acabado`.
+
+De la referencia salen el ritmo, el encuadre y el tipo de luz. El objeto, los modelos, las fotos y los textos, nunca.
 
 ## Formato de la ficha (`ficha.json`)
 Cabecera igual para todos los tipos; el resto, en un bloque con el nombre del tipo.

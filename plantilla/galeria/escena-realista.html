@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escena realista con el scroll · Galería del kit</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=Hanken+Grotesk:wght@400;600&family=Marcellus&display=swap">
+<link rel="stylesheet" href="galeria.css">
+<link rel="stylesheet" href="../assets/kit/scroll-video.css">
+<style>
+/* Portada partida: la escena a un lado (arriba en vertical) y el texto al otro. A oscuras, el panel es noche; al encenderse la lámpara, papel. */
+.lumbre{--noche:#14131a;--crema:#f3e6d3;--papel:#f0c9a0;--tinta:#2a1a12;--sv-fondo:var(--noche);--imagen:56%}
+.js .lumbre.sv:not(.sv--estatico) :is(.sv__poster,.sv__lienzo){inset:0 0 auto;height:var(--imagen);object-position:50% 75%}
+.js .lumbre.sv:not(.sv--estatico) .sv__pasos{inset:var(--imagen) 0 0}
+.js .lumbre.sv .sv__pasos{align-content:center;justify-items:center;gap:1.2rem;padding:1.2rem 1.4rem;text-align:center;background:var(--papel);color:var(--tinta);transition:background-color .9s,color .5s}
+.js .lumbre.sv:has(.sv__paso:first-child.is-activo) .sv__pasos{background:var(--noche);color:var(--crema)}
+.lumbre .sv__paso{max-width:24rem}
+.lumbre :is(h1,h2){font:400 clamp(2.1rem,9vw,2.6rem)/1.12 Marcellus,serif;letter-spacing:-.02em;margin:0 0 .6rem;text-wrap:balance}
+.lumbre p{margin:0}
+.lumbre .cta{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600;text-underline-offset:.3em}
+@media (min-width:768px) and (orientation:portrait){.lumbre{--imagen:68%}}
+@media (min-width:768px){.lumbre :is(h1,h2){font-size:clamp(3rem,5vw,4.5rem)}.lumbre .sv__paso{max-width:30rem}}
+.lumbre.sv--estatico .sv__poster{height:56svh;object-position:50% 75%}
+@media (orientation:landscape){
+  .js .lumbre.sv:not(.sv--estatico) :is(.sv__poster,.sv__lienzo){inset:0 50% 0 0;width:50%;height:100%}
+  .js .lumbre.sv:not(.sv--estatico) .sv__pasos{inset:0 0 0 50%}
+  .lumbre.sv--estatico .sv__escena{display:grid;grid-template-columns:1fr 1fr}
+  .lumbre.sv--estatico .sv__poster{height:100svh}
+}
+@media (orientation:landscape) and (max-height:500px){.lumbre :is(h1,h2){font-size:2.1rem}.js .lumbre.sv .sv__pasos{gap:.6rem}}
+.lumbre.sv--estatico .sv__paso:first-child{order:-2}.lumbre.sv--estatico .cta{order:-1}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="g-volver" href="index.html">← Galería</a>
+<main>
+<section class="sv lumbre" data-scroll-video data-mezcla data-frames="img/lumbre/realista/f_{n}.webp" data-total="120" data-frames-movil="img/lumbre/realista-movil/f_{n}.webp" data-total-movil="60" style="--sv-alto:340">
+  <div class="sv__escena">
+    <picture><source media="(prefers-reduced-motion:reduce)" srcset="img/lumbre/fija.webp"><source media="(max-width:767px)" srcset="img/lumbre/realista-movil/f_0001.webp"><img class="sv__poster" src="img/lumbre/realista/f_0001.webp" alt="Lámpara de mesa de lino y latón junto a una ventana, de noche: se enciende al bajar por la página" width="1080" height="1350" fetchpriority="high"></picture>
+    <canvas class="sv__lienzo" aria-hidden="true"></canvas>
+    <div class="sv__pasos">
+      <div class="sv__paso" data-desde="0" data-hasta=".3"><h1>La luz que baja el ritmo</h1><p>Lámparas de mesa para el final del día.</p></div>
+      <div class="sv__paso" data-desde=".3" data-hasta=".68"><h2>Se enciende despacio</h2><p>El lino deja pasar la luz justa.</p></div>
+      <div class="sv__paso" data-desde=".68" data-hasta="1"><h2>Lino y latón</h2><p>Se nota al acercarse.</p></div>
+      <a class="cta" href="#cambia" data-qa="cta">Ver las lámparas</a>
+    </div>
+  </div>
+</section>
+<section class="g-nota" id="cambia">
+  <h2>Qué se cambia</h2>
+  <p>Lumbre es una marca ficticia. Parece una foto, pero es 3D calculado en este ordenador: no hace falta ni sesión de fotos ni pagar una IA.</p>
+  <dl>
+    <dt>El objeto</dt><dd>Una escena nueva en <code>herramientas/render/</code>: figura, materiales, luz y guion. La guía es <code>.claude/referencias/03-3d/render-realista.md</code>. Otro objeto hecho igual: <a href="img/lumbre/jarron.webp">un jarrón de día</a>.</dd>
+    <dt>El movimiento</dt><dd>El guion de la escena: qué hace la cámara y cuándo se enciende la luz. Cambiarlo obliga a renderizar otra vez.</dd>
+    <dt>La duración</dt><dd><code>--sv-alto</code>.</dd>
+    <dt>Los textos</dt><dd><code>data-desde</code> / <code>data-hasta</code>.</dd>
+  </dl>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js"></script>
+<script src="../assets/kit/tactil.js"></script>
+<script src="../assets/kit/scroll-video.js"></script>
+</body>
+</html>

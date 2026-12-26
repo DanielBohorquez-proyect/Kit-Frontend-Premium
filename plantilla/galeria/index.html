@@ -20,12 +20,24 @@
 .lista h2{font-size:1.7rem}
 .lista dl{margin:.9rem 0 0;display:grid;gap:.5rem;font-size:1rem}.lista dt{font-weight:600}.lista dd{margin:0}
 .lista dl div{display:grid;grid-template-columns:6.5rem 1fr;gap:.6rem}
+.acabado{padding:0 var(--gutter) clamp(3.5rem,8vw,6rem);display:grid;gap:1.2rem}.acabado>p{max-width:58ch}
+.acabado ul{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:2rem 1.5rem}
+@media (min-width:600px){.acabado ul{grid-template-columns:repeat(3,1fr)}}
+.acabado img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;margin-bottom:1rem}.acabado h3{font-size:1.5rem;margin-bottom:.4rem}
 </style>
 </head>
 <body>
 <main>
 <header class="intro"><h1>Plantillas del kit</h1><p>Cada una funciona cambiando fotos, textos y colores. Todo lo que se ve es ficticio. Elige una por web, dos como mucho, y mírala también en el móvil.</p></header>
+<section class="acabado" id="acabado"><h2>Primero, el acabado</h2><p>La misma lámpara, tres maneras de hacerla. Se elige uno por escena antes de diseñar nada.</p>
+<ul>
+  <li><img src="img/lumbre/acabado-realista.webp" alt="Lámpara de mesa encendida junto a una ventana, de noche, con aspecto de fotografía" width="900" height="1125"><h3>Realista</h3><p>Parece una foto. Para vender un objeto o un ambiente. <a href="escena-realista.html">Verla encenderse</a></p></li>
+  <li><img src="img/lumbre/acabado-estilizado.webp" alt="La misma lámpara en 3D, con formas redondeadas y colores lisos" width="900" height="1125"><h3>3D estilizado</h3><p>Volumen de juguete y color liso. Cercano, para apps, educación o marcas jóvenes.</p></li>
+  <li><img src="img/lumbre/acabado-ilustrado.svg" alt="La misma lámpara dibujada con colores planos" width="900" height="1125"><h3>Ilustrado</h3><p>Dibujo plano o a línea. Ligero, y no necesita fotos. <a href="portada-ilustrada.html">Ver una portada dibujada</a></p></li>
+</ul></section>
 <ul class="lista">
+  <li><a href="escena-realista.html"><img src="img/mini/escena-realista.webp" alt="" width="800" height="500" loading="lazy"><h2>Escena realista</h2><p>Un objeto que parece una foto: se enciende y te acercas al bajar.</p></a>
+    <dl><div><dt>Va bien en</dt><dd>Producto, decoración, cerámica, joyería</dd></div><div><dt>Hace falta</dt><dd>Medidas y fotos del objeto, para hacerlo en 3D</dd></div><div><dt>Coste</dt><dd>Medio: 13 min de cálculo y 3 MB (0,8 en móvil)</dd></div></dl></li>
   <li><a href="portatil.html"><img src="img/mini/portatil.webp" alt="" width="800" height="500" loading="lazy"><h2>Portátil 3D</h2><p>Gira, se abre y enseña tu aplicación.</p></a>
     <dl><div><dt>Va bien en</dt><dd>Software, apps, servicios digitales, formación en línea</dd></div><div><dt>Hace falta</dt><dd>Una captura o un vídeo de la aplicación, y el logo</dd></div><div><dt>Coste</dt><dd>Medio</dd></div></dl></li>
   <li><a href="foto-viva.html"><img src="img/mini/foto-viva.webp" alt="" width="800" height="500" loading="lazy"><h2>Foto viva</h2><p>La cámara entra en la foto y cambia la hora del día.</p></a>
