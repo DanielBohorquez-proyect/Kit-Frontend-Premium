@@ -93,7 +93,39 @@
     // Carga progresiva: 1.º, luego cada 8, cada 4, cada 2 y el resto (se puede hacer scroll desde el principio)
     const orden = [0, total - 1], visto = new Set(orden); // el último, enseguida: es el que queda debajo de lo que sigue (si falta, asoma el principio)
     for (const paso of [total, 8, 4, 2, 1]) for (let i = 0; i < total; i += paso) if (!visto.has(i)) { visto.add(i); orden.push(i); }
-    const cargar = async () => {
+    // En móviles y tabletas se descargan todos, pero solo se tienen abiertos los ~15 de alrededor (y unos pocos fijos): todos
+    // abiertos son 1-3 GB. En Chrome y Android se abren con createImageBitmap: una <img>, aunque se haga decode(), se vuelve a
+    // descomprimir al pintarla (35 ms por fotograma en un móvil lento). En Safari basta decode().
+    let ventana = () => {};
+    const cargarTactil = async () => {
+      const CHROME = /Chrome\//.test(navigator.userAgent), blobs = new Array(total), abriendo = new Set(), fijo = total > 150 ? 16 : 8; let sig = 0, fA = 0, ida = 1;
+      const suelta = (i) => { const im = imgs[i]; listos[i] = 0; imgs[i] = undefined; if (im?.close) im.close(); else if (im) { const u = im.src; im.removeAttribute('src'); URL.revokeObjectURL(u); } };
+      const abre = async (i) => {
+        abriendo.add(i); let im;
+        try {
+          if (CHROME) { im = await createImageBitmap(blobs[i]); im.naturalWidth = im.width; im.naturalHeight = im.height; }
+          else { im = new Image(); im.decoding = 'async'; im.src = URL.createObjectURL(blobs[i]); await im.decode(); }
+          imgs[i] = im; listos[i] = 1; if (!estado.abiertos) medir();
+          if (Math.abs(i - estado.frame) < 2 || !el.classList.contains('is-listo')) { el.classList.add('is-listo'); dibuja(); }
+        } catch { blobs[i] = undefined; if (im?.src) URL.revokeObjectURL(im.src); } // fotograma roto: se usa el vecino
+        abriendo.delete(i); ventana();
+      };
+      ventana = () => {
+        const f = estado.frame, c = Math.round(f); if (Math.abs(f - fA) > 0.01) ida = f > fA ? 1 : -1; fA = f;
+        const quiere = (i) => i === 0 || i === total - 1 || i % fijo === 0 || ((i - c) * ida >= -4 && (i - c) * ida <= 10);
+        const faltan = []; let n = 0;
+        for (let i = 0; i < total; i++) if (listos[i]) { if (quiere(i)) n++; else suelta(i); } else if (blobs[i] && !abriendo.has(i) && quiere(i)) faltan.push(i);
+        estado.abiertos = n; faltan.sort((a, b) => Math.abs(a - f) - Math.abs(b - f)); while (abriendo.size < 3 && faltan.length) abre(faltan.shift());
+      };
+      const hilo = async () => {
+        while (sig < orden.length) {
+          const i = orden[sig++]; for (let n = 0; n < 3 && !blobs[i]; n++) try { const r = await fetch(url(i)); if (!r.ok) throw 0; blobs[i] = await r.blob(); } catch { await new Promise((r) => setTimeout(r, 500)); }
+          if (blobs[i]) estado.cargados++; ventana();
+        }
+      };
+      await Promise.all(Array.from({ length: 6 }, hilo));
+    };
+    const cargar = matchMedia('(pointer: coarse)').matches && location.protocol !== 'file:' ? cargarTactil : async () => {
       let sig = 0;
       const hilo = async () => {
         while (sig < orden.length) {
@@ -128,7 +160,7 @@
       scrollTrigger: { trigger: el, start: 'top top', scrub: 0.5, invalidateOnRefresh: true,
         end: fin < 1 ? () => '+=' + (el.offsetHeight - innerHeight) * fin : 'bottom bottom',
         onUpdate: (st) => { estado.progreso = st.progress; pintaPasos(); } },
-      onUpdate: () => { cancelAnimationFrame(rafAsienta); dibuja(); if (mezcla) { clearTimeout(tQuieto); tQuieto = setTimeout(asienta, 160); } },
+      onUpdate: () => { cancelAnimationFrame(rafAsienta); ventana(); dibuja(); if (mezcla) { clearTimeout(tQuieto); tQuieto = setTimeout(asienta, 160); } },
     });
     pintaPasos(); // el poster sigue debajo del lienzo: es la imagen accesible (su alt) y el respaldo si falla la carga
   });

@@ -53,8 +53,9 @@ const FINAL_FRAG = /* glsl */`
     c = mix(c, g, uGrado);
     vec2 q = (vUv - 0.5) * vec2(1.0, 0.85);
     c *= mix(1.0, smoothstep(0.85, 0.25, length(q)), uVineta);
-    c += (fract(sin(dot(vUv * 913.0 + uT, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * uGrano;
     gl_FragColor = vec4(c, 1.0);
+    #include <colorspace_fragment>
+    gl_FragColor.rgb += (fract(sin(dot(vUv * 913.0 + uT, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * uGrano; // el grano, después de convertir el color: en las sombras no se dispara
   }`;
 
 function iniciar(el) {

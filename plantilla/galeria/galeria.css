@@ -1,0 +1,18 @@
+/* Estilo común de las páginas de muestra: NO va a los clientes (lo propio de cada plantilla está en assets/kit/). Marca ficticia. */
+:root{--tinta:#1b1c20;--papel:#f3efe8;--acento:#b4452f;--gutter:clamp(1.25rem,5vw,4rem)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:400 1.0625rem/1.6 "Hanken Grotesk",system-ui,sans-serif;color:var(--tinta);background:var(--papel);overflow-x:clip}
+h1,h2,h3{font-family:"Bricolage Grotesque","Hanken Grotesk",system-ui,sans-serif;font-weight:600;line-height:1.04;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.4rem,7vw,5rem)}h2{font-size:clamp(1.9rem,4.6vw,3.6rem)}p{margin:0}img{max-width:100%}a{color:inherit}
+@media (orientation:landscape) and (max-height:500px){h1{font-size:2rem}h2{font-size:1.7rem}}
+.g-volver{position:fixed;top:calc(.7rem + env(safe-area-inset-top));left:var(--gutter);z-index:50;display:inline-flex;align-items:center;min-height:44px;padding:0 1.1rem;border-radius:99px;background:#1b1c20;color:#fff;font-size:.95rem;text-decoration:none}
+.g-volver:hover{background:var(--acento)}
+:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+.g-nota{position:relative;z-index:1;padding:clamp(3.5rem,9vw,7rem) var(--gutter);background:var(--papel);color:var(--tinta);display:grid;gap:2rem}
+.g-nota dl{display:grid;gap:1.1rem 2.5rem;margin:0;max-width:62rem}
+.g-nota dt{font-weight:600}.g-nota dd{margin:0}
+.g-nota code{font:.9em/1.4 ui-monospace,Consolas,monospace;background:#e4ddd0;padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
+@media (min-width:768px){.g-nota dl{grid-template-columns:12rem 1fr}}
+.g-hueco{min-height:100svh;display:grid;align-content:center;gap:1.2rem;padding:6rem var(--gutter);position:relative;z-index:1}
+.g-hueco p{max-width:40ch}

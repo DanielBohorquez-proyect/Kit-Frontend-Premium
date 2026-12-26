@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hojas de informe · Galería del kit</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=Hanken+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="galeria.css">
+<link rel="stylesheet" href="../assets/kit/hojas.css">
+<style>
+.muestra{padding:clamp(6rem,12vw,9rem) var(--gutter) clamp(3rem,7vw,6rem);display:grid;gap:clamp(2rem,5vw,4rem)}
+.muestra p{max-width:46ch;margin-top:1rem}
+.titulos{list-style:none;margin:0;padding:0;display:grid;gap:0 2rem;max-width:60rem}
+.titulos li{padding:.8rem 0;border-bottom:1px solid #cfc8bb;font-size:1.15rem}
+@media (min-width:768px){.titulos{grid-template-columns:1fr 1fr}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="g-volver" href="index.html">← Galería</a>
+<main>
+<section class="muestra">
+  <div><h1>Un documento que se abre solo</h1><p>Pasa el ratón por una hoja, o tócala, para leerla.</p></div>
+  <div class="hj" id="informe" data-hojas style="--n:5"><div class="hj__mesa">
+    <article class="hj__hoja" style="--i:0"><h3>Informe de ejemplo</h3><p>Preparado para una empresa ficticia.</p><svg viewBox="0 0 120 46" aria-hidden="true"><rect x="2" y="32" width="14" height="14" fill="#cfc8bb"/><rect x="22" y="26" width="14" height="20" fill="#cfc8bb"/><rect x="42" y="29" width="14" height="17" fill="#cfc8bb"/><rect x="62" y="20" width="14" height="26" fill="#cfc8bb"/><rect x="82" y="15" width="14" height="31" fill="#cfc8bb"/><rect x="102" y="6" width="14" height="40" fill="var(--hj-acento)"/></svg></article>
+    <article class="hj__hoja" style="--i:1"><h3>Dónde se pierde el tiempo</h3><ul><li>Copiar datos a mano</li><li>Buscar correos</li><li>Rehacer presupuestos</li></ul></article>
+    <article class="hj__hoja" style="--i:2"><h3>Qué hacer primero</h3><ul><li>1. Un solo formulario</li><li>2. Avisos automáticos</li><li>3. Plantilla de oferta</li></ul></article>
+    <article class="hj__hoja" style="--i:3"><h3>Calendario</h3><svg viewBox="0 0 120 46" aria-hidden="true"><rect x="2" y="12" width="14" height="34" fill="#cfc8bb"/><rect x="22" y="16" width="14" height="30" fill="#cfc8bb"/><rect x="42" y="20" width="14" height="26" fill="#cfc8bb"/><rect x="62" y="28" width="14" height="18" fill="#cfc8bb"/><rect x="82" y="34" width="14" height="12" fill="#cfc8bb"/><rect x="102" y="38" width="14" height="8" fill="var(--hj-acento)"/></svg><p>De ejemplo: cada barra es una semana.</p></article>
+    <article class="hj__hoja" style="--i:4"><h3>Siguiente paso</h3><p>Una reunión corta para decidir por dónde se empieza.</p></article>
+  </div></div>
+  <ul class="titulos" data-hojas-lista="#informe"><li>Informe de ejemplo</li><li>Dónde se pierde el tiempo</li><li>Qué hacer primero</li><li>Calendario</li><li>Siguiente paso</li></ul>
+</section>
+<section class="g-nota">
+  <h2>Qué se cambia</h2>
+  <dl>
+    <dt>El contenido</dt><dd>De 3 a 6 hojas: título, lista corta o gráfico. Poco texto, que se lea al acercarla.</dd>
+    <dt>Los colores</dt><dd><code>--hj-papel</code>, <code>--hj-tinta</code>, <code>--hj-acento</code>.</dd>
+    <dt>La lista</dt><dd>Opcional: cada línea acerca su hoja (<code>data-hojas-lista</code>).</dd>
+    <dt>Cifras</dt><dd>Solo reales o marcadas como ejemplo.</dd>
+  </dl>
+</section>
+</main>
+<script src="../assets/kit/tactil.js"></script>
+<script src="../assets/kit/hojas.js"></script>
+</body>
+</html>

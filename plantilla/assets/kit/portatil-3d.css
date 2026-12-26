@@ -1,0 +1,32 @@
+/* ============================================================
+   PORTÁTIL 3D CON EL SCROLL (portatil-3d.js). Sin la clase .lp--viva (la pone el JS): portátil quieto de CSS con su pantalla.
+   Vertical: textos arriba y portátil debajo. Horizontal: textos a la izquierda y portátil a la derecha.
+   ============================================================ */
+.lp{position:relative;--lp-alto:320;--lp-fondo:#e9e5de;--lp-texto:#17181b;--lp-aire:var(--gutter,clamp(1.25rem,5vw,4rem));background:var(--lp-fondo);color:var(--lp-texto)}
+.lp__escena{display:grid;gap:2rem;padding:clamp(3rem,9vw,6rem) var(--lp-aire);overflow:clip}
+.lp__pasos{display:grid;gap:1.6rem;align-content:start;max-width:34rem}
+.lp__pasos h2,.lp__pasos p{margin:0}.lp__pasos p{margin-top:.7em}
+.lp__aparato{position:relative;width:min(100%,46rem);margin-inline:auto}
+.lp__pantalla{container-type:size;box-sizing:border-box;width:100%;aspect-ratio:1.485;overflow:clip;background:#fff;color:#17181b}
+/* el respaldo: marco y base */
+.lp:not(.lp--viva) .lp__aparato{padding:1.6% 1.6% 0;border-radius:14px 14px 0 0;background:#121214}
+.lp:not(.lp--viva) .lp__aparato::after{content:"";display:block;height:14px;margin:0 -7.5%;border-radius:0 0 12px 12px;background:linear-gradient(#c9c9cc,#8f8f94);translate:0 2px}
+.lp:not(.lp--viva) .lp__aparato{width:min(86%,42rem)}
+
+.lp--viva{height:calc(var(--lp-alto) * 1svh)}
+.lp--viva .lp__escena{position:sticky;top:0;height:100svh;height:100lvh;padding-block:0;gap:0;grid-template:auto auto/minmax(0,1fr);align-content:center;padding-bottom:calc(100lvh - 100svh)}
+.lp--viva .lp__pasos{position:relative;z-index:1;gap:0;padding-top:3rem}
+.lp--viva .lp__pasos>*{grid-area:1/1;opacity:0;translate:0 14px;transition:opacity .22s ease,translate .5s cubic-bezier(.2,.7,.2,1) .2s;pointer-events:none}
+.lp--viva .lp__pasos>.is-activo{opacity:1;translate:none;pointer-events:auto;transition:opacity .4s ease .2s,translate .5s cubic-bezier(.2,.7,.2,1) .2s} /* sale uno y entra el otro: nunca se pisan */
+/* el portátil abierto ocupa 760 de los 1020 px de la caja: la caja puede salirse por los lados */
+.lp--viva .lp__aparato{--lp-an:min(122vw,74svh);width:var(--lp-an);aspect-ratio:1020/740;align-self:center;justify-self:center;margin-inline:calc((100% - var(--lp-an)) / 2)}
+.lp__lienzo{position:absolute;inset:0;width:100%;height:100%}
+.lp--viva .lp__pantalla{position:absolute;top:0;left:0;transform-origin:0 0;aspect-ratio:auto;visibility:hidden;border-radius:3px}
+@media (orientation:portrait) and (min-width:700px){.lp--viva .lp__aparato{--lp-an:min(112vw,86svh)}}
+@media (orientation:landscape){
+  .lp--viva .lp__escena{grid-template:minmax(0,1fr)/minmax(0,.62fr) minmax(0,1fr);column-gap:2vw}
+  .lp--viva .lp__pasos{align-self:center;padding-top:var(--lp-cab,0px)}
+  .lp--viva .lp__aparato{--lp-an:min(63vw,118svh)}
+}
+@media (orientation:landscape) and (max-height:500px){.lp--viva .lp__pasos{padding-top:3.2rem}.lp--viva .lp__aparato{--lp-an:min(62vw,126svh)}}
+@media (prefers-reduced-motion:reduce){.lp__pasos>*{transition:none!important}}

@@ -30,6 +30,8 @@ Leer antes de tocar: `metal-3d`, `escena-3d`, `imagen-viva`, shaders, lienzos a 
 - Un lienzo compartido entre escenas borra su «ya pintado» dentro de la propia función que pinta, no en cada escena.
 - Fondo lejano (ciudad tras un cristal) que se ve blando al acercar la cámara: ampliarlo por IA no basta, va en su propia capa con menos zoom que el primer plano.
 - Cambio de contenido o de proporción en una tarjeta 3D: con ella de canto (±90°), sin fundidos, girando alrededor de la mitad de su grosor.
+- Shader propio de Three.js que oscurece una foto: con la textura en `SRGBColorSpace` el color llega en lineal; hay que acabar con `#include <colorspace_fragment>` (y sumar el grano después). Le pasaba a `imagen-viva`.
+- Lienzo 2D con varias fotos grandes encima: tope de 1.700 px por el lado mayor y sin `imageSmoothingQuality = "high"`: sin tarjeta gráfica pasó de 400 a 16 ms por fotograma (mediana) sin diferencia a la vista.
 
 ## «Rayita» o franja en los bordes
 - Medir primero con `getBoundingClientRect` qué capa no llega al borde (una capa a pantalla completa con `scale<1` deja franjas aunque esté oscurecida), no retocar colores.

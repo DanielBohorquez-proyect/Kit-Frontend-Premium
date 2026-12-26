@@ -18,7 +18,7 @@ Una landing premium no es la que lleva más efectos, sino la que tiene **una ide
    - Corrige los avisos, mira las capturas con Read y pásalas al `director-arte`.
    - Enséñaselas al usuario (`start clientes/<c>/_moodboards/index.html`) para que elija.
 3. Con la elegida, escribe en `brief.md` → "Dirección de arte elegida": nombre, por qué encaja con el cliente ideal, paleta HEX, fuentes, personalidad de movimiento (`data-motion`, skill `landing-motion-system`) y efecto firma.
-4. Define el **presupuesto de efectos**: 1 efecto firma + máximo 2 de apoyo + microinteracciones. Nada más. Efectos firma con componente probado del kit: `landing-scroll-video` y `landing-logo-animado`.
+4. Define el **presupuesto de efectos**: 1 efecto firma + máximo 2 de apoyo + microinteracciones. Nada más. Efectos firma con componente probado del kit: `landing-scroll-video`, `landing-logo-animado` y las plantillas 3D de `landing-escena-3d`. **Antes de proponer uno, mira la galería** (`node herramientas/servir.mjs plantilla` → `/galeria/`): dice para qué negocio va cada plantilla y qué fotos hay que pedir; enséñasela al usuario para que elija.
 5. Diseña la **composición móvil por separado** (no es el desktop encogido).
 6. Para vídeo, aplica la skill `landing-video`.
 7. Tras generar, pide al subagente `director-arte` que revise las capturas del QA.

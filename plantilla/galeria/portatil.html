@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portátil 3D · Galería del kit</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=Hanken+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="galeria.css">
+<link rel="stylesheet" href="../assets/kit/carga.css">
+<link rel="stylesheet" href="../assets/kit/portatil-3d.css">
+<style>
+.lp{--lp-fondo:#e9e5de}
+/* lo que se ve en la pantalla: HTML normal, con medidas en cqw/cqh (100 = la pantalla entera) */
+.panel{display:grid;grid-template:12cqh 1fr/22cqw 1fr;height:100cqh;font-size:2.3cqw;line-height:1.3;background:#f7f8fa}
+.panel__cab{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 3cqw;background:#1b1c20;color:#fff}
+.panel__menu{padding:3cqw 2cqw;background:#eceef1;display:grid;gap:1.6cqw;align-content:start;font-size:2cqw}
+.panel__menu b{color:#b4452f}
+.panel__zona{padding:3cqw;display:grid;gap:2.4cqw;align-content:start}
+.panel__zona strong{font-size:4cqw;letter-spacing:-.02em}
+.panel__fila{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.6cqw}
+.panel__fila span{display:grid;gap:.6cqw;padding:1.6cqw;background:#fff;border:1px solid #dfe2e7}
+.panel svg{width:100%;height:auto;display:block}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="cg" data-cargador data-tope="3500" data-una-vez><div class="cg__marca">Estudio Demo</div><span class="cg__n" aria-hidden="true">0</span></div>
+<a class="g-volver" href="index.html">← Galería</a>
+<main>
+<section class="lp" data-portatil data-logo="img/logo.svg" data-carga style="--lp-alto:340">
+  <div class="lp__escena">
+    <div class="lp__pasos">
+      <div data-desde="0" data-hasta=".3"><h1>Tu producto, por dentro</h1><p>Baja: el portátil gira, se abre y enseña tu aplicación.</p></div>
+      <div data-desde=".3" data-hasta=".66"><h2>Se abre con el scroll</h2><p>Hacia delante y hacia atrás, al ritmo de quien lo mira.</p></div>
+      <div data-desde=".66"><h2>La pantalla es HTML</h2><p>El texto se lee nítido y los botones funcionan.</p></div>
+    </div>
+    <div class="lp__aparato"><div class="lp__pantalla">
+      <div class="panel">
+        <div class="panel__cab"><b>Estudio Demo</b><span>Datos ficticios</span></div>
+        <div class="panel__menu"><b>Resumen</b><span>Pedidos</span><span>Clientes</span><span>Avisos</span></div>
+        <div class="panel__zona"><strong>Semana de ejemplo</strong>
+          <div class="panel__fila"><span>Pedidos<b>24</b></span><span>Citas<b>11</b></span><span>Avisos<b>3</b></span></div>
+          <svg viewBox="0 0 300 92" aria-hidden="true"><path d="M0 80 40 62 80 68 120 40 160 48 200 24 240 30 300 8V92H0Z" fill="#b4452f" opacity=".16"/><path d="M0 80 40 62 80 68 120 40 160 48 200 24 240 30 300 8" fill="none" stroke="#b4452f" stroke-width="3"/></svg>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</section>
+<section class="g-nota">
+  <h2>Qué se cambia</h2>
+  <dl>
+    <dt>La pantalla</dt><dd>Lo que hay dentro de <code>.lp__pantalla</code>: una captura (<code>&lt;img&gt;</code>), un vídeo o HTML.</dd>
+    <dt>La marca</dt><dd><code>data-logo</code>: un SVG o PNG con transparencia, para la tapa.</dd>
+    <dt>Los textos</dt><dd>Cada <code>data-desde</code> / <code>data-hasta</code> dice en qué tramo se ve, de 0 a 1.</dd>
+    <dt>La duración y los colores</dt><dd><code>--lp-alto</code>, <code>--lp-fondo</code>, <code>--lp-texto</code> y <code>data-luz</code>.</dd>
+    <dt>No se toca</dt><dd>Las medidas del modelo y las cámaras, dentro del JS.</dd>
+  </dl>
+</section>
+</main>
+<script src="../assets/kit/tactil.js"></script>
+<script src="../assets/kit/carga.js"></script>
+<script src="../assets/kit/portatil-3d.js"></script>
+</body>
+</html>

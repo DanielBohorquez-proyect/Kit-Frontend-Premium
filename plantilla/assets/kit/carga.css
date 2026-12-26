@@ -1,0 +1,7 @@
+/* PANTALLA DE CARGA CON TOPE (carga.js). Colores: --cg-fondo, --cg-texto, --cg-acento. */
+.cg{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;justify-items:center;gap:1.2rem;background:var(--cg-fondo,#0f1012);color:var(--cg-texto,#f3efe8);transition:opacity .6s ease;animation:cg-fuera .4s 7s forwards}
+.cg.is-fuera{opacity:0;pointer-events:none}
+.cg__marca{font-size:clamp(1.4rem,5vw,2.2rem)}
+.cg__marca::after{content:"";display:block;height:2px;margin-top:.6em;background:var(--cg-acento,currentColor);transform:scaleX(var(--cg,0));transform-origin:0 50%}
+.cg__n{font-variant-numeric:tabular-nums;opacity:.7}
+@keyframes cg-fuera{to{opacity:0;visibility:hidden}} /* si el JS no llega, la página se ve igual */

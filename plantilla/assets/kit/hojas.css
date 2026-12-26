@@ -1,0 +1,34 @@
+/* ============================================================
+   HOJAS DE INFORME (skill landing-escena-3d; hojas.js): de 3 a 6 hojas de papel que se abren en abanico al llegar y se acercan al
+   pasar el ratón, al tocarlas o con el teclado; también desde una lista de títulos.
+     <div class="hj" data-hojas style="--n:5"><div class="hj__mesa">
+       <article class="hj__hoja" style="--i:0"><h3>…</h3>…</article> … (--i de 0 a n - 1)
+     </div></div>
+     <ul data-hojas-lista="#id-de-las-hojas"><li>Título de la 1.ª</li>…</ul>   (opcional: cada línea acerca su hoja)
+   Se cambia: el contenido, --hj-papel, --hj-tinta, --hj-acento y --hj-zoom. La letra de dentro, en em (la hoja escala con su hueco).
+   Sin JS se ven ya abiertas. Contenedor ancho: todas en fila. Estrecho (móvil): montón en abanico; la que se toca pasa delante, grande.
+   ============================================================ */
+.hj{container-type:inline-size;position:relative;--hj-papel:#fbfaf7;--hj-tinta:#1b1c20;--hj-acento:#b4452f;--n:5}
+.hj__mesa{position:relative;height:33cqi;perspective:140cqi}
+.hj__hoja{--d:calc(var(--i) - (var(--n) - 1) / 2);--an:min(21cqi,calc(86cqi / var(--n)));--x:calc(var(--d) * (100cqi - var(--an) * 1.08) / (var(--n) - 1));--y:0cqi;--r:calc(var(--d) * 1.1deg);
+  position:absolute;top:0;left:50%;box-sizing:border-box;width:var(--an);aspect-ratio:1/1.38;margin:2.2cqi 0 0 calc(var(--an) / -2);padding:calc(var(--an) * .09);overflow:clip;font-size:calc(var(--an) * .068);line-height:1.35;
+  background:var(--hj-papel);color:var(--hj-tinta);box-shadow:0 1px 2px rgb(0 0 0/.18),0 1.2cqi 2.6cqi rgb(0 0 0/.24);cursor:zoom-in;z-index:var(--i);
+  transform:translate(var(--x),var(--y)) rotateX(8deg) rotateZ(var(--r));transition:transform .55s cubic-bezier(.2,.7,.2,1),z-index 0s .15s}
+.hj__hoja:nth-child(even){--y:.8cqi}
+.hj__hoja :is(h3,p,ul,ol){margin:0 0 .7em}.hj__hoja h3{font-size:1.5em;line-height:1.12}.hj__hoja ul{padding:0;list-style:none}
+.hj__hoja li{padding:.45em 0;border-bottom:1px solid color-mix(in srgb,var(--hj-tinta) 16%,transparent)}
+.hj__hoja svg{display:block;width:100%;height:auto}
+.hj:not(.is-abierta).hj--espera .hj__hoja{transform:translate(calc(var(--d) * 1cqi),4cqi) rotateX(24deg) rotateZ(calc(var(--r) * .4))} /* el montón, antes de abrirse */
+.hj.is-entrando .hj__hoja{transition:transform .9s cubic-bezier(.2,.7,.2,1) calc(var(--i) * 70ms)}
+.hj__hoja:focus-visible{outline:3px solid var(--hj-acento);outline-offset:3px}
+.hj__hoja.is-cerca{z-index:20;transform:translate(calc(var(--x) * .8),-1cqi) scale(var(--hj-zoom,var(--z,1.4)));transition:transform .4s cubic-bezier(.2,.7,.2,1),z-index 0s;cursor:zoom-out}
+[data-hojas-lista]{cursor:default}[data-hojas-lista] li{transition:padding .3s ease,color .3s}[data-hojas-lista] .is-cerca{padding-left:.6rem;color:var(--hj-acento,#b4452f)}
+@container (max-width:1150px){.hj__hoja{--z:1.6}}
+@container (max-width:900px){.hj__hoja{--z:2}} /* iPad vertical y móvil horizontal: la letra tiene que poder leerse */
+@container (max-width:640px){
+  .hj__mesa{height:92cqi}
+  .hj__hoja{--an:50cqi;--x:calc(var(--d) * 42cqi / (var(--n) - 1));--y:calc(9cqi + var(--d) * var(--d) * 1.1cqi);--r:calc(var(--d) * 5deg);font-size:calc(var(--an) * .07)}
+  .hj__hoja:nth-child(even){--y:calc(9cqi + var(--d) * var(--d) * 1.1cqi)}
+  .hj__hoja.is-cerca{transform:translate(0,6cqi) scale(1.36)}
+}
+@media (prefers-reduced-motion:reduce){.hj__hoja{transition:none!important}}

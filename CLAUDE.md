@@ -47,7 +47,7 @@ Genera landings y webs HTML de nivel agencia (mobile-first, scroll animado, víd
 | 1. Brief | `landing-brief` | `brief.md` aprobado |
 | 2. Dirección de arte | `landing-direccion-arte` (+ `taste-skill`) | Intensidad según el público → 2-3 moodboards → estética, fuentes, paleta, movimiento, 1 efecto firma + ≤ 2 de apoyo |
 | 3. Medios | `landing-video` (+ `landing-scroll-video`) | `assets/optimizado/` + plan de vídeo |
-| 4. Construcción | `landing-generar` + `landing-motion-system` (firma: `landing-scroll-video`, `landing-logo-animado`, `landing-escena-portada`, `landing-foto-a-escena`) | Páginas desde `plantilla/` |
+| 4. Construcción | `landing-generar` + `landing-motion-system` (firma: `landing-scroll-video`, `landing-logo-animado`, `landing-escena-portada`, `landing-escena-3d`, `landing-foto-a-escena`) | Páginas desde `plantilla/` |
 | 5. Formularios | `landing-formularios` | Validación en cliente + RGPD + `data-endpoint` |
 | 6. Verificación | `landing-qa` (+ `impeccable` critique/audit) | 0 errores QA y e2e + aprobación de `director-arte` |
 | 6b. Auditoría visual | `landing-auditoria-visual` (+ subagente `auditor-visual`) | Tras un cambio visual y antes de un PR: solo páginas y formatos editados |
@@ -81,7 +81,8 @@ clientes/landing-<CLIENTE>/
   _parciales/{header,menu,footer}.html · assets/web/ · assets/fuentes/ · assets/optimizado/
   _fuentes/docs/ · _fuentes/redirecciones.txt (301, los implementa el backend) · _fuentes/e2e-cliente.mjs
 plantilla/base.html · HANDOFF.md · direcciones.ejemplo.json · componentes/ (índice + demo.html) · generador/ (interiores + escena.mjs)
-plantilla/assets/kit/    motion, scroll-video, logo-animado, escena (probados) · metal-3d, escena-3d, imagen-viva, sonido (en prueba)
+plantilla/galeria/       página de muestra de cada plantilla (marca ficticia); se elige aquí y se copia el bloque
+plantilla/assets/kit/    motion, scroll-video, logo-animado, escena, tactil, carga, portatil-3d, foto-viva, hojas (probados) · metal-3d, escena-3d, imagen-viva, sonido (en prueba)
 herramientas/            scripts Node (npm --prefix herramientas install) · hooks/
 ```
 
@@ -97,7 +98,8 @@ node herramientas/qa.mjs <pagina>.html [--solo=movil|desktop] [--secciones] [--s
 node herramientas/e2e.mjs <pagina>.html [--webkit]
 node herramientas/revision-visual.mjs clientes/<c> <salida> [--fotos]   # requiere servir.mjs en :4183
 node herramientas/auditoria-visual.mjs <carpeta-web> --paginas=… --formatos=movil,ipad-vertical,… [--webkit] [--capturas] [--sin-interaccion]
-node herramientas/servir.mjs clientes/<c>            # http://localhost:4173
+node herramientas/servir.mjs clientes/<c>            # http://localhost:4173 (con `plantilla` → /galeria/)
+node herramientas/probar-movil.mjs <pagina>.html [--raiz=carpeta]   # dedo rápido, giro y móvil lento; al tocar una escena con scroll
 node herramientas/empaquetar.mjs clientes/<c>/<pagina>.html --vista-previa=clientes/<c>/PARA-NETLIFY/web   # solo si se pide
 node herramientas/descargar-pdfs.mjs clientes/<c> · node herramientas/portadas-pdf.mjs clientes/<c>
 node herramientas/exportar-proyecto.mjs clientes/<c> --seco | --mover   # SOLO con aprobación (prueba: probar-exportar.mjs)
