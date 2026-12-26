@@ -6,6 +6,8 @@ Leer antes de: escribir una prueba propia, usar WebKit, empaquetar para Netlify,
 - Revisar las capturas por sección (`--secciones`); la de página completa en móvil es demasiado alta.
 - Con `file://` Chrome bloquea las fuentes locales: revisar con `servir.mjs`.
 - **WebKit de Playwright en Windows** se cuelga con `<video>` (ni `load` ni capturas) y con `file://` bloquea fuentes: `qa.mjs --webkit` prueba sin vídeo y `e2e.mjs --webkit` sirve por http (4185). El vídeo, en Chromium y en un iPhone real. Su contraste puede medir a mitad de un cambio de fondo: confirmar con la captura.
+- Playwright cuenta cada `evaluate` como un gesto del usuario (`navigator.userActivation`): para simular un `play()` rechazado, contar solo los toques reales (`isTrusted`). Y Chrome no dibuja el botón de play de iOS: se mide si el vídeo parado se ve, no se busca el botón.
+- Un fallo puesto a propósito tiene que verse: si la prueba no lo caza, primero comprobar que de verdad rompe algo.
 - No cambiar de rama mientras corre una auditoría (mide los archivos del disco).
 - Páginas de prueba sin el JS de la web: `history.scrollRestoration='manual'` (si no, el móvil las abre a medias al recargar).
 - Nota de una web animada: grabarla en marcha (un fotograma cada 0,3 s con su segundo) y dársela así al `director-arte`, no capturas sueltas.

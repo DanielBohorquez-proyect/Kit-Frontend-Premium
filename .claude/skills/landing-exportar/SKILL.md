@@ -10,8 +10,9 @@ description: Vista previa para el cliente durante la revisión y CIERRE del proy
 ## A. Durante el diseño y la revisión (trabajo normal en el kit)
 Vista previa para el cliente (Netlify Drop, sin envíos, `noindex`), **solo si el usuario la pide**:
 ```
-node herramientas/empaquetar.mjs clientes/<c>/<pagina>.html --vista-previa=clientes/<c>/PARA-NETLIFY/web
+node herramientas/empaquetar.mjs clientes/<c>/<pagina>.html --vista-previa=clientes/<c>/PARA-NETLIFY/web [--enlace=https://…]
 ```
+Al lado deja `PARA-NETLIFY/lista-apple.txt`: 8 pasos de 2 minutos para un iPhone o iPad de verdad, listos para pegar en WhatsApp. **Dásela al usuario con el enlace** (la siguiente vez el enlace se recuerda) y pide que la pase alguien con iPhone antes de enseñar la web. Si algo falla, manda una captura de la web con `#diagnostico` al final.
 El despliegue real NO es tarea de este agente: `main` del repo de producción despliega en WordPress y lo gestiona el backend.
 
 ## B. Cierre: SOLO con la confirmación explícita del usuario

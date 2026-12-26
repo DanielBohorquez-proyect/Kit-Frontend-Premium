@@ -47,6 +47,6 @@ Si la foto necesita volumen real (objetos que se separan, cruzar a otra foto): `
 1. Captura en los 5 formatos, al principio, en medio y al final.
 2. `node herramientas/probar-movil.mjs <pagina.html>` (dedo rápido, giro y móvil lento): 0 fallos.
 3. Respaldo: con «Reducir movimiento» y sin JavaScript se entiende todo.
-4. En un teléfono de verdad, abrir la web con `#diagnostico` al final: enseña fotogramas por segundo y errores.
+4. En un teléfono de verdad, abrir la web con `#diagnostico` al final y hacer una captura: aparato, vídeos, tirones y errores.
 
 Guías: `08-aprendizajes/movil-y-scroll.md` y `webgl-y-gpu.md`. Si cambias una plantilla: arréglala en `plantilla/assets/kit/`, comprueba su página de la galería y después cópiala al cliente.

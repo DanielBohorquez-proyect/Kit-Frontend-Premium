@@ -54,15 +54,16 @@ Genera landings y webs HTML de nivel agencia para clientes de la consultora. Una
 | 6b. Auditoría visual | `landing-auditoria-visual` (+ subagente `auditor-visual`) | Tras un cambio visual y antes de un PR: solo páginas y formatos editados |
 | 7. Vista previa y cierre | `landing-exportar` | Vista previa; con la **aprobación al 100 %**, repo en `Clientes APPS\` |
 
-Skills de terceros (de criterio y de movimiento; ya salen en la lista de skills): en cada una manda su apartado «Adaptación al kit»; licencias en `.claude/skills/LICENCIAS-TERCEROS.md`. Además, el plugin oficial `gsap-skills`.
+Skills de terceros: manda su apartado «Adaptación al kit»; licencias en `.claude/skills/LICENCIAS-TERCEROS.md`. Además, el plugin `gsap-skills`.
 
 ## Guías de consulta (`.claude/referencias/`: lee solo la necesaria)
 **Errores ya cometidos · léelos ANTES de tocar su tema** (`08-aprendizajes/`):
-- `movil-y-scroll.md` → scroll, escenas fijas, giro, barras del navegador, Safari/iOS, Instagram, mala cobertura.
-- `webgl-y-gpu.md` → 3D, shaders, lienzos, `metal-3d`, `imagen-viva`, capas o filtros encima de un lienzo.
+- `movil-y-scroll.md` → scroll, escenas fijas, giro, Safari/iOS, Instagram, mala cobertura.
+- `webgl-y-gpu.md` → 3D, shaders, lienzos y capas o filtros encima.
 - `video-y-fotogramas.md` → vídeo, secuencias con scroll, pantalla de carga, material de IA, ffmpeg.
-- `css-texto-y-movimiento.md` → SplitText, apariciones, contadores, fondos que cambian, `[hidden]`, rejillas, menús.
-- `pruebas-y-herramientas.md` → WebKit, pruebas propias, reemplazos por lotes, empaquetar, exportar, formularios.
+- `css-texto-y-movimiento.md` → SplitText, apariciones, contadores, fondos, `[hidden]`, rejillas, menús.
+- `pruebas-y-herramientas.md` → WebKit, pruebas propias, lotes, empaquetar, exportar, formularios.
+- `vigilancia.md` → qué prueba vigila cada fallo. **Si un fallo visual sale por segunda vez, se arregla con su prueba, vista fallar antes.**
 
 **«Quiero algo así» (web de ejemplo) y muestra fija:** `01-diseno/replicar-referencia.md`.
 Otras: `01-diseno/` (con `cine-y-3d.md`), `02-animacion/` (GSAP, Lenis), `03-3d/` (Three.js, empezar por `LEEME.md`), `05-marketing/`, `06-seo/`, `07-calidad/`. `_archivo/` = descartadas para este stack.
@@ -83,15 +84,14 @@ clientes/landing-<CLIENTE>/
   _parciales/{header,menu,footer}.html · assets/web/ · assets/fuentes/ · assets/optimizado/
   _fuentes/docs/ · _fuentes/redirecciones.txt (301, los implementa el backend) · _fuentes/e2e-cliente.mjs
 plantilla/base.html · HANDOFF.md · direcciones.ejemplo.json · componentes/ (índice + demo.html) · generador/ (interiores + escena.mjs)
-plantilla/galeria/  muestra de cada plantilla (marca ficticia): se elige y se copia el bloque
-plantilla/assets/kit/  motion, scroll-video, logo-animado, escena, tactil, carga, portatil-3d, foto-viva, hojas (probados) · metal-3d, escena-3d, imagen-viva, sonido (en prueba)
+plantilla/galeria/  muestra de cada plantilla (marca ficticia)
+plantilla/assets/kit/  diagnostico (`#diagnostico`, en todas las páginas), motion, scroll-video, logo-animado, escena, tactil, carga, portatil-3d, foto-viva, hojas (probados) · metal-3d, escena-3d, imagen-viva, sonido (en prueba)
 herramientas/  scripts Node (npm --prefix herramientas install) · hooks/
 ```
 
 ## Comandos
 ```
-node herramientas/optimizar-media.mjs clientes/<c> [--solo=x.mp4] [--inicio=1.5] [--duracion=5 --bucle-suave] [--escalar=1.5] [--calidad=22] [--webm] [--recorte=W:H:X:Y] [--movil-horizontal] [--forzar] [--calidad-frames=72]
-  … --secuencia=x.mp4 --frames=120 [--frames-movil=60] [--ancho-frames=1920 --ancho-frames-movil=1080]
+node herramientas/optimizar-media.mjs clientes/<c> [--solo=x.mp4] [--inicio=1.5] [--duracion=5 --bucle-suave] [--recorte=W:H:X:Y] [--forzar] [--secuencia=x.mp4 --frames=120]  # más, en su cabecera y landing-video
 node herramientas/moodboards.mjs clientes/<c> · node herramientas/muestras-fijas.mjs clientes/<c>
 node herramientas/medir-referencia.mjs <url> [--salida=…] · capturar-referencia.mjs <url> [--movil] [--webgl]
 node herramientas/comparar-referencia.mjs <ficha.json> <pagina>.html [--parecido=replica|fiel] [--pares=6:1]  # máx. 3 vueltas
@@ -104,8 +104,9 @@ node herramientas/e2e.mjs <pagina>.html [--webkit]
 node herramientas/revision-visual.mjs clientes/<c> <salida> [--fotos]  # requiere servir.mjs en :4183
 node herramientas/auditoria-visual.mjs <carpeta-web> --paginas=… --formatos=movil,ipad-vertical,… [--webkit] [--capturas] [--sin-interaccion]
 node herramientas/servir.mjs clientes/<c>  # http://localhost:4173 (con `plantilla` → /galeria/)
-node herramientas/probar-movil.mjs <pagina>.html [--raiz=carpeta]  # dedo rápido, giro y móvil lento; al tocar una escena con scroll
-node herramientas/empaquetar.mjs clientes/<c>/<pagina>.html --vista-previa=clientes/<c>/PARA-NETLIFY/web  # solo si se pide
+node herramientas/probar-movil.mjs <pagina>.html [--raiz=carpeta] [--solo=video] [--webkit]  # dedo, giro, móvil lento, bajo consumo y sin JS
+node herramientas/probar-vigilancia.mjs  # tras tocar una prueba o el núcleo de base.html
+node herramientas/empaquetar.mjs clientes/<c>/<pagina>.html --vista-previa=clientes/<c>/PARA-NETLIFY/web [--enlace=https://…]  # solo si se pide; deja lista-apple.txt
 node herramientas/descargar-pdfs.mjs clientes/<c> · node herramientas/portadas-pdf.mjs clientes/<c>
 node herramientas/exportar-proyecto.mjs clientes/<c> --seco | --mover  # SOLO con aprobación (prueba: probar-exportar.mjs)
 ```
@@ -128,6 +129,6 @@ Aceptan rutas absolutas de `Clientes APPS\<c>\frontend\` (la salida de QA va a `
 
 ## Entorno
 - La carpeta del kit es la raíz del workspace en VS Code (así se carga `.claude/`).
-- MCPs (`.mcp.json`): context7, playwright y chrome-devtools (trazas; siempre con `--no-usage-statistics`). **playwright-cli** 0.1.26 global para revisiones rápidas; las pruebas oficiales son `qa`/`e2e`/`auditoria-visual`.
-- Plugins globales: **Ponytail** (código mínimo; no recorta diseño, accesibilidad ni validación). **Agent Reach** (`agent-reach web read <url>`): solo para rediseñar una web o con un ejemplo. **Lemo-Opuscar** (películas por código): solo si el brief pide vídeo y no hay material, en `clientes/<c>/_fuentes/`; sus guías NO se copian al kit.
+- MCPs (`.mcp.json`): context7, playwright y chrome-devtools (trazas; siempre con `--no-usage-statistics`). **playwright-cli** 0.1.26 global, solo para revisiones rápidas.
+- Plugins globales: **Ponytail** (código mínimo; no recorta diseño, accesibilidad ni validación). **Agent Reach** (`agent-reach web read <url>`): solo con una web que rediseñar o de ejemplo. **Lemo-Opuscar** (películas por código): solo si el brief pide vídeo y no hay material; sus guías NO se copian al kit.
 - `.env` protegido (deny + hook global): el frontend no usa claves.
