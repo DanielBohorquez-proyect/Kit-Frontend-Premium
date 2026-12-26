@@ -1,0 +1,9 @@
+/* Metal 3D (kit): lienzo FIJO detrás del contenido (z-index 0; el contenido va por encima con position:relative y sin
+   fondo opaco donde deban verse las piezas). Alto 100lvh: en el móvil no deja hueco al esconderse la barra del navegador.
+   Transparente: debajo se ve el fondo real de la página. Color de las formas: --m3d-acento.
+   Cabecera fija opaca encima: dale opacity:.999 (Chrome sin GPU aplica su oclusión al lienzo con la Y invertida y deja
+   sin pintar una franja de su alto al PIE del lienzo). */
+.m3d{position:fixed;top:0;left:0;z-index:0;width:100%;height:100vh;height:100lvh;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+.m3d-listo .m3d{opacity:1}
+.m3d-sin-webgl .m3d{display:none}
+.m3d-listo .m3d-respaldo{display:none}

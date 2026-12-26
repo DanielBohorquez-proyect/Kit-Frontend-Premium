@@ -5,6 +5,8 @@ description: Vídeo o secuencia que avanza y retrocede con el scroll (estilo App
 
 # Vídeo que avanza con el scroll
 
+> Antes de empezar, lee en `.claude/referencias/08-aprendizajes/`: `video-y-fotogramas.md` y `movil-y-scroll.md`.
+
 Es un **efecto firma**: como mucho uno por página, y solo si la dirección de arte (`landing-direccion-arte`) lo ha elegido. Para la teoría general (escenarios, renderizadores, pruebas), consulta `scroll-scrubbed-visual-sequence`; aquí manda esta skill.
 
 ## 1. ¿Encaja? (antes de producir nada)
@@ -55,6 +57,10 @@ CSS `assets/kit/scroll-video.css` y JS `assets/kit/scroll-video.js`. Van despué
 - **`data-total` y `data-total-movil`:** los números REALES de `medios.json`.
 - **`--sv-alto`:** cuánto scroll dura el efecto, en svh. Va de 200 a 400; a más alto, más lento.
 - **`data-ajuste="contain"`:** para productos sobre fondo liso (`--sv-fondo` del mismo color que el fondo del clip).
+- **`data-reducido="ignorar"`:** con «Reducir movimiento» también avanza con el scroll (si la dirección de arte decide que la web se vea igual para todos; por defecto queda la imagen fija).
+- **Objetos 3D encima del clip (que no «patinen»):** el componente expone `el.__sv` (`frame`, `total`) con el mismo suavizado con el que dibuja: la capa 3D usa `Math.round(el.__sv.frame)`. Medir el avance de la cámara del vídeo con el ancho de un objeto fijo del fondo en ~10 fotogramas (rejilla sobre los fotogramas; la detección automática se confunde con cristales), interpolarlo con Hermite monótona y poner la matriz de proyección con el foco y el centro del fotograma escalados al mismo «cover» del lienzo (también el recorte del móvil). Los objetos que la cámara cruza, nunca en su eje (llenarían la pantalla).
+- **Cámara que avanza y se ve «a fotogramas» al bajar despacio:** `data-mezcla` (funde cada fotograma con el siguiente) más `data-movimiento="…-frames/movimiento.json"` y `data-movimiento-movil="…"`. Se generan con `python herramientas/movimiento-secuencia.py <carpeta> <cx> <cy> <carpeta>/movimiento.json`, con el punto de fuga en px. El fundido amplía los dos fotogramas hacia donde va la cámara y desaparece la imagen doble: la nitidez a mitad de fundido pasa de ~50 % a ~80 %. Además, todos los fotogramas del clip: 24 fps, ~190 en escritorio y 120 en móvil.
+- **`data-fin=".3"`:** los fotogramas (y los pasos) acaban en esa fracción de la sección y el resto se queda en el último. Sirve para encadenar otra escena en el mismo escenario fijo: un hermano de `.sv__escena`, sticky, con `margin-top:-100svh` y `pointer-events:none`, que entra fundida cuando el clip ya está quieto (su último fotograma y la imagen de la escena nueva, alineados al píxel: medir la diferencia con dos capturas).
 - **Pasos:** de 2 a 4 frases cortas. Van sobre un velo degradado inferior, y el contraste lo mide `qa.mjs`.
 - **Comportamiento incluido:**
   - escena *sticky* (nada de pin de GSAP, que choca con Lenis);

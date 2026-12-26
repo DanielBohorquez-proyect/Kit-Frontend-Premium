@@ -7,7 +7,7 @@
 //   export const formularioGenerico = false                              → si el cliente prueba sus formularios él mismo
 // Uso: node herramientas/e2e.mjs clientes/<cliente>/<pagina>.html [--webkit]   (--webkit: motor de Safari/iPhone)
 import { chromium, webkit, devices } from 'playwright';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -16,8 +16,10 @@ const pagina = process.argv[2];
 if (!pagina) { console.error('Uso: node herramientas/e2e.mjs clientes/<cliente>/<pagina>.html [--webkit]'); process.exit(1); }
 const enWebkit = process.argv.includes('--webkit');
 let url = pathToFileURL(resolve(pagina)).href;
-// WebKit bloquea fuentes y vídeo con file://: con --webkit la carpeta se sirve por http (servir.mjs; WebKit admite el 4185)
-if (enWebkit) {
+// WebKit bloquea fuentes y vídeo con file://, y Chromium bloquea los módulos ES y fetch: en esos casos la carpeta
+// se sirve por http (servir.mjs; WebKit admite el 4185)
+const conModulos = /<script[^>]+type=["']?module/i.test(readFileSync(resolve(pagina), 'utf8'));
+if (enWebkit || conModulos) {
   const servidor = spawn(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), 'servir.mjs'), dirname(resolve(pagina)), '--puerto=4185']);
   process.on('exit', () => servidor.kill());
   await new Promise((ok, mal) => { servidor.stdout.once('data', ok); servidor.once('exit', () => mal(new Error('servir.mjs no arranca en el puerto 4185 (¿ya está ocupado?)'))); });
@@ -62,7 +64,7 @@ for (const [nombre, opts] of [['movil', { ...devices['iPhone 13'] }], ['desktop'
   }
 
   // Menú
-  if (await hay('.menu-btn')) {
+  if (await p.isVisible('.menu-btn')) { // en ordenador puede ocultarse si la navegación va entera en la cabecera
     await p.click('.menu-btn'); await p.waitForTimeout(1100);
     ok(await p.evaluate(() => document.body.classList.contains('menu-abierto') && !document.getElementById('menu').hasAttribute('inert')), 'menú se abre');
     await p.keyboard.press('Escape'); await p.waitForTimeout(700);
@@ -138,7 +140,7 @@ for (const [nombre, opts] of [['movil', { ...devices['iPhone 13'] }], ['desktop'
   }
 
   // Menú: se puede desplazar con la rueda del ratón y con el dedo
-  if (await hay('#menu') && await hay('.menu-btn')) {
+  if (await hay('#menu') && await p.isVisible('.menu-btn')) {
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.click('.menu-btn'); await p.waitForTimeout(1100);
     const desborda = await p.$eval('#menu', (m) => m.scrollHeight > m.clientHeight + 10);

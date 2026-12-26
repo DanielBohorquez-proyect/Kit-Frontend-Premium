@@ -65,5 +65,36 @@
   },
   "enabledPlugins": {
     "gsap-skills@gsap-skills": true
+  },
+  "skillOverrides": {
+    "market": "user-invocable-only",
+    "market-ads": "user-invocable-only",
+    "market-audit": "user-invocable-only",
+    "market-brand": "user-invocable-only",
+    "market-competitors": "user-invocable-only",
+    "market-copy": "user-invocable-only",
+    "market-emails": "user-invocable-only",
+    "market-funnel": "user-invocable-only",
+    "market-landing": "user-invocable-only",
+    "market-launch": "user-invocable-only",
+    "market-proposal": "user-invocable-only",
+    "market-report": "user-invocable-only",
+    "market-report-pdf": "user-invocable-only",
+    "market-seo": "user-invocable-only",
+    "market-social": "user-invocable-only",
+    "n8n-agents": "off",
+    "n8n-binary-and-data": "off",
+    "n8n-code-javascript": "off",
+    "n8n-code-python": "off",
+    "n8n-code-tool": "off",
+    "n8n-error-handling": "off",
+    "n8n-expression-syntax": "off",
+    "n8n-mcp-tools-expert": "off",
+    "n8n-node-configuration": "off",
+    "n8n-self-hosting": "off",
+    "n8n-subworkflows": "off",
+    "n8n-validation-expert": "off",
+    "n8n-workflow-patterns": "off",
+    "using-n8n-mcp-skills": "off"
   }
 }

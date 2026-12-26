@@ -5,6 +5,8 @@ description: Construye o rediseña la landing de un cliente a partir de su brief
 
 # Generar una landing
 
+> Antes de empezar, lee en `.claude/referencias/08-aprendizajes/`: las de los temas que toques (índice en `CLAUDE.md`).
+
 Requisitos previos: `brief.md` aprobado (skill `landing-brief`) y dirección de arte decidida (skill `landing-direccion-arte`).
 
 ## Reglas de archivos

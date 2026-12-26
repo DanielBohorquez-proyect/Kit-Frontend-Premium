@@ -194,17 +194,18 @@ p{margin:0 0 1em;text-wrap:pretty}
   /* --- Menú overlay accesible --- */
   const btnMenu = document.querySelector('.menu-btn');
   const menu = document.getElementById('menu');
-  const abrir = (si) => {
+  const abrir = (si, teclado) => {
     document.body.classList.toggle('menu-abierto', si);
     btnMenu?.setAttribute('aria-expanded', si);
     btnMenu?.querySelector('.menu-btn__txt') && (btnMenu.querySelector('.menu-btn__txt').textContent = si ? 'Cerrar' : 'Menú');
     menu?.toggleAttribute('inert', !si);
     si ? lenis?.stop() : lenis?.start();
     document.documentElement.style.overflow = si ? 'hidden' : '';
-    if (si) setTimeout(() => menu?.querySelector('a')?.focus(), 300);
+    // el foco solo se mueve si se abre con teclado: con un toque, Safari dibuja un recuadro en el primer enlace
+    if (si && teclado) setTimeout(() => menu?.querySelector('a')?.focus(), 300);
   };
   menu?.setAttribute('inert', '');
-  btnMenu?.addEventListener('click', () => abrir(!document.body.classList.contains('menu-abierto')));
+  btnMenu?.addEventListener('click', (e) => abrir(!document.body.classList.contains('menu-abierto'), e.detail === 0));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('menu-abierto')) { abrir(false); btnMenu?.focus(); } });
   document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
     const h = a.getAttribute('href'); if (h.length < 2 || !document.querySelector(h)) return;

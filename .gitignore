@@ -1,7 +1,7 @@
 # Repo PÚBLICO en GitHub: nada confidencial mío ni de clientes
 clientes/
 _traspaso-backend/
-ESTADO_PROYECTO.md
+ESTADO_PROYECTO*.md
 
 # Secretos
 .env

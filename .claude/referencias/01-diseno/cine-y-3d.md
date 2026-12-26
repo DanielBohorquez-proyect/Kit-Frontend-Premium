@@ -39,6 +39,9 @@ Analizado el 2026-12-17 recorriendo las webs con el navegador (`capturar-referen
 2. **Peso:** geometría Draco o procedural, texturas KTX2/WebP, entorno HDR pequeño (≤ 1k), carga diferida de lo que no está en la primera pantalla. El texto de la interfaz se queda en el DOM (accesible y SEO); en WebGL solo la decoración.
 3. **Scroll nativo + Lenis** (no scroll virtual como Igloo): conserva la accesibilidad, las anclas, el teclado y el SEO.
 4. **Una escena WebGL por página** (un solo contexto y un solo `renderer`), en pausa fuera de pantalla.
+5. **Un protagonista, no un parque temático:** un objeto firma que cuenta la historia y **una** interacción principal por web («¿cuál es LA interacción?»); el resto, movimiento sobrio.
+6. **Imágenes clave con IA antes de construir:** muchas webs y guías «de cine» deben su impacto a imágenes generadas con IA + tipografía limpia. Se fija el aspecto con 4-6 imágenes clave aprobadas antes de escribir código. Reparto: lo realista (personas, robots, lugares) en vídeo de IA; lo abstracto (metal, luz, partículas, logo) en 3D en tiempo real.
+7. Checklist técnico (movimiento por tiempo, HDR, tone mapping, póster, accesibilidad, presupuesto): `03-3d/LEEME.md`.
 
 ## Dónde buscar más referencias
 - Awwwards: colecciones «Scroll» y «Three.js» (awwwards.com/websites).

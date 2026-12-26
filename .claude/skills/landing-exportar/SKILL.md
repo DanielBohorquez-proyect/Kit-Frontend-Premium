@@ -5,6 +5,8 @@ description: Vista previa para el cliente durante la revisión y CIERRE del proy
 
 # Vista previa y cierre
 
+> Antes de empezar, lee en `.claude/referencias/08-aprendizajes/`: `pruebas-y-herramientas.md`.
+
 ## A. Durante el diseño y la revisión (trabajo normal en el kit)
 Vista previa para el cliente (Netlify Drop, sin envíos, `noindex`), **solo si el usuario la pide**:
 ```
