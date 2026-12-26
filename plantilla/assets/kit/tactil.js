@@ -12,7 +12,6 @@
    - KIT_TACTIL.recorrido(seccion, pinta, { segundos }): motor común de las escenas con scroll. Llama a pinta(p, estado)
      solo cuando algo cambia y solo con la sección cerca; p va de 0 a 1. Enciende los textos [data-desde][data-hasta] de la
      sección (clase is-activo). Devuelve estado: p, meta, sucio (ponlo a true para repintar).
-   - Al final de la dirección, #diagnostico: panel con tamaño, fps, tirones y errores del dispositivo real.
    ============================================================ */
 (() => {
   if (window.KIT_TACTIL) return;
@@ -67,12 +66,4 @@
   };
 
   window.KIT_TACTIL = { tactil, alto: () => alto, quieta, recorrido };
-
-  // ---------- diagnóstico en el dispositivo real ----------
-  if (location.hash !== '#diagnostico') return;
-  const caja = document.createElement('pre'); caja.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;margin:0;padding:8px 10px;max-width:100%;box-sizing:border-box;background:rgba(0,0,0,.82);color:#fff;font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none'; document.body.append(caja);
-  let n = 0, ms = 0, lentos = 0, peor = 0, a = 0, error = ''; addEventListener('error', (e) => { error = e.message; }); addEventListener('unhandledrejection', (e) => { error = String(e.reason); });
-  requestAnimationFrame(function va(t) { requestAnimationFrame(va); const d = t - a; a = t; if (d > 2000) return; n++; ms += d; if (d > 34) lentos++; peor = Math.max(peor, d); });
-  setInterval(() => { caja.textContent = [`${innerWidth}×${innerHeight} (fijo ${alto}) ×${devicePixelRatio} · táctil ${tactil ? 'sí' : 'no'} · y ${Math.round(scrollY)}`, `${Math.round(1000 * n / ms)} fps · lentos ${Math.round(100 * lentos / n)} % · peor ${Math.round(peor)} ms`,
-    `lienzos ${[...document.querySelectorAll('canvas')].map((c) => (c.width * c.height / 1e6).toFixed(1)).join(' + ')} Mpx`, error && 'ERROR ' + error].filter(Boolean).join('\n'); }, 500);
 })();

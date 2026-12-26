@@ -22,5 +22,7 @@
 .js .sv:not(.sv--estatico) .sv__pasos{border-bottom:solid transparent;border-bottom-width:calc(100lvh - 100dvh)}
 .js .sv:not(.sv--estatico) .sv__paso{grid-area:1/1;opacity:0;transform:translateY(16px);transition:opacity var(--m-dur-s,.45s) var(--m-ease,ease),transform var(--m-dur-s,.45s) var(--m-ease,ease);pointer-events:none}
 .js .sv:not(.sv--estatico) .sv__paso.is-activo{opacity:1;transform:none;pointer-events:auto}
+.js .sv:not(.sv--estatico,.sv--viva) .sv__paso:first-child{animation:sv-sin-js .4s 5s forwards}   /* si el JS no llega (mala cobertura), a los 5 s se lee el primer texto */
+@keyframes sv-sin-js{to{opacity:1;transform:none;pointer-events:auto}}
 .sv__paso{max-width:34rem}
 @media (prefers-reduced-motion:reduce){.sv__paso{transition:none!important}}

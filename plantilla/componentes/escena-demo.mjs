@@ -45,6 +45,7 @@ export const paginaEscena = () => `<!doctype html>
   .bloque{min-height:120svh;padding:6rem var(--gutter);background:#F2EFE9;color:#1D2A4D}
 </style>
 <script>document.documentElement.classList.add('js')</script>
+<script src="assets/kit/diagnostico.js"></script>
 </head>
 <body data-motion="editorial">
 <main>

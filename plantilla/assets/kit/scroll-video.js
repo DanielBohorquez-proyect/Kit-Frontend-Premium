@@ -41,6 +41,7 @@
     const estado = { progreso: 0, frame: 0, cargados: 0, total, dibujados: 0 };
     el.__sv = estado;
     if (!g || !ST || (reducido && el.dataset.reducido !== 'ignorar') || !patron || !total || !lienzo?.getContext) { el.classList.add('sv--estatico'); return; }
+    el.classList.add('sv--viva'); // apaga el respaldo de scroll-video.css
     g.registerPlugin(ST);
 
     const ctx = lienzo.getContext('2d');

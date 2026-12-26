@@ -57,6 +57,7 @@ ${C.googleFonts ? `<link rel="preconnect" href="https://fonts.googleapis.com">\n
 ${conEscena ? '<link rel="stylesheet" href="assets/kit/escena.css">\n' : ''}${C.css.map((h) => `<link rel="stylesheet" href="${h}">`).join('\n')}
 ${lds.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 <script>document.documentElement.classList.add('js')</script>
+<script src="assets/kit/diagnostico.js"></script>
 </head>
 <body data-motion="${C.motion}">
 <a class="sr-only" href="#contenido">Saltar al contenido</a>
@@ -79,6 +80,7 @@ ${cuerpo.trim()}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/SplitText.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js"></script>
 ${C.js.map((s) => `<script src="${s}"></script>`).join('\n')}
+<script src="assets/kit/tactil.js"></script>
 <script src="assets/kit/motion.js"></script>
 ${conEscena ? '<script src="assets/kit/escena.js"></script>\n' : ''}</body>
 </html>
