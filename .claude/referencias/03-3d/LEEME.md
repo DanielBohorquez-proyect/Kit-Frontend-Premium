@@ -4,6 +4,8 @@ Origen: [CloudAI-X/threejs-skills](https://github.com/CloudAI-X/threejs-skills) 
 
 **No se cargan solas:** se leen al construir con `escena-3d`, `metal-3d` o `imagen-viva`, una por tema (fundamentos, materiales, luces, shaders, posprocesado, carga de modelos, rendimiento…). `threejs-react-three-fiber.md` es para proyectos de app con React; en las webs del kit, Three.js va en vanilla.
 
+**¿Tiene que parecer una foto?** No es de aquí: `render-realista.md` (elegir la vía, escena nueva paso a paso, petición de IA).
+
 Lo que manda sobre estas guías:
 - Three.js **autoalojado** con la versión fijada del kit (`assets/vendor/three/<versión>/`), sin import maps a CDN en producción.
 - Componentes del kit (`assets/kit/escena-3d`, `metal-3d`, `imagen-viva`) y el checklist de abajo.

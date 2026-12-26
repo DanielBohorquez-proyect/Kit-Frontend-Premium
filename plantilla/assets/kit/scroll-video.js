@@ -53,6 +53,7 @@
 
     // Dibuja el fotograma más cercano ya cargado (cover o contain, nítido en pantallas retina); con data-mezcla, encima
     // el siguiente con la fracción que falta
+    let px = 0.5, py = 0.5; // object-position del lienzo, en %: el mismo recorte que el póster
     const dibuja = () => {
       const f = estado.frame, i = mezcla ? Math.floor(f) : Math.round(f), fr = f - i;
       let d = 0;
@@ -61,7 +62,7 @@
       if (!img) return;
       const W = lienzo.width, H = lienzo.height, r = img.naturalWidth / img.naturalHeight;
       const ancho = (contain ? W / H < r : W / H > r) ? W : H * r, alto = ancho / r;
-      const x0 = (W - ancho) / 2, y0 = (H - alto) / 2;
+      const x0 = (W - ancho) * px, y0 = (H - alto) * py;
       // z: ampliación hacia el punto de fuga; dx, dy: desplazamiento (en fracción del fotograma)
       const pinta = (im, z = 1, dx = 0, dy = 0) => {
         if (z === 1 && !dx && !dy) return ctx.drawImage(im, x0, y0, ancho, alto);
@@ -82,13 +83,14 @@
     // Resolución del lienzo: la de la pantalla, pero sin pasar de la que da el fotograma («cover»): más sería ampliar
     // para nada; con un tope fijo de 2, en un móvil de densidad 3 lo ampliaba el navegador (más blando)
     const medir = () => {
-      const r = escena.getBoundingClientRect(), im = imgs.find(Boolean) || escena.querySelector('.sv__poster');
+      [px, py] = getComputedStyle(lienzo).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+      const r = lienzo.getBoundingClientRect(), im = imgs.find(Boolean) || escena.querySelector('.sv__poster');
       const iw = im?.naturalWidth || 0, ih = im?.naturalHeight || 0;
       const util = iw && ih ? (contain ? Math.max(iw / r.width, ih / r.height) : Math.min(iw / r.width, ih / r.height)) : 2;
       const dpr = Math.max(1, Math.min(devicePixelRatio || 1, 3, util));
       lienzo.width = Math.round(r.width * dpr); lienzo.height = Math.round(r.height * dpr); dibuja();
     };
-    new ResizeObserver(medir).observe(escena);
+    new ResizeObserver(medir).observe(lienzo); // el lienzo puede ocupar solo una parte de la escena (portada partida)
 
     // Carga progresiva: 1.º, luego cada 8, cada 4, cada 2 y el resto (se puede hacer scroll desde el principio)
     const orden = [0, total - 1], visto = new Set(orden); // el último, enseguida: es el que queda debajo de lo que sigue (si falta, asoma el principio)

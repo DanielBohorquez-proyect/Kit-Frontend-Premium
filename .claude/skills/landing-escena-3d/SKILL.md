@@ -1,6 +1,6 @@
 ---
 name: landing-escena-3d
-description: Monta en una landing las plantillas 3D y de efectos del kit cambiando solo fotos, textos y colores - portátil 3D que se abre con el scroll, foto viva (la cámara entra en una foto y cambia la hora del día), hojas de informe en abanico, logo de metal, partículas, imagen líquida y pantalla de carga con tope. Dice qué fotos hacen falta, qué se cambia y qué no se toca. Úsala cuando pidan «algo 3D», «que se abra un portátil», «entrar en la foto», «de noche a día», «efecto premium», o al usar un componente de assets/kit que cite esta skill.
+description: Monta en una landing las plantillas 3D y de efectos del kit cambiando solo fotos, textos y colores - portátil 3D que se abre con el scroll, foto viva (la cámara entra en una foto y cambia la hora del día), hojas de informe en abanico, logo de metal, partículas, imagen líquida, objeto realista renderizado (parece foto) que se enciende y se acerca con el scroll, y pantalla de carga con tope. Dice qué fotos hacen falta, qué se cambia y qué no se toca. Úsala cuando pidan «algo 3D», «que se abra un portátil», «entrar en la foto», «de noche a día», «efecto premium», «que parezca una foto», «realista, no dibujado», «quiero algo así, animado, en la portada», o al usar un componente de assets/kit que cite esta skill.
 ---
 
 # Plantillas 3D y de efectos
@@ -12,6 +12,7 @@ Una por web, dos como mucho, y nunca dos escenas 3D en la misma página. Que cue
 
 | Plantilla | Va bien en | Material que hay que pedir | Coste | Archivos |
 |---|---|---|---|---|
+| **Escena realista** | producto, decoración, cerámica, joyería, bodegones | el objeto (medidas y fotos) para hacerlo en 3D | medio (render propio, sin WebGL) | `scroll-video` + `herramientas/render/` · guía `03-3d/render-realista.md` |
 | Portátil 3D | software, apps, servicios digitales | captura o vídeo de la aplicación + logo SVG | medio | `tactil.js`, `portatil-3d` |
 | Foto viva | hoteles, inmobiliarias, restaurantes, despachos | 1 foto grande; mejor la misma de noche y de día | bajo | `tactil.js`, `foto-viva` |
 | Hojas de informe | consultoras, asesorías, formación | solo textos cortos | muy bajo | `hojas` |

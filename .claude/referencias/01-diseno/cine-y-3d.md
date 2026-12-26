@@ -28,6 +28,7 @@ Analizado el 2026-12-17 recorriendo las webs con el navegador (`capturar-referen
 | Etiquetas HUD unidas al objeto | Punto 3D → pantalla (`Vector3.project`) y etiqueta DOM con línea; mono pequeña | `escena-3d` (`data-etiqueta`) |
 | Niebla o aberración cromática entre capítulos | Posprocesado (*RGB shift* + niebla) con intensidad según el scroll | `escena-3d` (posprocesado) |
 | Texto que se «descifra» | `ScrambleTextPlugin` de GSAP en el DOM (accesible y sin WebGL) | `motion` |
+| Objeto que parece una foto, se enciende y se acerca | Render por acumulación en Chrome → fotogramas WebP | `herramientas/render-escena.mjs` + `scroll-video` |
 | Producto o escena que avanza con el scroll | Fotogramas WebP sobre lienzo fijo (lo de Apple) | `scroll-video` → `pelicula` (capítulos) |
 | Imágenes que reaccionan al ratón o se revelan con distorsión | Plano WebGL por imagen con un *shader* de onda o desplazamiento | `imagen-viva` |
 | Cambio de blanco a negro con una silueta a sangre | Fondos por scroll (`body[data-fondo]`) + vídeo o imagen a sangre | ya en el kit |
@@ -40,7 +41,7 @@ Analizado el 2026-12-17 recorriendo las webs con el navegador (`capturar-referen
 3. **Scroll nativo + Lenis** (no scroll virtual como Igloo): conserva la accesibilidad, las anclas, el teclado y el SEO.
 4. **Una escena WebGL por página** (un solo contexto y un solo `renderer`), en pausa fuera de pantalla.
 5. **Un protagonista, no un parque temático:** un objeto firma que cuenta la historia y **una** interacción principal por web («¿cuál es LA interacción?»); el resto, movimiento sobrio.
-6. **Imágenes clave con IA antes de construir:** muchas webs y guías «de cine» deben su impacto a imágenes generadas con IA + tipografía limpia. Se fija el aspecto con 4-6 imágenes clave aprobadas antes de escribir código. Reparto: lo realista (personas, robots, lugares) en vídeo de IA; lo abstracto (metal, luz, partículas, logo) en 3D en tiempo real.
+6. **Imágenes clave con IA antes de construir:** muchas webs y guías «de cine» deben su impacto a imágenes generadas con IA + tipografía limpia. Se fija el aspecto con 4-6 imágenes clave aprobadas antes de escribir código. Reparto: personas, robots y lugares, en vídeo de IA; un objeto o un bodegón realista, con render propio (0 €); lo abstracto (metal, luz, partículas, logo), en 3D en tiempo real. Tabla con coste, tiempo y peso: `03-3d/render-realista.md`.
 7. Checklist técnico (movimiento por tiempo, HDR, tone mapping, póster, accesibilidad, presupuesto): `03-3d/LEEME.md`.
 
 ## Dónde buscar más referencias

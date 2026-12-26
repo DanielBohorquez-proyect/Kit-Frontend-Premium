@@ -33,5 +33,11 @@ Leer antes de tocar: `metal-3d`, `escena-3d`, `imagen-viva`, shaders, lienzos a 
 - Shader propio de Three.js que oscurece una foto: con la textura en `SRGBColorSpace` el color llega en lineal; hay que acabar con `#include <colorspace_fragment>` (y sumar el grano después). Le pasaba a `imagen-viva`.
 - Lienzo 2D con varias fotos grandes encima: tope de 1.700 px por el lado mayor y sin `imageSmoothingQuality = "high"`: sin tarjeta gráfica pasó de 400 a 16 ms por fotograma (mediana) sin diferencia a la vista.
 
+## Render realista en Chrome (`render-escena.mjs`)
+- Subir la saturación puede dejar un canal en negativo y el revelado devuelve NaN (manchas negras): `max(color, 0.)` antes de cualquier `pow` o `log`.
+- En un recorrido donde solo se mueve la cámara, las sombras de cada pasada se calculan una vez para todo el lote de fotogramas: de unos 45 a unos 13 min.
+- Los movimientos de muestreo son siempre los mismos en cada fotograma (halton fijo): si se sortean, la secuencia parpadea.
+- Grano de película: en la imagen fija, sí; en una secuencia con scroll, casi cero (quieto parece suciedad).
+
 ## «Rayita» o franja en los bordes
 - Medir primero con `getBoundingClientRect` qué capa no llega al borde (una capa a pantalla completa con `scale<1` deja franjas aunque esté oscurecida), no retocar colores.

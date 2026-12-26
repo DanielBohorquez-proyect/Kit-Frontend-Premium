@@ -38,6 +38,7 @@ Presenta un resumen breve de lo extraído y pide confirmación.
 11. ¿Necesita navegación de web completa o landing sin fugas?
 12. Medios: ¿hay vídeo/fotos propias? Si no, propón el plan de vídeo (skill `landing-video`).
 13. Si hay web de ejemplo: parecido, qué le gusta en concreto y qué no quiere de ella.
+14. **Acabado de cada escena** (portada y cualquier imagen protagonista que haya que crear): **realista** (parece una foto), **3D estilizado** (volumen de juguete) o **ilustrado** (dibujo plano, trazo). Se pregunta **enseñando los tres**: `node herramientas/servir.mjs plantilla` → `/galeria/#acabado`. Con web de ejemplo, propón el suyo. Una escena puede ser realista y otra ilustrada, pero dentro de una página conviene uno solo. Va al brief → «Acabado de cada escena», con la vía (`.claude/referencias/03-3d/render-realista.md`, apartado 1).
 
 ## 3. Calibradores (aplícalos y anótalos en el brief)
 - **Pago**: sin menú de fugas (salvo petición expresa), CTA visible siempre, formulario 3–4 campos, `noindex,nofollow`.

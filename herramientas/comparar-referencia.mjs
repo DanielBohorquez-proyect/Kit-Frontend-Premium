@@ -2,11 +2,14 @@
 // Compara tu página con la referencia, sección a sección: imagen con las dos juntas y lista de diferencias medibles.
 // Guía: .claude/referencias/01-diseno/replicar-referencia.md
 // Uso: node herramientas/comparar-referencia.mjs <referencia> <tuya> [--parecido=replica|fiel|exacta] [--pares=1:1,2:3] [--formatos=ordenador,movil]
-//      [--raiz=carpeta-a-servir] [--nombre=x] [--desde-cero]
+//      [--acabado=foto:dibujo | --acabado=6=foto:dibujo,7=foto:foto] [--raiz=carpeta-a-servir] [--nombre=x] [--desde-cero]
 //   <referencia> y <tuya>: ficha.json ya medida, URL pública o pagina.html (la referencia, mejor su ficha: no se vuelve a medir)
 //   --parecido  replica (por defecto): letra y color de marca se apuntan aparte, no cuentan · fiel: compara la web entera, porque las secciones
 //               son tuyas · exacta: todo cuenta
 //   --pares     qué sección de la referencia va con cuál de la tuya, si no están en el mismo orden
+//   --acabado   de qué está hecha la imagen de la referencia y la tuya, mirando el par: foto (o render que lo parece) · 3d (de juguete, estilizado) ·
+//               dibujo. Obligatorio si las dos tienen imagen: medirlo no es fiable (una foto comprimida es tan «plana» como un dibujo).
+//               Sin él, la comparación queda a medias: ni dice «sin diferencias» ni cuenta como vuelta
 // Salida: herramientas/salida/comparaciones/<nombre>/ → informe.md · comparacion.html · par-<formato>-NN.png
 // Máximo 3 vueltas: a la cuarta se niega y toca enseñárselo al usuario (--desde-cero, cuando él diga que se siga).
 import { chromium } from 'playwright';
@@ -64,20 +67,31 @@ export function compararSeccion(a, b, { marca = false, soloEstilo = false } = {}
   return res;
 }
 
+const ACABADOS = ['foto', '3d', 'dibujo'], conImagen = (s) => { const m = s.medios || {}; return !!(m.fotos || m.videos || m.lienzos); };
+/** «foto:dibujo» o «6=foto:dibujo,7=foto:foto» → acabado de la referencia y del tuyo, por sección de la referencia (o para todas) */
+export function leerAcabado(t) {
+  const r = {}; for (const x of (t || '').split(',').filter(Boolean)) { const [n, v] = x.includes('=') ? x.split('=') : ['*', x], p = v.split(':'); if (p.length !== 2 || p.some((a) => !ACABADOS.includes(a))) throw new Error(`--acabado se escribe referencia:tuya, con ${ACABADOS.join(', ')}: «${x}»`); r[n] = p; } return r;
+}
+function acabado(r) {
+  if (!r) return [{ que: 'acabado de la imagen', antes: 'sin contestar', ahora: '¿foto o dibujo? Mira el par y repite con --acabado=referencia:tuya (foto, 3d, dibujo)', pregunta: true }];
+  return r[0] === r[1] ? [] : [{ que: 'acabado de la imagen', antes: r[0], ahora: r[1] }];
+}
+
 /** Compara dos fichas. Devuelve, por formato, los pares de secciones con sus diferencias y lo que falta. */
-export function comparar(ref, mia, { parecido = 'replica', pares } = {}) {
+export function comparar(ref, mia, { parecido = 'replica', pares, acabados = {} } = {}) {
   const res = {};
   for (const f of Object.keys(ref.web).filter((x) => mia.web[x])) {
     const A = ref.web[f].secciones, B = mia.web[f].secciones, marca = parecido !== 'exacta', fiel = parecido === 'fiel', avisos = [];
     const lista = pares || Array.from({ length: Math.min(A.length, B.length) }, (_, i) => [i + 1, i + 1]);
     if (!fiel && !pares && A.length !== B.length) avisos.push(`la referencia tiene ${A.length} secciones y la tuya ${B.length}: si no van en el mismo orden, di cuáles se corresponden con --pares`);
     const malos = lista.filter(([a, b]) => !A[a - 1] || !B[b - 1]); if (malos.length) throw new Error(`--pares nombra secciones que no existen en ${f}: ${malos.map((p) => p.join(':')).join(', ')}`);
-    res[f] = { avisos, web: fiel ? compararSeccion(resumenWeb(ref.web[f]), resumenWeb(mia.web[f]), { marca, soloEstilo: true }) : [],
-      pares: lista.map(([a, b]) => ({ a: A[a - 1], b: B[b - 1], dif: fiel ? [] : compararSeccion(A[a - 1], B[b - 1], { marca }) })) };
+    res[f] = { avisos, web: fiel ? compararSeccion(resumenWeb(ref.web[f]), resumenWeb(mia.web[f]), { marca, soloEstilo: true }).concat(A.some(conImagen) && B.some(conImagen) ? acabado(acabados['*']) : []) : [],
+      pares: lista.map(([a, b]) => ({ a: A[a - 1], b: B[b - 1], dif: fiel ? [] : compararSeccion(A[a - 1], B[b - 1], { marca }).concat(conImagen(A[a - 1]) && conImagen(B[b - 1]) ? acabado(acabados[a] || acabados['*']) : []) })) };
   }
   if (!Object.keys(res).length) throw new Error('Las dos fichas no tienen ningún formato en común');
   return res;
 }
+export const preguntas = (r) => Object.values(r).flatMap((f) => [f.web, ...f.pares.map((p) => p.dif)].flat()).filter((d) => d.pregunta).length;
 export const contar = (r) => Object.values(r).reduce((s, f) => s + [f.web, ...f.pares.map((p) => p.dif)].flat().filter((d) => !d.marca).length, 0);
 
 // ---------- Imagen con las dos webs juntas ----------
@@ -113,7 +127,7 @@ export async function escribir(res, { dirA, dirB, dir, cab }) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = process.argv.slice(2), [refe, mia] = args.filter((a) => !a.startsWith('--')), parecido = opcion(args, 'parecido') || 'replica', formatos = opcion(args, 'formatos')?.split(',');
   const pares = opcion(args, 'pares')?.split(',').map((p) => p.split(':').map(Number));
-  if (!refe || !mia || !['replica', 'fiel', 'exacta'].includes(parecido) || formatos?.some((f) => !FORMATOS[f]) || pares?.some((p) => p.length !== 2 || p.some((n) => !(n > 0)))) { console.error('Uso: node herramientas/comparar-referencia.mjs <ficha.json | URL | pagina.html> <tuya> [--parecido=replica|fiel|exacta] [--pares=1:1,2:3] [--formatos=ordenador,movil] [--desde-cero]'); process.exit(1); }
+  if (!refe || !mia || !['replica', 'fiel', 'exacta'].includes(parecido) || formatos?.some((f) => !FORMATOS[f]) || pares?.some((p) => p.length !== 2 || p.some((n) => !(n > 0)))) { console.error('Uso: node herramientas/comparar-referencia.mjs <ficha.json | URL | pagina.html> <tuya> [--parecido=replica|fiel|exacta] [--pares=1:1,2:3] [--acabado=foto:dibujo] [--formatos=ordenador,movil] [--desde-cero]'); process.exit(1); }
   const nombre = aSlug(opcion(args, 'nombre') || `${basename(dirname(resolve(mia)))}-${basename(mia).replace(/\.\w+$/, '')}`), dir = carpetaPrivada(join(SALIDA, 'comparaciones', nombre)), cuenta = join(dir, 'vueltas.json');
   if (args.includes('--desde-cero')) rmSync(cuenta, { force: true });
   const antes = existsSync(cuenta) ? JSON.parse(readFileSync(cuenta, 'utf8')) : [];
@@ -121,12 +135,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const abiertas = [];
   const trae = async (x, sub, puerto) => { if (x.endsWith('.json')) return { ficha: JSON.parse(readFileSync(x, 'utf8')), d: dirname(resolve(x)) }; const f = await abrirFuente(x, opcion(args, 'raiz'), puerto); abiertas.push(f); const d = join(dir, sub); return { ficha: await medir(f.url, { formatos, dir: d }), d }; };
   try {
-    mkdirSync(dir, { recursive: true });
+    mkdirSync(dir, { recursive: true }); const acabados = leerAcabado(opcion(args, 'acabado'));
     const A = await trae(refe, 'referencia', 4192), B = await trae(mia, 'tuya', 4193); // una detrás de otra: los tiempos se miden sin otra web a la vez
-    const res = comparar(A.ficha, B.ficha, { parecido, pares }), n = contar(res), vuelta = antes.length + 1;
+    const res = comparar(A.ficha, B.ficha, { parecido, pares, acabados }), n = contar(res), vuelta = antes.length + 1;
     console.log(await escribir(res, { dirA: A.d, dirB: B.d, dir, cab: `Comparación con ${A.ficha.nombre} · parecido «${parecido}» · vuelta ${vuelta} de ${MAX_VUELTAS}` }));
-    writeFileSync(cuenta, JSON.stringify([...antes, n]));
-    console.log(`${n} diferencia(s) que corregir${antes.length ? ` (antes ${antes.at(-1)})` : ''} · imágenes en ${dir}`);
-    if (vuelta === MAX_VUELTAS) console.log('Es la última vuelta: enséñaselo al usuario antes de seguir.');
+    if (preguntas(res)) { console.log(`Comparación a medias: mira las imágenes de ${dir} y repite con --acabado=referencia:tuya (foto, 3d o dibujo). No cuenta como vuelta.`); process.exitCode = 2; } else {
+      writeFileSync(cuenta, JSON.stringify([...antes, n]));
+      console.log(`${n} diferencia(s) que corregir${antes.length ? ` (antes ${antes.at(-1)})` : ''} · imágenes en ${dir}`);
+      if (vuelta === MAX_VUELTAS) console.log('Es la última vuelta: enséñaselo al usuario antes de seguir.');
+    }
   } catch (e) { console.error(`✗ ${e.message.split('\n')[0]}`); process.exitCode = 1; } finally { abiertas.forEach((f) => f.cerrar()); }
 }
