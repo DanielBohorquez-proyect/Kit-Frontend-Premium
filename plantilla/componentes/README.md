@@ -9,6 +9,14 @@ Los copia `nuevo-cliente.mjs` a `clientes/<c>/assets/kit/`. Pruebas: `node herra
 | Vídeo que avanza con el scroll | `scroll-video.css/js` | `landing-scroll-video` | Secuencia WebP en canvas, escena sticky, pasos de texto por tramos, versión móvil |
 | Logo animado | `logo-animado.css/js` | `landing-logo-animado` | `intro` (DrawSVG + nombre por letras), `hover` (morph) y `scroll` (se construye con el scroll) |
 | Escena de portada con scroll | `escena.css/js` + `generador/escena.mjs` (demo: `componentes/escena-demo.mjs`) | `landing-escena-portada` | Ilustración SVG «línea + color por planos»: portada fijada, trazos y planos por tramos, personas con rasgos, capas con el ratón, firma final |
+| Base táctil | `tactil.js` | `landing-escena-3d` | Alto estable en móvil, giro sin perder el sitio, motor común de las escenas con scroll, `#diagnostico` |
+| Pantalla de carga con tope | `carga.css/js` | `landing-escena-3d` | Espera a fuentes, imágenes y escenas, 5 s como máximo; se quita sola sin JS |
+| Portátil 3D | `portatil-3d.css/js` | `landing-escena-3d` | Gira y se abre con el scroll; la pantalla es HTML. WebGL propio, sin librerías |
+| Foto viva | `foto-viva.css/js` | `landing-escena-3d` | La cámara entra en una foto por capas y cambia la hora del día |
+| Hojas de informe | `hojas.css/js` | `landing-escena-3d` | Abanico de 3 a 6 hojas que se acercan con ratón, dedo o teclado |
+| Metal, partículas, imagen líquida, sonido (en prueba) | `metal-3d`, `escena-3d`, `imagen-viva`, `sonido` | `landing-escena-3d` | Con Three.js (`assets/vendor/three/`), salvo el sonido |
+
+**Todas funcionando:** `node herramientas/servir.mjs plantilla` → `/galeria/` (`plantilla/galeria/`). Las que avanzan con el scroll se prueban además con `probar-movil.mjs`.
 
 Si cambias un componente: `probar-componentes.mjs` con 0 fallos y, después, copia el archivo a los clientes que lo usen.
 

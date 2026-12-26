@@ -5,6 +5,8 @@ description: Sistema de movimiento del kit - fija la personalidad de movimiento 
 
 # Sistema de movimiento
 
+> Antes de empezar, lee en `.claude/referencias/08-aprendizajes/`: `css-texto-y-movimiento.md`.
+
 Un solo lenguaje de movimiento en toda la web, definido una vez por marca. Los efectos salen de la biblioteca probada `assets/kit/` (motion, scroll-video y logo-animado). **No se escribe JS de animación suelto** si un atributo del sistema ya lo hace.
 
 ## 1. Personalidad (la decide `landing-direccion-arte`; anótala en el brief)

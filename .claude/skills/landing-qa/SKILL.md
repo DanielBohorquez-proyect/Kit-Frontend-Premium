@@ -5,6 +5,8 @@ description: Verifica una landing del kit antes de entregarla - validador estát
 
 # QA de landing
 
+> Antes de empezar, lee en `.claude/referencias/08-aprendizajes/`: `pruebas-y-herramientas.md`.
+
 ## 1. Automático
 ```
 node herramientas/validar-html.mjs clientes/<cliente>/<pagina>.html

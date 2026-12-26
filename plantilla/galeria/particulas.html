@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partículas que cambian de forma · Galería del kit</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=Hanken+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="galeria.css">
+<link rel="stylesheet" href="../assets/kit/escena-3d.css">
+<style>
+body{background:#0e1118;--e3d-base:#e9e4da;--e3d-acento:#e08a5a}
+.formas{color:#f3efe8}.formas .g-hueco{min-height:130svh;align-content:end}
+.formas .g-hueco:first-child{min-height:160svh;align-content:start;padding-top:70svh} /* la siguiente forma empieza a entrar a 1,3 pantallas: con menos, la primera sale ya deshecha */
+.sonido{justify-self:start;min-height:48px;padding:0 1.4rem;border-radius:99px;border:1px solid currentColor;background:none;color:inherit;font:inherit;cursor:pointer}
+.sonido.is-activo{background:#f3efe8;color:#0e1118}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/0.187.0/three.module.js","three/addons/":"../assets/vendor/three/0.187.0/addons/"}}</script>
+</head>
+<body>
+<canvas class="e3d" data-escena-3d data-particulas="22000" data-particulas-movil="9000" data-tamano=".034" aria-hidden="true"></canvas>
+<a class="g-volver" href="index.html">← Galería</a>
+<main>
+<div class="formas">
+  <section class="g-hueco" data-e3d="esfera" data-e3d-y=".3"><h1>Miles de puntos</h1><p>Cambian de forma en cada sección y se apartan del ratón.</p><button type="button" class="sonido" data-sonido aria-pressed="false">Sonido</button></section>
+  <section class="g-hueco" data-e3d="embudo" data-e3d-y=".3"><h2>Se ordenan</h2><p>Muchos contactos, un solo camino.</p></section>
+  <section class="g-hueco" data-e3d="caos" data-e3d-hasta="rejilla" data-e3d-y=".2"><h2>Del caos al orden</h2><p>La forma cambia mientras se recorre la sección.</p></section>
+</div>
+<section class="g-nota">
+  <h2>Qué se cambia</h2>
+  <dl>
+    <dt>Las formas</dt><dd><code>data-e3d</code>: esfera, embudo, órbitas, caos, rejilla, anillo, disperso o una imagen (tu logo).</dd>
+    <dt>Los colores</dt><dd><code>--e3d-base</code> y <code>--e3d-acento</code>.</dd>
+    <dt>La cantidad</dt><dd><code>data-particulas</code>, <code>data-particulas-movil</code> y su tamaño, <code>data-tamano</code>.</dd>
+    <dt>El sonido</dt><dd>Aparte y opcional (<code>sonido.js</code>): apagado hasta que alguien lo pulsa.</dd>
+  </dl>
+</section>
+</main>
+<script src="../assets/kit/tactil.js"></script>
+<script src="../assets/kit/sonido.js"></script>
+<script type="module" src="../assets/kit/escena-3d.js"></script>
+</body>
+</html>

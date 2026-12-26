@@ -6,7 +6,9 @@
 .sv{position:relative;--sv-alto:300;--sv-fondo:#0b0b0b;background:var(--sv-fondo)}
 .js .sv:not(.sv--estatico){height:calc(var(--sv-alto) * 1svh)}
 .sv__escena{position:relative;overflow:clip;background:var(--sv-fondo)}
-.js .sv:not(.sv--estatico) .sv__escena{position:sticky;top:0;height:100svh}
+/* la escena mide el alto SIN las barras del navegador (lvh): al ocultarse no queda una tira sin pintar;
+   lo que va abajo se sube lo que ocupan las barras visibles (100lvh - 100dvh) */
+.js .sv:not(.sv--estatico) .sv__escena{position:sticky;top:0;height:100svh;height:100lvh}
 .sv__poster,.sv__lienzo{display:block;width:100%;height:100%;object-fit:cover}
 .sv__poster{aspect-ratio:16/9}
 .js .sv:not(.sv--estatico) .sv__poster,.js .sv:not(.sv--estatico) .sv__lienzo{position:absolute;inset:0;aspect-ratio:auto}
@@ -16,6 +18,7 @@
 /* Pasos de texto: en modo scroll se superponen y aparecen por tramos; en estático, apilados */
 .sv__pasos{position:relative;z-index:1;display:grid;gap:2rem;padding:clamp(2rem,6vw,4rem) var(--gutter,1.25rem)}
 .js .sv:not(.sv--estatico) .sv__pasos{position:absolute;inset:auto 0 0;padding-top:clamp(6rem,30svh,14rem);padding-bottom:clamp(2.5rem,8svh,5rem);background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,.25) 60%,transparent)} /* velo solo en la zona del texto */
+.js .sv:not(.sv--estatico) .sv__pasos{border-bottom:solid transparent;border-bottom-width:calc(100lvh - 100dvh)}
 .js .sv:not(.sv--estatico) .sv__paso{grid-area:1/1;opacity:0;transform:translateY(16px);transition:opacity var(--m-dur-s,.45s) var(--m-ease,ease),transform var(--m-dur-s,.45s) var(--m-ease,ease);pointer-events:none}
 .js .sv:not(.sv--estatico) .sv__paso.is-activo{opacity:1;transform:none;pointer-events:auto}
 .sv__paso{max-width:34rem}

@@ -1,0 +1,10 @@
+/* ============================================================
+   ESCENA 3D DE PARTÍCULAS (skill landing-escena-3d)
+   Lienzo fijo detrás del contenido. Colores: --e3d-base (partículas) y --e3d-acento (tono de marca).
+   Respaldo: cualquier elemento .e3d-respaldo se ve solo si no hay WebGL (o antes de que cargue la escena).
+   ============================================================ */
+.e3d{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+.e3d-listo .e3d{opacity:1}
+.e3d-sin-webgl .e3d{display:none}
+.e3d-respaldo{transition:opacity .8s ease}
+.e3d-listo .e3d-respaldo{opacity:0;pointer-events:none}

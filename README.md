@@ -75,7 +75,8 @@ flowchart LR
 | `revision-visual.mjs` | Capturas en 6 tamaños para la revisión del director de arte |
 | `probar-componentes.mjs` | Prueba los componentes de animación en Chromium y WebKit |
 | `exportar-proyecto.mjs` | Convierte el proyecto aprobado en un repositorio de producción (con su prueba automática) |
-| `hooks/guardia-frontend.mjs` | Barrera de seguridad del agente (con su batería de pruebas) |
+| `hooks/guardia-frontend.mjs` | Barrera de seguridad del agente: libre, pregunta o bloquea (con su batería de pruebas) |
+| `hooks/comun-guardia.mjs` | Piezas de la guardia que comparten todos los agentes |
 
 ## Stack
 

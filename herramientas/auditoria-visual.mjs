@@ -2,7 +2,7 @@
 // Auditoría visual exhaustiva: TODAS las páginas de una web × muchos tamaños (móvil, iPad vertical/horizontal, Safari, ordenador).
 // Mide lo que las capturas no dejan ver de un vistazo: líneas de títulos, palabras o signos sueltos, botones partidos o
 // desbordados, texto recortado, solapes de texto, scroll horizontal e imágenes deformadas.
-// Uso: node herramientas/auditoria-visual.mjs <carpeta-web> [--paginas=a.html,b.html] [--formatos=movil,ipad-vertical,ipad-horizontal,ordenador] [--tamanos=390x844,1180x820] [--webkit] [--capturas] [--sin-interaccion]
+// Uso: node herramientas/auditoria-visual.mjs <carpeta-web> [--paginas=a.html,b.html] [--formatos=movil,movil-horizontal,ipad-vertical,ipad-horizontal,ordenador] [--tamanos=390x844,1180x820] [--webkit] [--capturas] [--sin-interaccion]
 // Además: alturas desiguales en una fila, huecos grandes entre secciones, fotos redondas frágiles en Safari, y en todos los tamaños
 // pruebas de interacción (giro de pantalla, enlaces internos #ancla, menú abierto con un toque).
 // Salida: herramientas/salida/<cliente>/auditoria[-webkit]/informe.md + informe.json (+ recortes PNG de cada hallazgo con --capturas)
@@ -26,7 +26,7 @@ const INTERACCION = args.includes('--sin-interaccion') ? [] : null; // null = en
 // Móviles (Safari del iPhone con barras: 390×664), iPad vertical (Safari del iPad de 10,2" con pestañas: 810×970) y horizontal
 // (Safari del iPad: 1180×740), portátil y monitor
 // --formatos=movil,ipad-vertical,… audita solo los formatos que toca el cambio (se puede combinar con --paginas)
-const FORMATOS = { movil: '375x667,390x664,390x844,430x932', 'ipad-vertical': '810x970,820x1180,1024x1366', 'ipad-horizontal': '1180x740,1180x820,1366x1024', ordenador: '1440x900,1920x1080' };
+const FORMATOS = { movil: '375x667,390x664,390x844,430x932', 'movil-horizontal': '667x375,844x390,932x430', 'ipad-vertical': '810x970,820x1180,1024x1366', 'ipad-horizontal': '1180x740,1180x820,1366x1024', ordenador: '1440x900,1920x1080' };
 const malos = opt('formatos')?.split(',').filter((f) => !FORMATOS[f]);
 if (malos?.length) { console.error(`Formato desconocido: ${malos.join(', ')}. Válidos: ${Object.keys(FORMATOS).join(', ')}`); process.exit(1); }
 const TAMANOS = (opt('tamanos') || opt('formatos')?.split(',').map((f) => FORMATOS[f]).join(',') || Object.values(FORMATOS).join(','))

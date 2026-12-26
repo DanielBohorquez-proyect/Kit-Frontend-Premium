@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foto viva · Galería del kit</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=Hanken+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="galeria.css">
+<link rel="stylesheet" href="../assets/kit/foto-viva.css">
+<style>
+.fv{--fv-fondo:#0d0f14}
+.g-hueco{background:#fff3df;min-height:70svh}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="g-volver" href="index.html">← Galería</a>
+<main>
+<section class="fv" data-foto-viva data-carga data-foco="50,38" data-zoom="3.4" data-brillo="50,30,#ffd9a0" data-funde="#fff3df" style="--fv-alto:340">
+  <div class="fv__escena">
+    <div class="fv__capas">
+      <img data-capa="lejos" src="img/ciudad-noche.webp" alt="Una sala con un ventanal que da a la ciudad" width="2400" height="1350">
+      <img data-capa="cerca" src="img/sala-noche.webp" alt="" width="2400" height="1350">
+      <img data-capa="lejos" data-hora="2" hidden src="img/ciudad-dia.webp" alt="" width="2400" height="1350">
+      <img data-capa="cerca" data-hora="2" hidden src="img/sala-dia.webp" alt="" width="2400" height="1350">
+    </div>
+    <div class="fv__pasos">
+      <div data-desde="0" data-hasta=".34"><h1>Entra en la foto</h1><p>Baja: la cámara avanza hacia la ventana.</p></div>
+      <div data-desde=".34" data-hasta=".8"><h2>Y se hace de día</h2><p>Dos fotos con el mismo encuadre, una de cada hora.</p></div>
+    </div>
+  </div>
+</section>
+<section class="g-hueco"><h2>Al otro lado de la ventana</h2><p>La escena acaba en el color de esta sección: así no se ve el corte.</p></section>
+<section class="g-nota">
+  <h2>Qué se cambia</h2>
+  <dl>
+    <dt>Las fotos</dt><dd>De una a cuatro, todas con el mismo tamaño y encuadre. Con una sola, la cámara entra en ella; con dos, cambia la hora; con la ventana recortada (WebP transparente), hay profundidad.</dd>
+    <dt>El tamaño</dt><dd>Ancho de la foto ≥ ancho de la pantalla × <code>data-zoom</code>, o se verá blanda al final.</dd>
+    <dt>Hacia dónde se entra</dt><dd><code>data-foco="x,y"</code>, en % de la foto.</dd>
+    <dt>La luz</dt><dd><code>data-brillo="x,y,#color"</code> y <code>data-tramo-hora</code>.</dd>
+    <dt>El final</dt><dd><code>data-funde</code>: el color de la sección siguiente.</dd>
+  </dl>
+</section>
+</main>
+<script src="../assets/kit/tactil.js"></script>
+<script src="../assets/kit/foto-viva.js"></script>
+</body>
+</html>

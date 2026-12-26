@@ -5,6 +5,8 @@ description: Recomienda qué vídeos producir o generar con IA para una landing 
 
 # Vídeo en landings premium
 
+> Antes de empezar, lee en `.claude/referencias/08-aprendizajes/`: `video-y-fotogramas.md`.
+
 ## 1. Qué vídeo recomendar (antes de producir)
 
 | Sector / dirección | Vídeo hero (loop 6–12 s) | Vídeo de apoyo | Scroll-scrub (frames) |

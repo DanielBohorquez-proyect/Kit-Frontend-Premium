@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galería de plantillas del kit</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=Hanken+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="galeria.css">
+<style>
+.intro{padding:clamp(3rem,9vw,7rem) var(--gutter) clamp(2rem,5vw,3.5rem);display:grid;gap:1.2rem}
+.intro p{max-width:58ch}
+.lista{list-style:none;margin:0;padding:0 var(--gutter) 6rem;display:grid;gap:3rem 2rem}
+@media (min-width:700px){.lista{grid-template-columns:1fr 1fr}}
+@media (min-width:1200px){.lista{grid-template-columns:repeat(3,1fr)}}
+.lista a{display:grid;gap:1rem;text-decoration:none}
+.lista img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;transition:opacity .25s}
+.lista a:hover img{opacity:.82}.lista a:hover h2{color:var(--acento)}
+.lista h2{font-size:1.7rem}
+.lista dl{margin:.9rem 0 0;display:grid;gap:.5rem;font-size:1rem}.lista dt{font-weight:600}.lista dd{margin:0}
+.lista dl div{display:grid;grid-template-columns:6.5rem 1fr;gap:.6rem}
+</style>
+</head>
+<body>
+<main>
+<header class="intro"><h1>Plantillas del kit</h1><p>Cada una funciona cambiando fotos, textos y colores. Todo lo que se ve es ficticio. Elige una por web, dos como mucho, y mírala también en el móvil.</p></header>
+<ul class="lista">
+  <li><a href="portatil.html"><img src="img/mini/portatil.webp" alt="" width="800" height="500" loading="lazy"><h2>Portátil 3D</h2><p>Gira, se abre y enseña tu aplicación.</p></a>
+    <dl><div><dt>Va bien en</dt><dd>Software, apps, servicios digitales, formación en línea</dd></div><div><dt>Hace falta</dt><dd>Una captura o un vídeo de la aplicación, y el logo</dd></div><div><dt>Coste</dt><dd>Medio</dd></div></dl></li>
+  <li><a href="foto-viva.html"><img src="img/mini/foto-viva.webp" alt="" width="800" height="500" loading="lazy"><h2>Foto viva</h2><p>La cámara entra en la foto y cambia la hora del día.</p></a>
+    <dl><div><dt>Va bien en</dt><dd>Hoteles, inmobiliarias, restaurantes, arquitectura, despachos</dd></div><div><dt>Hace falta</dt><dd>Una foto grande; mejor dos (día y noche)</dd></div><div><dt>Coste</dt><dd>Bajo</dd></div></dl></li>
+  <li><a href="video-scroll.html"><img src="img/mini/video-scroll.webp" alt="" width="800" height="500" loading="lazy"><h2>Vídeo con scroll</h2><p>Un objeto o un lugar que avanza al bajar.</p></a>
+    <dl><div><dt>Va bien en</dt><dd>Producto, industria, coches, obra</dd></div><div><dt>Hace falta</dt><dd>Un vídeo de 4 a 8 s, de un solo plano</dd></div><div><dt>Coste</dt><dd>Medio: pesa 2 a 6 MB</dd></div></dl></li>
+  <li><a href="hojas.html"><img src="img/mini/hojas.webp" alt="" width="800" height="500" loading="lazy"><h2>Hojas de informe</h2><p>Un documento que se abre y se lee al acercarlo.</p></a>
+    <dl><div><dt>Va bien en</dt><dd>Consultoras, asesorías, abogados, formación</dd></div><div><dt>Hace falta</dt><dd>Nada: solo textos</dd></div><div><dt>Coste</dt><dd>Muy bajo</dd></div></dl></li>
+  <li><a href="portada-ilustrada.html"><img src="img/mini/portada-ilustrada.webp" alt="" width="800" height="500" loading="lazy"><h2>Portada ilustrada</h2><p>Un dibujo a línea que se pinta con el scroll.</p></a>
+    <dl><div><dt>Va bien en</dt><dd>Servicios, educación, salud, sin buenas fotos</dd></div><div><dt>Hace falta</dt><dd>Una ilustración SVG a medida</dd></div><div><dt>Coste</dt><dd>Bajo</dd></div></dl></li>
+  <li><a href="logo.html"><img src="img/mini/logo.webp" alt="" width="800" height="500" loading="lazy"><h2>Logo que se dibuja</h2><p>La marca se traza al entrar y en el pie.</p></a>
+    <dl><div><dt>Va bien en</dt><dd>Cualquiera con un buen logo</dd></div><div><dt>Hace falta</dt><dd>El logo en SVG</dd></div><div><dt>Coste</dt><dd>Muy bajo</dd></div></dl></li>
+  <li><a href="imagen-viva.html"><img src="img/mini/imagen-viva.webp" alt="" width="800" height="500" loading="lazy"><h2>Imagen viva</h2><p>Una foto que se mueve como el agua.</p></a>
+    <dl><div><dt>Va bien en</dt><dd>Moda, bodegas, gastronomía, arte</dd></div><div><dt>Hace falta</dt><dd>Una foto o un vídeo</dd></div><div><dt>Coste</dt><dd>Medio</dd></div></dl></li>
+  <li><a href="metal.html"><img src="img/mini/metal.webp" alt="" width="800" height="500" loading="lazy"><h2>Logo de metal 3D</h2><p>El logo se rompe y se monta en otra forma.</p></a>
+    <dl><div><dt>Va bien en</dt><dd>Tecnología, automoción, eventos</dd></div><div><dt>Hace falta</dt><dd>El logo en SVG, de formas simples</dd></div><div><dt>Coste</dt><dd>Alto</dd></div></dl></li>
+  <li><a href="particulas.html"><img src="img/mini/particulas.webp" alt="" width="800" height="500" loading="lazy"><h2>Partículas</h2><p>Miles de puntos que dibujan una idea.</p></a>
+    <dl><div><dt>Va bien en</dt><dd>Tecnología, datos, ciencia</dd></div><div><dt>Hace falta</dt><dd>Nada, o el logo</dd></div><div><dt>Coste</dt><dd>Alto</dd></div></dl></li>
+</ul>
+</main>
+</body>
+</html>

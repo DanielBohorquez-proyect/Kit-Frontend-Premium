@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Logo que se dibuja · Galería del kit</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=Hanken+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="galeria.css">
+<link rel="stylesheet" href="../assets/kit/motion.css">
+<link rel="stylesheet" href="../assets/kit/logo-animado.css">
+<style>
+.logo-anim{--logo-alto:clamp(72px,16vw,150px);font-size:clamp(1.6rem,5vw,3.4rem);text-decoration:none}
+.pie{background:#1b1c20;color:#fff;padding:clamp(4rem,10vw,8rem) var(--gutter);display:grid;gap:1.5rem}.pie .logo-anim{--logo-alto:clamp(120px,32vw,340px)}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="g-volver" href="index.html">← Galería</a>
+<main>
+<section class="g-hueco"><a class="logo-anim" data-logo-anim="intro" href="#pie-demo" aria-label="Estudio Demo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 42V6h9l13 19V6h9v36h-9L13 23v19Z" fill="#17181b"/><path d="M38 33h7v9h-7Z" fill="#b4452f"/></svg><span class="la-nombre">Estudio Demo</span></a><h1 data-split>La marca se dibuja al entrar</h1><p data-reveal>Con el SVG real del cliente, sin vídeo.</p></section>
+<section class="pie" id="pie-demo"><a class="logo-anim" data-logo-anim="scroll" data-logo-trigger="#pie-demo" href="#" aria-label="Estudio Demo, volver arriba"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 42V6h9l13 19V6h9v36h-9L13 23v19Z" fill="#fff"/><path d="M38 33h7v9h-7Z" fill="#e08a5a"/></svg></a><p>Y aquí, con el scroll.</p></section>
+<section class="g-nota">
+  <h2>Qué se cambia</h2>
+  <dl>
+    <dt>El logo</dt><dd>Las formas del SVG del cliente, dentro del <code>&lt;svg&gt;</code>.</dd>
+    <dt>Cuándo</dt><dd><code>data-logo-anim</code>: intro, hover o scroll.</dd>
+  </dl>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/DrawSVGPlugin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/MorphSVGPlugin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/SplitText.min.js"></script>
+<script src="../assets/kit/tactil.js"></script>
+<script src="../assets/kit/motion.js"></script>
+<script src="../assets/kit/logo-animado.js"></script>
+</body>
+</html>

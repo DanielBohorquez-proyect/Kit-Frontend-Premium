@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Imagen viva · Galería del kit</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=Hanken+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="galeria.css">
+<link rel="stylesheet" href="../assets/kit/imagen-viva.css">
+<style>
+.viva{height:100svh}.viva__texto{padding:2.5rem var(--gutter) 0}.viva__texto p{margin-top:.8rem}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/0.187.0/three.module.js","three/addons/":"../assets/vendor/three/0.187.0/addons/"}}</script>
+</head>
+<body>
+<a class="g-volver" href="index.html">← Galería</a>
+<main>
+<div class="iv viva" data-imagen-viva data-foco="0.5,0.4" data-fuerza="1" data-grano="0.04" data-vineta="0.35"><img src="img/ciudad-dia.webp" alt="Una ciudad ilustrada, de día" width="2400" height="1350"></div>
+<div class="viva__texto"><h1>Pasa el ratón, o el dedo</h1><p>La foto se mueve como el agua y vuelve a su sitio.</p></div>
+<section class="g-nota">
+  <h2>Qué se cambia</h2>
+  <dl>
+    <dt>La foto o el vídeo</dt><dd>Cualquiera, dentro del contenedor.</dd>
+    <dt>El encuadre</dt><dd><code>data-foco="x,y"</code>, de 0 a 1.</dd>
+    <dt>El color</dt><dd><code>data-tinte-oscuro</code>, <code>data-tinte-claro</code> y <code>data-grado</code> unen fotos distintas.</dd>
+    <dt>La fuerza</dt><dd><code>data-fuerza</code> (0 = solo color).</dd>
+  </dl>
+</section>
+</main>
+<script src="../assets/kit/tactil.js"></script>
+<script type="module" src="../assets/kit/imagen-viva.js"></script>
+</body>
+</html>

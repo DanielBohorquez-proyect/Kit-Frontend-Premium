@@ -5,7 +5,7 @@
 //   --vista-previa=<carpeta>  copia para enseñar al cliente (Netlify Drop): implica --index, añade noindex
 //            a todas las páginas y robots.txt que bloquea buscadores; sin sitemap ni .htaccess.
 // Salida: dist/<cliente>/  → sube el CONTENIDO de esa carpeta a public_html (o subcarpeta).
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync, cpSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync, cpSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, basename, join, relative, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,7 +27,7 @@ const nombreFinal = (f) => (comoIndex && f === pagina ? 'index.html' : relative(
 const pendientes = [pagina];
 // La página 404 propia no la enlaza nadie: se añade a mano si existe
 if (existsSync(join(dirSitio, '404.html'))) pendientes.push(join(dirSitio, '404.html'));
-const copiados = new Set();
+const copiados = new Set(), mapa = {}; // mapa: el importmap de las páginas (módulos «three», «three/addons/»…)
 let totalKB = 0;
 
 function refs(html) {
@@ -35,7 +35,20 @@ function refs(html) {
   for (const m of html.matchAll(/\b(?:src|href|poster|data-src|data-frames|data-gracias|data-poster-movil|data-poster-vertical)\s*=\s*["']([^"'#?]+)/gi)) out.add(m[1]);
   for (const m of html.matchAll(/srcset\s*=\s*["']([^"']+)["']/gi)) m[1].split(',').forEach((p) => out.add(p.trim().split(/\s+/)[0]));
   for (const m of html.matchAll(/url\(\s*["']?([^"')#]+)["']?\s*\)/gi)) out.add(m[1]);
-  return [...out].filter((r) => r && !/^(https?:|data:|mailto:|tel:|javascript:|\/\/|%23)/i.test(r));
+  // rutas que solo usa el JS: data-*="assets/…" (archivo, carpeta o patrón de fotogramas con {n})
+  for (const m of html.matchAll(/\bdata-[\w-]+\s*=\s*["'](assets\/[^"'#?]*)/gi)) out.add(m[1]);
+  return [...out].filter((r) => r && !/^(https?:|data:|mailto:|tel:|javascript:|\/\/|%23|\$\{)/i.test(r));
+}
+// lo que carga el JS por su cuenta: una carpeta se copia entera; «f_{n}.webp», todos los fotogramas de su carpeta
+function anade(abs, r, en) {
+  if (/\{\w+\}/.test(basename(abs))) {
+    const dir = dirname(abs), patron = new RegExp('^' + basename(abs).replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\?\{\w+\\?\}/g, '\\d+') + '$');
+    const fotos = existsSync(dir) ? readdirSync(dir).filter((n) => patron.test(n)) : [];
+    if (!fotos.length) console.warn(`✗ Referencia rota: ${r} (en ${en})`);
+    for (const n of fotos) pendientes.push(join(dir, n));
+  } else if (!existsSync(abs)) console.warn(`✗ Referencia rota: ${r} (en ${en})`);
+  else if (statSync(abs).isDirectory()) for (const n of readdirSync(abs, { recursive: true })) { const p = join(abs, n); if (statSync(p).isFile()) pendientes.push(p); }
+  else pendientes.push(abs);
 }
 
 while (pendientes.length) {
@@ -46,12 +59,14 @@ while (pendientes.length) {
   mkdirSync(dirname(dst), { recursive: true });
   if (extname(f) === '.html') {
     let html = readFileSync(f, 'utf8');
+    const im = html.match(/<script type="importmap">([\s\S]*?)<\/script>/i);
+    if (im) { const imp = JSON.parse(im[1]).imports || {}; Object.assign(mapa, imp); for (const v of Object.values(imp)) if (!v.endsWith('/')) anade(resolve(dirname(f), v), v, basename(f)); }
     for (const r of refs(html)) {
       let ruta; try { ruta = decodeURIComponent(r); } catch { ruta = r; }
       const abs = resolve(dirname(f), ruta);
       if (!abs.startsWith(dirSitio + sep)) { console.warn(`! Fuera de la carpeta del cliente, no se copia: ${r}`); continue; }
       if (vistaPrevia && relative(dirSitio, abs).startsWith('wp-content')) continue; // PDF: los sirve _redirects
-      if (existsSync(abs)) pendientes.push(abs); else console.warn(`✗ Referencia rota: ${r} (en ${basename(f)})`);
+      anade(abs, r, basename(f));
     }
     // Nombre completo de la página, no dentro de otro (p. ej. «a.html» en «plantilla.html»)
     if (comoIndex && f !== pagina) html = html.replace(new RegExp(`(?<![\\w.-])${basename(pagina).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'g'), 'index.html');
@@ -65,6 +80,15 @@ while (pendientes.length) {
     if (extname(f) === '.css') for (const r of refs(readFileSync(f, 'utf8'))) { const abs = resolve(dirname(f), r); if (abs.startsWith(dirSitio + sep) && existsSync(abs)) pendientes.push(abs); }
     // JS: páginas que solo se abren desde el código (p. ej. el diagnóstico): ruta('x.html')
     if (extname(f) === '.js') for (const m of readFileSync(f, 'utf8').matchAll(/\bruta\('([\w-]+\.html)'\)/g)) { const abs = join(dirSitio, m[1]); if (existsSync(abs)) pendientes.push(abs); else console.warn(`✗ Referencia rota: ${m[1]} (en ${basename(f)})`); }
+    // JS: rutas escritas en el código ('assets/…'), relativas a la página
+    if (extname(f) === '.js') for (const m of readFileSync(f, 'utf8').matchAll(/['"`](assets\/[\w./-]+\.\w+)['"`]/g)) { const abs = join(dirSitio, m[1]); if (abs !== f && existsSync(abs)) anade(abs, m[1], basename(f)); } // sin aviso: también hay ejemplos en comentarios
+    // módulos: import … from './x.js' (relativo al archivo) o 'three/…' (por el importmap de la página)
+    if (/\.m?js$/.test(f)) for (const m of readFileSync(f, 'utf8').matchAll(/(?:\bfrom|^\s*import|\bimport\s*\()\s*['"]([^'"]+\.m?js|[^'"./][^'"]*)['"]/gm)) {
+      const e = m[1], pref = Object.keys(mapa).filter((k) => k === e || (k.endsWith('/') && e.startsWith(k))).sort((a, b) => b.length - a.length)[0];
+      const abs = /^\.{1,2}\//.test(e) ? resolve(dirname(f), e) : pref ? resolve(dirSitio, mapa[pref] + e.slice(pref.length)) : null;
+      if (!abs) continue; // otra cosa (una URL): ya la avisa validar-html
+      if (existsSync(abs)) pendientes.push(abs); else console.warn(`✗ Referencia rota: ${e} (import en ${basename(f)})`);
+    }
     copyFileSync(f, dst);
   }
   totalKB += Math.round(readFileSync(dst).length / 1024);
@@ -78,8 +102,11 @@ const base = (htmlFinal.match(/<link rel="canonical" href="(https?:\/\/[^/]+\/)/
 if (!vistaPrevia && existsSync(join(dirSitio, 'wp-content'))) { cpSync(join(dirSitio, 'wp-content'), join(destino, 'wp-content'), { recursive: true }); console.log('✓ wp-content/ copiado completo (PDF de la web anterior)'); }
 
 if (vistaPrevia) {
-  writeFileSync(join(destino, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-  writeFileSync(join(destino, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n');
+  writeFileSync(join(destino, 'robots.txt'), 'User-agent: facebookexternalhit\nAllow: /\n\nUser-agent: *\nDisallow: /\n'); // el primero, para que Instagram, Facebook y WhatsApp enseñen la tarjeta al compartir el enlace
+  // Netlify pregunta por cada archivo en cada visita: las carpetas de assets/ que solo tienen imágenes, vídeo o fuentes se guardan una hora (y siete días mientras se renuevan). El código, siempre al día
+  const rutas = [...copiados].map((f) => nombreFinal(f).split(sep)).filter((r) => r[0] === 'assets' && r.length > 2), medio = (r) => /\.(webp|avif|jpe?g|png|svg|woff2?|mp4|webm|mp3)$/i.test(r.at(-1));
+  const carpetas = [...new Set(rutas.map((r) => r[1]))].filter((c) => rutas.every((r) => r[1] !== c || medio(r)));
+  writeFileSync(join(destino, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n' + carpetas.map((c) => `/assets/${c}/*\n  Cache-Control: public, max-age=3600, stale-while-revalidate=604800\n`).join(''));
   if (base && existsSync(join(dirSitio, 'wp-content'))) { writeFileSync(join(destino, '_redirects'), `/wp-content/*  ${base}wp-content/:splat  302\n`); console.log(`✓ _redirects: los PDF se abren desde ${base}wp-content/`); }
   console.log('✓ Vista previa: noindex en todas las páginas, robots.txt bloqueado y _headers (Netlify)');
 } else if (base) {

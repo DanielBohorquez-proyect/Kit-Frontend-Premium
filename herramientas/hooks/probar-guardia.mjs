@@ -2,6 +2,7 @@
 // Pruebas del hook guardia-frontend.mjs: funciones + ejecución real como hook (stdin JSON → exit 2 si bloquea).
 // Uso: node herramientas/hooks/probar-guardia.mjs
 import { motivoRuta, motivoComando, BASE_CLIENTES } from './guardia-frontend.mjs';
+import { esPregunta } from './comun-guardia.mjs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
@@ -9,7 +10,8 @@ import { resolve, dirname } from 'node:path';
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const P = BASE_CLIENTES + '\\landing-PRUEBA';
 let fallos = 0;
-const caso = (bloquea, desc, motivo) => { const ok = bloquea === !!motivo; if (!ok) fallos++; console.log(`${ok ? '✓' : '✗'} ${bloquea ? 'bloquea' : 'permite'}: ${desc}${ok ? '' : `  → ${motivo || 'permitido'}`}`); };
+const nivel = (m) => (!m ? false : esPregunta(m) ? 'pregunta' : true); const VERBO = { true: 'bloquea', false: 'permite', pregunta: 'pregunta' };
+const caso = (espera, desc, motivo) => { const ok = nivel(motivo) === espera; if (!ok) fallos++; console.log(`${ok ? '✓' : '✗'} ${VERBO[espera]}: ${desc}${ok ? '' : `  → ${motivo || 'permitido'}`}`); };
 
 // Rutas
 caso(false, 'Edit en /frontend', motivoRuta(P + '\\frontend\\landing.html'));
@@ -37,11 +39,26 @@ caso(false, 'kit: HANDOFF.md de un cliente',motivoRuta(KIT + '\\clientes\\landin
 caso(false, 'kit: CLAUDE.md', motivoRuta(KIT + '\\CLAUDE.md'));
 caso(false, 'ruta relativa en el kit', motivoRuta('clientes/landing-DEMO/_parciales/header.html', KIT));
 
+for (const f of ['herramientas\\hooks\\guardia-frontend.mjs', '.claude\\settings.json', '.mcp.json']) caso('pregunta', `barrera propia: ${f}`, motivoRuta(KIT + '\\' + f));
+caso('pregunta', 'otro agente', motivoRuta('C:\\Dev\\Agentes\\Agente X\\CLAUDE.md'));
+caso('pregunta', 'otro agente por shell', motivoComando('echo x > "C:\\Dev\\Agentes\\Agente X\\a.md"', KIT));
+
+// GitHub
+caso(false, 'gh pr create --draft', motivoComando('gh pr create --draft --title x', KIT));
+caso(true, 'gh pr create sin --draft', motivoComando('gh pr create --title x', KIT));
+caso(true, 'gh pr merge', motivoComando('gh pr merge 3', KIT));
+caso(true, 'gh auth token', motivoComando('gh auth token', KIT));
+caso('pregunta', 'gh repo create', motivoComando('gh repo create x --public', KIT));
+
 // Git
 caso(true, 'git push origin main', motivoComando('git push origin main'));
 caso(true, 'git push origin HEAD:main', motivoComando('git push origin HEAD:main'));
 caso(true, 'git push (sin rama)', motivoComando('git push'));
 caso(true, 'git push origin (sin rama)', motivoComando('git push origin'));
+caso(true, 'commit --no-verify', motivoComando('git commit --no-verify -m "x"'));
+caso(true, 'push --no-verify', motivoComando('git push --no-verify origin fix/frontend-x'));
+caso(true, 'desviar los hooks', motivoComando('git -c core.hooksPath=nada status'));
+caso(false, 'consultar los hooks', motivoComando('git config --get core.hooksPath'));
 caso(true, 'git push --force a mi rama', motivoComando('git push --force origin feat/frontend-hero'));
 caso(true, 'git push -f', motivoComando('git push -f origin fix/frontend-x'));
 caso(true, 'git push +rama', motivoComando('git push origin +feat/frontend-x'));
@@ -69,12 +86,15 @@ caso(false, 'leer backend (cat)',motivoComando(`cat "${P}\\backend\\x.js"`, KIT)
 caso(false, 'qa.mjs', motivoComando('node herramientas/qa.mjs clientes/landing-DEMO/landing-v2.html', KIT));
 caso(false, 'exportar-proyecto.mjs', motivoComando('node herramientas/exportar-proyecto.mjs clientes/landing-PRUEBA', KIT));
 
+caso(false, 'nombre de rama con «del»', motivoComando('git log antes-del-backend -- .github', P));
+
 // Ejecución real como hook
 const hook = (entrada) => spawnSync(process.execPath, [resolve(KIT, 'herramientas/hooks/guardia-frontend.mjs')], { input: JSON.stringify(entrada), encoding: 'utf8' }).status;
 caso(true, '[hook] Write en backend → exit 2', hook({ tool_name: 'Write', tool_input: { file_path: P + '\\backend\\a.js' }, cwd: KIT }) === 2 ? 'x' : null);
 caso(true, '[hook] PowerShell git push origin main → exit 2', hook({ tool_name: 'PowerShell', tool_input: { command: 'git push origin main' }, cwd: KIT }) === 2 ? 'x' : null);
 caso(false, '[hook] Edit en frontend → exit 0', hook({ tool_name: 'Edit', tool_input: { file_path: P + '\\frontend\\a.html' }, cwd: KIT }) === 0 ? null : 'x');
 caso(false, '[hook] Read no se evalúa → exit 0', hook({ tool_name: 'Read', tool_input: { file_path: P + '\\backend\\a.js' }, cwd: KIT }) === 0 ? null : 'x');
+caso(true, '[hook] entrada ilegible → exit 2 (falla cerrado)', spawnSync(process.execPath, [resolve(KIT, 'herramientas/hooks/guardia-frontend.mjs')], { input: 'basura', encoding: 'utf8' }).status === 2 ? 'x' : null);
 
 console.log(fallos ? `\n✗ ${fallos} fallo(s)` : '\n✓ Todas las pruebas pasan');
 process.exit(fallos ? 1 : 0);

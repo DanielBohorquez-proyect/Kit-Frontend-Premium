@@ -12,6 +12,8 @@
 //   <base>-desktop.webm  (solo con --webm, VP9, más ligero en Chrome/Firefox)
 // --secuencia genera frames WebP para scroll estilo Apple (canvas), no un MP4 arrastrado:
 //   <base>-frames/ (escritorio, --frames=120) y <base>-frames-movil/ (--frames-movil=60, vertical 3:4).
+//   --ancho-frames=1920 / --ancho-frames-movil=1080: fotogramas más anchos (por defecto 1440 y 720) si el clip es 4K.
+//   --calidad-frames=85: calidad WebP de los fotogramas (por defecto 72; más = más nítido y más peso).
 // Por cada imagen jpg/png > 150 KB genera <base>-1920.webp y <base>-800.webp.
 import { spawnSync } from 'node:child_process';
 import { readdirSync, statSync, mkdirSync, writeFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
@@ -171,19 +173,22 @@ for (const f of archivos) {
     // Secuencia de frames para scroll-scrub (skill landing-scroll-video): escritorio + móvil (mitad de frames,
     // recorte vertical 3:4 si el original es horizontal, salvo --movil-horizontal). --frames-movil=N lo cambia.
     if (secuencia && basename(f) === secuencia) {
+      const calidadFrames = String(Math.min(100, Math.max(1, +(args.find((a) => a.startsWith('--calidad-frames='))?.split('=')[1]) || 72)));
       const framesMovil = +(args.find((a) => a.startsWith('--frames-movil='))?.split('=')[1] || Math.ceil(maxFrames / 2));
       const generar = (carpeta, n, vf) => {
         const dir = join(salida, carpeta);
         mkdirSync(dir, { recursive: true });
         readdirSync(dir).filter((x) => /^f_\d+\.webp$/.test(x)).forEach((x) => rmSync(join(dir, x))); // sin restos de una pasada anterior
         const fpsSec = Math.max(1, Math.min(30, n / Math.max(i.dur, 1))).toFixed(3);
-        ff(['-i', f, '-vf', `${pre}fps=${fpsSec},${vf}`, '-c:v', 'libwebp', '-quality', '72', join(dir, 'f_%04d.webp')]);
+        ff(['-i', f, '-vf', `${pre}fps=${fpsSec},${vf}`, '-c:v', 'libwebp', '-quality', calidadFrames, join(dir, 'f_%04d.webp')]);
         const lista = readdirSync(dir).filter((x) => x.endsWith('.webp'));
         return { carpeta, frames: lista.length, kb: lista.reduce((s, x) => s + kb(join(dir, x)), 0) };
       };
-      const dsk = generar(`${base}-frames`, maxFrames, `scale=${i.orientacion === 'vertical' ? 720 : 1440}:-2`);
+      const ancho = +(args.find((a) => a.startsWith('--ancho-frames='))?.split('=')[1] || (i.orientacion === 'vertical' ? 720 : 1440));
+      const anchoMov = +(args.find((a) => a.startsWith('--ancho-frames-movil='))?.split('=')[1] || 720);
+      const dsk = generar(`${base}-frames`, maxFrames, `scale=${ancho}:-2`);
       const mov = generar(`${base}-frames-movil`, framesMovil,
-        i.orientacion === 'horizontal' && !args.includes('--movil-horizontal') ? 'crop=ih*3/4:ih,scale=720:-2' : 'scale=720:-2');
+        i.orientacion === 'horizontal' && !args.includes('--movil-horizontal') ? `crop=ih*3/4:ih,scale=${anchoMov}:-2` : `scale=${anchoMov}:-2`);
       out.secuencia = { patron: 'f_%04d.webp', carpeta: dsk.carpeta, frames: dsk.frames, kb: dsk.kb, carpetaMovil: mov.carpeta, framesMovil: mov.frames, kbMovil: mov.kb };
       console.log(`  ✓ Secuencia: ${dsk.frames} frames escritorio (${dsk.kb} KB) · ${mov.frames} móvil (${mov.kb} KB)`);
       if (dsk.kb > 8000) console.warn('  ! Secuencia de escritorio > 8 MB: baja --frames o acorta el clip.');

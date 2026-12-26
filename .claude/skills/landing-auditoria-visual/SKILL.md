@@ -5,6 +5,8 @@ description: Auditoría visual de una web del kit centrada en LO EDITADO - las p
 
 # Auditoría visual (de lo editado)
 
+> Antes de empezar, lee en `.claude/referencias/08-aprendizajes/`: `movil-y-scroll.md`.
+
 Complementa a `landing-qa` (que prueba UNA página en 5 tamaños: consola, 404, vídeo, CTA, contraste). Esta busca lo que «queda mal» aunque no falle nada: títulos y textos mal partidos o encajonados, botones, recortes, solapes, portadas que no caben…
 
 ## Alcance: solo lo editado (por defecto)
@@ -18,6 +20,7 @@ Complementa a `landing-qa` (que prueba UNA página en 5 tamaños: consola, 404, 
    | Grupo | Tamaños | Cuándo |
    |---|---|---|
    | `movil` | 375×667, 390×664 (Safari con barras), 390×844, 430×932 | reglas `max-width:767px` o sin media query |
+   | `movil-horizontal` | 667×375, 844×390, 932×430 | `(orientation:landscape)` con poca altura (`max-height:500px`) |
    | `ipad-vertical` | 810×970 (Safari con pestañas), 820×1180, 1024×1366 | `(orientation:portrait)` de 768 a 1366 |
    | `ipad-horizontal` | 1180×740 (Safari), 1180×820, 1366×1024 | `(orientation:landscape)` o 1024–1366 |
    | `ordenador` | 1440×900, 1920×1080 | `min-width:1367px` y estilos generales |
@@ -42,7 +45,7 @@ Para uno o dos cambios leves basta medir lo tocado con un script puntual o `--pa
    node herramientas/auditoria-visual.mjs <carpeta-web> --paginas=… --formatos=… --webkit    # Safari: usa el puerto 4185 (que esté libre)
    node herramientas/auditoria-visual.mjs <carpeta-web> --capturas                              # web entera, solo en los casos de arriba
    ```
-   - Opciones: `--paginas=a.html,b.html` · `--formatos=movil,ipad-vertical,ipad-horizontal,ordenador` · `--tamanos=390x844,1180x820` (un tamaño exacto, p. ej. el del dispositivo del usuario) · `--capturas` · `--puerto=N`.
+   - Opciones: `--paginas=a.html,b.html` · `--formatos=movil,movil-horizontal,ipad-vertical,ipad-horizontal,ordenador` · `--tamanos=390x844,1180x820` (un tamaño exacto, p. ej. el del dispositivo del usuario) · `--capturas` · `--puerto=N`.
    - **Una auditoría cada vez** (no Chromium y WebKit en paralelo) y sin editar archivos mientras corre: con la máquina cargada las pruebas de giro, menú y anclas dan falsos errores. Ante un error de interacción, repetir esa página sola antes de arreglar nada.
    - Informe en `herramientas/salida/<cliente>/auditoria[-webkit]/informe.md` (agrupado por elemento) + recortes PNG de cada error.
    - Reglas: h1 ≤ 3 líneas; h2 ≤ 2 desde 768 px y ≤ 3 en móvil; h3 ≤ 3; sin palabra corta (≤ 6 letras) ni signo solos en la última línea; botones ≤ 2 líneas y sin desbordar; nada fuera de la pantalla; sin scroll horizontal; imágenes sin deformar. Avisos: texto recortado, solapes, signo suelto en párrafos.
@@ -72,6 +75,7 @@ Para uno o dos cambios leves basta medir lo tocado con un script puntual o `--pa
   - menos aire entre bloques y, en pantallas muy bajas (iPhone SE con barras ≈ 375×548), márgenes aún menores;
   - el vídeo o la imagen ceden alto: el JS mide el alto del texto (`--bloque`, sin sus márgenes, así no hay bucle) y el CSS calcula dónde empieza (`--ini: clamp(mín, 100svh - --bloque, máx)`); el vídeo se coloca respecto a `--ini` (caras justo encima del texto) con un tope para que el logo no pase bajo la cabecera.
   - Medir en 375×548, 390×664, 430×740, 810×950 y 820×1050 además de los tamaños del dispositivo.
+- **Tarjeta + imagen u objeto en la misma pantalla:** mirar también 360×640 y 375×553 (en 390×664 cabía y en esos el objeto desaparecía detrás). La letra de la tarjeta, con una sola unidad que dependa del ancho Y del alto (`--u:min(1.1rem,4.15vw,2.56svh)`): mismas líneas en todos los móviles. En ordenador, 1366×640 y 1536×730.
 - **iPad vertical = una columna.** Los topes de ancho de ordenador (`.lead{max-width:42ch}`, `24ch` en cifras…) dejan media pantalla vacía. En `(orientation:portrait) and (min-width:768px) and (max-width:1366px)`:
   - entradillas y notas a ~68ch;
   - el título de la portada sin tope en `ch` y con `text-wrap:balance` (2 líneas en vez de 3);
