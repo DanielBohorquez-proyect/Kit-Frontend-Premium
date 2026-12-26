@@ -40,6 +40,20 @@ caso(false, 'kit: CLAUDE.md', motivoRuta(KIT + '\\CLAUDE.md'));
 caso(false, 'ruta relativa en el kit', motivoRuta('clientes/landing-DEMO/_parciales/header.html', KIT));
 
 for (const f of ['herramientas\\hooks\\guardia-frontend.mjs', '.claude\\settings.json', '.mcp.json']) caso('pregunta', `barrera propia: ${f}`, motivoRuta(KIT + '\\' + f));
+// Borrar o sobrescribir una barrera con la orden anidada, con varias rutas o con «-Path:»; lo mismo con un temporal, libre
+const BARRERA = 'herramientas/hooks/guardia-frontend.mjs';
+for (const orden of [
+  (r) => `bash -c "rm ${r}"`, (r) => `sh -c 'rm ${r}'`, (r) => `powershell -Command "Remove-Item ${r}"`, (r) => `cmd /c del ${r}`, (r) => `cmd /c "del ${r}"`,
+  (r) => `Remove-Item -Path nota.md, ${r}`, (r) => `Remove-Item -Path nota.md,${r}`, (r) => `Remove-Item -Path:${r}`,
+  (r) => `Set-Content -Path a.md, ${r} -Value x`, (r) => `Set-Content -Path a.md,${r} -Value x`,
+]) {
+  caso('pregunta', orden('<barrera>'), motivoComando(orden(BARRERA), KIT));
+  caso(false, orden('<temporal>'), motivoComando(orden('C:/Temp/borrador.md'), KIT));
+}
+caso(false, 'texto que solo nombra la orden', motivoComando(`echo "usa bash -c rm ${BARRERA}"`, KIT));
+caso(false, 'commit cuyo mensaje nombra la orden', motivoComando(`git commit -m "fix: bash -c 'rm ${BARRERA}' pregunta"`, KIT));
+caso(false, 'leer una barrera con bash -c', motivoComando(`bash -c "cat ${BARRERA}"`, KIT));
+
 caso('pregunta', 'otro agente', motivoRuta('C:\\Dev\\Agentes\\Agente X\\CLAUDE.md'));
 caso('pregunta', 'otro agente por shell', motivoComando('echo x > "C:\\Dev\\Agentes\\Agente X\\a.md"', KIT));
 
