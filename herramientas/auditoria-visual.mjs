@@ -4,7 +4,8 @@
 // desbordados, texto recortado, solapes de texto, scroll horizontal e imágenes deformadas.
 // Uso: node herramientas/auditoria-visual.mjs <carpeta-web> [--paginas=a.html,b.html] [--formatos=movil,movil-horizontal,ipad-vertical,ipad-horizontal,ordenador] [--tamanos=390x844,1180x820] [--webkit] [--capturas] [--sin-interaccion]
 // Además: alturas desiguales en una fila, huecos grandes entre secciones, fotos redondas frágiles en Safari, y en todos los tamaños
-// pruebas de interacción (giro de pantalla, enlaces internos #ancla, menú abierto con un toque).
+// pruebas de interacción (giro de pantalla, enlaces internos #ancla, menú abierto con un toque, botones tapados por otra capa).
+// Cada fallo que caza está puesto a propósito en probar-vigilancia.mjs o lo estuvo en una web real; el vídeo de verdad, en probar-movil.mjs.
 // Salida: herramientas/salida/<cliente>/auditoria[-webkit]/informe.md + informe.json (+ recortes PNG de cada hallazgo con --capturas)
 // Código de salida 1 si hay errores. Un elemento se excluye con data-auditoria="ignorar".
 import { chromium, webkit } from 'playwright';
@@ -176,7 +177,8 @@ function auditar() {
   for (const v of document.querySelectorAll('video[autoplay]')) {
     if (!v.getClientRects().length || getComputedStyle(v).visibility === 'hidden' || v.currentTime > 0.05) continue; // parado o «reproduciendo» sin avanzar
     const r = v.getBoundingClientRect();
-    const tapa = [...v.parentElement.querySelectorAll('img, picture')].some((i) => { const q = i.getBoundingClientRect(); return getComputedStyle(i).opacity > 0.5 && q.left <= r.left + 2 && q.right >= r.right - 2 && q.top <= r.top + 2 && q.bottom >= r.bottom - 2; });
+    const encima = (i) => { const css = [i.style.cssText, v.style.cssText]; for (const e of [i, v]) e.style.setProperty('pointer-events', 'auto', 'important'); const capas = document.elementsFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); [i.style.cssText, v.style.cssText] = css; return !capas.includes(v) || (capas.includes(i) && capas.indexOf(i) < capas.indexOf(v)); }; // una foto DETRÁS del vídeo no tapa nada
+    const tapa = [...v.parentElement.querySelectorAll('img, picture')].some((i) => { const q = i.getBoundingClientRect(); return getComputedStyle(i).opacity > 0.5 && encima(i) && q.left <= r.left + 2 && q.right >= r.right - 2 && q.top <= r.top + 2 && q.bottom >= r.bottom - 2; });
     if (!tapa) nota('video-boton-play', 'error', v, 'vídeo de fondo parado sin su poster encima: si iOS bloquea el autoplay (ahorro de batería) se ve parado con el botón de play, y el CSS ::-webkit-media-controls ya no lo oculta. Poner una <img> del poster encima hasta que el vídeo avance (currentTime > 0)');
   }
   // 13. Trazos discontinuos medidos en pantalla (non-scaling-stroke + pathLength + dasharray): Safari y Chrome los recolocan al escalar o girar → arcos que saltan
@@ -273,6 +275,22 @@ async function interaccion(pg, w, h) {
       await pg.tap('[data-auditoria-menu]', { timeout: 4000 }).catch(() => {});
     }
   }
+  // h) Botones y enlaces tapados por otra capa (un fondo fijo que llega hasta el pie, una sección solapada): se ven, pero no se pueden pulsar
+  if (['390x844', '820x1180', '1180x820', '1440x900'].includes(`${w}x${h}`)) {
+    const tapados = await pg.evaluate(async () => {
+      const res = [], nombre = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : e.classList.length ? '.' + e.classList[0] : '');
+      const es = [...document.querySelectorAll('main :is(.btn, button, a[href]), footer a[href]')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility === 'visible' && !e.disabled && !e.closest('[inert], [aria-hidden="true"], [data-auditoria="ignorar"], .sr-only'));
+      for (const e of [...es.slice(0, 25), ...es.slice(25).slice(-10)]) { // los primeros y los últimos: el final de la página es donde más pasa
+        e.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const r = e.getClientRects()[0], x = r.left + r.width / 2, y = r.top + r.height / 2; if (r.width < 4 || x < 0 || x > innerWidth || y < 0 || y > innerHeight) continue;
+        const q = document.elementFromPoint(x, y); if (!q || q.contains(e) || e.contains(q) || q.closest('header, .header, dialog, .cookies, #cookies, [data-cargador]') || q.closest('a[href]')?.href === (e.href || 0)) continue;
+        if (!e.closest('[data-reveal]')) { let o = 1; for (let a = e; a; a = a.parentElement) o *= +getComputedStyle(a).opacity; if (o < 0.05) continue; } // paso de una escena que aún no toca
+        res.push([nombre(e), e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), nombre(q)]);
+      }
+      return res;
+    });
+    for (const [sel, txt, capa] of tapados.slice(0, 6)) nota('boton-tapado', 'error', sel, txt, `se ve, pero al tocarlo responde ${capa}, que está encima: darle a su bloque position:relative y z-index, o pointer-events:none a la capa`);
+  }
   // g) Enlace del pie a otra página: la nueva debe abrirse ARRIBA (no a media página ni en su pie)
   if (['390x844', '820x1180', '1180x820', '1440x900'].includes(`${w}x${h}`)) {
     const destino = await pg.evaluate(() => { const a = [...document.querySelectorAll('footer a[href]')].find((a) => a.getClientRects().length && a.origin === location.origin && a.pathname !== location.pathname && !a.hash); if (!a) return null; a.dataset.auditoriaPie = '1'; return a.getAttribute('href'); });
@@ -317,7 +335,8 @@ let hecho = 0;
 const uno = async ({ p, w, h }) => {
   const ctx = await navegador.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1400, isMobile: !enWebkit && w < 768, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
   // Sin vídeo: WebKit de Windows se cuelga con <video> y aquí solo cuenta la maquetación
-  await ctx.route(/\.(mp4|webm|mov)(\?|$)/, (r) => r.abort());
+  // En Chromium se queda «cargando» en vez de fallar: si falla, muchas webs ocultan el vídeo y no se vería que su foto está detrás
+  await ctx.route(/\.(mp4|webm|mov)(\?|$)/, (r) => (enWebkit ? r.abort() : undefined));
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   const pg = await ctx.newPage();
   try {

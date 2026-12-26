@@ -3,7 +3,9 @@
 // Uso: node herramientas/empaquetar.mjs clientes/<cliente>/<pagina>.html [--index]
 //   --index  publica la página como index.html (y reescribe los enlaces a ella)
 //   --vista-previa=<carpeta>  copia para enseñar al cliente (Netlify Drop): implica --index, añade noindex
-//            a todas las páginas y robots.txt que bloquea buscadores; sin sitemap ni .htaccess.
+//            a todas las páginas y robots.txt que bloquea buscadores; sin sitemap ni .htaccess. Deja al lado
+//            lista-apple.txt: 2 minutos de prueba en un iPhone o iPad de verdad, para pegar en WhatsApp.
+//   --enlace=https://…  el de la vista previa, para esa lista (la siguiente vez lo recuerda)
 // Salida: dist/<cliente>/  → sube el CONTENIDO de esa carpeta a public_html (o subcarpeta).
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync, cpSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, basename, join, relative, extname, sep } from 'node:path';
@@ -109,6 +111,13 @@ if (vistaPrevia) {
   writeFileSync(join(destino, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n' + carpetas.map((c) => `/assets/${c}/*\n  Cache-Control: public, max-age=3600, stale-while-revalidate=604800\n`).join(''));
   if (base && existsSync(join(dirSitio, 'wp-content'))) { writeFileSync(join(destino, '_redirects'), `/wp-content/*  ${base}wp-content/:splat  302\n`); console.log(`✓ _redirects: los PDF se abren desde ${base}wp-content/`); }
   console.log('✓ Vista previa: noindex en todas las páginas, robots.txt bloqueado y _headers (Netlify)');
+  // Lo que solo falla en un aparato de verdad, para quien no es técnico. En la carpeta de al lado: no se publica
+  const fLista = join(dirname(destino), 'lista-apple.txt'), previa = existsSync(fLista) ? readFileSync(fLista, 'utf8').match(/https:\/\/\S+/)?.[0] : '';
+  const enlace = (args.find((a) => a.startsWith('--enlace='))?.slice(9) || previa || '[PEGA AQUÍ EL ENLACE]').replace(/\/$/, ''), hayVideo = /<video\b/.test(htmlFinal);
+  const pasos = ['En Ajustes › Batería, activar el modo de bajo consumo.', `Abrir el enlace. La portada se ve bien${hayVideo ? ', sin un botón ▶ en medio' : ''}.`, hayVideo && 'Tocar la pantalla: el vídeo arranca.', 'Bajar despacio hasta el final: nada se corta ni da saltos.',
+    'A media página, girar a horizontal y volver a vertical: sigue en el mismo sitio.', 'En vertical, recargar la página: se ve igual.', 'Mandarse el enlace por Instagram y abrirlo desde el mensaje: se ve igual.', 'Quitar el modo de bajo consumo.'].filter(Boolean);
+  writeFileSync(fLista, `*Prueba de 2 minutos en iPhone o iPad*\n${enlace}\n\n${pasos.map((p, i) => `${i + 1}. ${p}`).join('\n')}\n\n*¿Algo falla?* Parar ahí y mandar una captura con el número del paso${/diagnostico\.js/.test(htmlFinal) ? `, y otra de esta dirección:\n${enlace}/#diagnostico` : '.'}\n`);
+  console.log(`✓ Lista para probar en un iPhone o iPad de verdad: ${fLista}${enlace[0] === '[' ? ' (falta el enlace: --enlace=https://…)' : ''}`);
 } else if (base) {
   const paginas = [...copiados].filter((f) => extname(f) === '.html').map((f) => nombreFinal(f))
     .filter((n) => !/noindex/.test(readFileSync(join(destino, n), 'utf8')));
