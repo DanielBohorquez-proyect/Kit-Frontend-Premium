@@ -9,7 +9,8 @@ Los copia `nuevo-cliente.mjs` a `clientes/<c>/assets/kit/`. Pruebas: `node herra
 | Vídeo que avanza con el scroll | `scroll-video.css/js` | `landing-scroll-video` | Secuencia WebP en canvas, escena sticky, pasos de texto por tramos, versión móvil |
 | Logo animado | `logo-animado.css/js` | `landing-logo-animado` | `intro` (DrawSVG + nombre por letras), `hover` (morph) y `scroll` (se construye con el scroll) |
 | Escena de portada con scroll | `escena.css/js` + `generador/escena.mjs` (demo: `componentes/escena-demo.mjs`) | `landing-escena-portada` | Ilustración SVG «línea + color por planos»: portada fijada, trazos y planos por tramos, personas con rasgos, capas con el ratón, firma final |
-| Base táctil | `tactil.js` | `landing-escena-3d` | Alto estable en móvil, giro sin perder el sitio, motor común de las escenas con scroll, `#diagnostico` |
+| Base táctil | `tactil.js` | `landing-escena-3d` | Alto estable en móvil, giro sin perder el sitio, motor común de las escenas con scroll. En `base.html` va siempre |
+| Diagnóstico | `diagnostico.js` (en el `<head>` de todas las páginas) | `landing-exportar` | Con `#diagnostico` al final de la dirección, panel con aparato, pantalla, vídeos (y por qué están parados), tirones y errores. No envía nada |
 | Pantalla de carga con tope | `carga.css/js` | `landing-escena-3d` | Espera a fuentes, imágenes y escenas, 5 s como máximo; se quita sola sin JS |
 | Portátil 3D | `portatil-3d.css/js` | `landing-escena-3d` | Gira y se abre con el scroll; la pantalla es HTML. WebGL propio, sin librerías |
 | Foto viva | `foto-viva.css/js` | `landing-escena-3d` | La cámara entra en una foto por capas y cambia la hora del día |

@@ -111,6 +111,8 @@ p{margin:0 0 1em;text-wrap:pretty}
 /* ---------- 7. VÍDEO ---------- */
 .media-video{position:relative;overflow:hidden;background:var(--c-papel-2) center/cover no-repeat}
 .media-video video{width:100%;height:100%;object-fit:cover}
+.media-video__foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .6s} /* la pone el JS encima del vídeo hasta que avanza */
+.media-video__foto.is-fuera{opacity:0}
 /* ---------- 8. FORMULARIO ---------- */
 .form{display:grid;gap:1rem}
 .campo{display:grid;gap:.4rem}
@@ -139,6 +141,7 @@ p{margin:0 0 1em;text-wrap:pretty}
 /* {{CSS DE COMPONENTES AQUÍ}} */
 </style>
 <script>document.documentElement.classList.add('js')</script>
+<script src="assets/kit/diagnostico.js"></script>
 </head>
 <body>
 <a class="sr-only" href="#contenido">Saltar al contenido</a>
@@ -214,11 +217,20 @@ p{margin:0 0 1em;text-wrap:pretty}
     setTimeout(() => irA(h), estabaAbierto ? 450 : 0);
   }));
 
-  /* --- VideoManager: poster móvil, play solo en viewport, fallback a poster --- */
+  /* --- VideoManager: su foto encima hasta que avanza, play solo en pantalla, reintentos y, si no hay forma, la foto --- */
   document.querySelectorAll('video[data-video]').forEach((v) => {
-    const cont = v.closest('.media-video');
-    const poster = esMovil() && v.dataset.posterMovil ? v.dataset.posterMovil : v.getAttribute('poster');
-    if (poster) { v.setAttribute('poster', poster); if (cont) cont.style.backgroundImage = `url("${poster}")`; }
+    const cont = v.closest('.media-video'), original = v.getAttribute('poster'), foto = new Image();
+    // Parado (bajo consumo, «Reducir movimiento», mala cobertura), iOS pinta su botón de play sobre el vídeo y el CSS no lo quita: lo tapa la foto
+    foto.className = 'media-video__foto'; foto.alt = ''; foto.setAttribute('aria-hidden', 'true'); if (cont) v.after(foto);
+    const ponFoto = () => {
+      const poster = (esMovil() && v.dataset.posterMovil) || original; if (!poster) return;
+      v.poster = foto.src = poster; if (cont) cont.style.backgroundImage = `url("${poster}")`;
+      foto.style.objectPosition = getComputedStyle(v).objectPosition; foto.classList.remove('is-fuera');
+    };
+    ponFoto();
+    // Se quita cuando AVANZA: el evento «playing» llega a veces sin imagen
+    v.addEventListener('timeupdate', () => { if (v.currentTime > 0.05 && !v.paused) foto.classList.add('is-fuera'); });
+    v.addEventListener('pause', () => foto.classList.remove('is-fuera'));
     if (reducido) { v.removeAttribute('autoplay'); v.pause(); return; }
     v.muted = true;
     // Si fallan TODOS los formatos (el navegador solo llega al último <source> si fallan los anteriores) se OCULTA:
@@ -226,8 +238,16 @@ p{margin:0 0 1em;text-wrap:pretty}
     const fuentes = v.querySelectorAll('source'), ocultar = () => { v.style.visibility = 'hidden'; v.pause(); };
     if (v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) ocultar(); // ya falló antes de que se cargara este script
     else (fuentes[fuentes.length - 1] || v).addEventListener('error', ocultar);
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.15 });
-    obs.observe(v);
+    let enVista = false;
+    const jugar = () => { if (enVista && v.paused && !document.hidden) v.play().catch(() => {}); };
+    new IntersectionObserver(([e]) => { enVista = e.isIntersecting; if (enVista) jugar(); else v.pause(); }, { threshold: 0.15 }).observe(v);
+    // iOS lo deja parado si el primer play() llega sin datos o al volver a la página; en bajo consumo solo arranca con un toque
+    for (const ev of ['loadeddata', 'canplay']) v.addEventListener(ev, jugar);
+    for (const ev of ['touchend', 'click', 'pageshow']) addEventListener(ev, jugar, { passive: true });
+    document.addEventListener('visibilitychange', jugar);
+    for (const ms of [1000, 3000]) setTimeout(jugar, ms);
+    // <source media> solo se elige al cargar: al girar el móvil o la tableta se vuelve a elegir (si no, sigue el vídeo del otro formato)
+    v.querySelectorAll('source[media]').forEach((s) => matchMedia(s.media).addEventListener('change', () => { ponFoto(); v.load(); jugar(); }));
   });
 
   /* --- Reveals, titulares por líneas, parallax, contadores y magnético: assets/kit/motion.js --- */
@@ -301,6 +321,7 @@ p{margin:0 0 1em;text-wrap:pretty}
   /* {{JS DE COMPONENTES AQUÍ}} */
 })();
 </script>
+<script src="assets/kit/tactil.js"></script> <!-- al girar la pantalla no se pierde el sitio -->
 <script src="assets/kit/motion.js"></script>
 <!-- Si la dirección de arte los elige (ver plantilla/componentes/README.md):
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/DrawSVGPlugin.min.js"></script>

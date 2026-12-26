@@ -7,6 +7,14 @@ description: Auditoría visual de una web del kit centrada en LO EDITADO - las p
 
 > Antes de empezar, lee en `.claude/referencias/08-aprendizajes/`: `movil-y-scroll.md`.
 
+## Norma: un fallo visual que aparece por segunda vez se arregla CON su prueba
+Vale lo haya visto el usuario, su cliente o una captura. Antes de tocar el arreglo:
+1. Mira en `08-aprendizajes/vigilancia.md` si ya hay una prueba. Si la hay y no lo cazó, el fallo también está en la prueba.
+2. Escribe la prueba donde toque: `auditoria-visual` (se mide sin vídeo), `probar-movil` (dedo, giro, vídeo de verdad, sin JS), `e2e` (interacción) o `_fuentes/e2e-cliente.mjs` (propio de un cliente).
+3. **Pásala y mira cómo falla** con la web tal como está. Si no falla, no vigila nada: no sigas con el arreglo.
+4. Arregla la causa en el sitio común (componente o `base.html`), pásala otra vez y añade el fallo a `CASOS` en `probar-vigilancia.mjs` y su fila a `vigilancia.md`.
+5. Si solo pasa en un aparato de verdad, no hay prueba posible: va a la lista Apple (`empaquetar.mjs`) y se dice.
+
 Complementa a `landing-qa` (que prueba UNA página en 5 tamaños: consola, 404, vídeo, CTA, contraste). Esta busca lo que «queda mal» aunque no falle nada: títulos y textos mal partidos o encajonados, botones, recortes, solapes, portadas que no caben…
 
 ## Alcance: solo lo editado (por defecto)
@@ -49,7 +57,7 @@ Para uno o dos cambios leves basta medir lo tocado con un script puntual o `--pa
    - **Una auditoría cada vez** (no Chromium y WebKit en paralelo) y sin editar archivos mientras corre: con la máquina cargada las pruebas de giro, menú y anclas dan falsos errores. Ante un error de interacción, repetir esa página sola antes de arreglar nada.
    - Informe en `herramientas/salida/<cliente>/auditoria[-webkit]/informe.md` (agrupado por elemento) + recortes PNG de cada error.
    - Reglas: h1 ≤ 3 líneas; h2 ≤ 2 desde 768 px y ≤ 3 en móvil; h3 ≤ 3; sin palabra corta (≤ 6 letras) ni signo solos en la última línea; botones ≤ 2 líneas y sin desbordar; nada fuera de la pantalla; sin scroll horizontal; imágenes sin deformar. Avisos: texto recortado, solapes, signo suelto en párrafos.
-   - **Fallos de iPad/iPhone que se ven en estático** (error): cabecera fija transparente sobre una portada de otro color (`cabecera-barra-safari`: Safari tiñe su barra con el fondo de la cabecera o de la página), vídeo de fondo que no avanza sin su poster encima (`video-boton-play`), trazo discontinuo con `non-scaling-stroke` + `pathLength` dentro de algo que gira (`trazo-salta`) y decoración con `inset` negativo encogida por `max-width` (`decoracion-descentrada`).
+   - **Fallos de iPad/iPhone que se ven en estático** (error): cabecera fija transparente sobre una portada de otro color (`cabecera-barra-safari`: Safari tiñe su barra con el fondo de la cabecera o de la página), vídeo de fondo que no avanza sin su poster encima, o con el poster detrás (`video-boton-play`), trazo discontinuo con `non-scaling-stroke` + `pathLength` dentro de algo que gira (`trazo-salta`) y decoración con `inset` negativo encogida por `max-width` (`decoracion-descentrada`).
    - **Formatos verticales con las barras del navegador** (error `portada-no-cabe`): en móvil y en iPad vertical la portada ENTERA (título, entradilla, botones y cifras/contadores) se ve sin bajar con las barras visibles. Los tamaños 390×664 (Safari/Chrome del iPhone) y 810×970 (Safari del iPad de 10,2" con barra de pestañas) son pantallas con barras; en ordenador e iPad horizontal no suele pasar.
    - **iPad vertical sin aprovechar el ancho** (aviso `texto-encajonado`, 768–1366 en vertical): entradillas, notas y párrafos con un tope en `ch` pensado para la columna de ordenador que se quedan en la mitad izquierda sin nada a su lado.
    - **Trazos con `non-scaling-stroke` + `pathLength` + `dasharray`** (error `trazo-pathlength`, aunque no giren): el guion se mide en píxeles, así que un medidor «vacío» enseña arcos y un anillo que se dibuja con el scroll no se cierra.
@@ -61,8 +69,9 @@ Para uno o dos cambios leves basta medir lo tocado con un script puntual o `--pa
      - vídeo de fondo con el primer `play()` rechazado (como iOS en ahorro de batería): la página debe reintentarlo sola (`video-sin-reintento`);
      - cabecera al empezar a bajar: texto/logo y fondo cambian a la vez (`cabecera-parpadea`: «se ve blanca y luego oscura»);
      - animaciones continuas (giros infinitos con trazo dibujado): subir y volver a bajar no las reinicia ni las redibuja desde otro punto (`animacion-se-reinicia`);
-     - enlace del pie a otra página: la nueva se abre arriba (`pie-no-abre-arriba`).
-   - **Calibrada contra fallos reales:** antes de fiarte de una versión nueva de la herramienta, pásala por una versión antigua con fallos conocidos (`git archive <rama-vieja> frontend | tar -x -C <tmp>`) y comprueba que los caza.
+     - enlace del pie a otra página: la nueva se abre arriba (`pie-no-abre-arriba`);
+     - botones y enlaces tapados por otra capa: se ven, pero no se pueden pulsar (`boton-tapado`).
+   - **Calibrada contra fallos reales:** tras tocar la herramienta, `node herramientas/probar-vigilancia.mjs` (~1 min; pone cada fallo a propósito). Para uno que no esté ahí, pásala por una versión antigua con fallos conocidos (`git archive <rama-vieja> frontend | tar -x -C <tmp>`) y comprueba que los caza.
    - Excluir algo a propósito: `data-auditoria="ignorar"` (o `data-auditoria="solape-ok"` para solapes buscados).
 2. **Revisión de capturas de lo auditado:** capturas por sección (`--capturas`, `qa.mjs --secciones` o un script) de las páginas y formatos editados, y se miran TODAS (nada de muestras). Con una o dos páginas, se revisan directamente; con muchas (web entera), con el subagente `auditor-visual`, uno por grupo de 3-4 páginas en paralelo. **Además, el usuario manda fotos de su dispositivo real** cuando vea algo: la medición simulada no ve todo lo que pasa en un iPad o un iPhone. (tras reiniciar la sesión; mientras tanto, `general-purpose` con `.claude/agents/auditor-visual.md` como instrucciones). Le pasas la carpeta y el informe; hace capturas por sección con `revision-visual.mjs`/`qa.mjs --secciones` y devuelve una lista priorizada de fallos con selector y arreglo propuesto: alineaciones, alturas desiguales de tarjetas en la misma fila, espacios desproporcionados, recortes de fotos, foco o contornos que no deberían verse, saltos al girar la pantalla, anclas que no llegan bien.
 3. **Arreglar TODO de una vez** (en el CSS/JS compartido, causa raíz, sin tocar textos del cliente) y **repetir 1-2 solo en las páginas y formatos que fallaron, hasta 0 errores**. Los avisos se revisan uno a uno: arreglar o justificar.
@@ -85,6 +94,6 @@ Para uno o dos cambios leves basta medir lo tocado con un script puntual o `--pa
 
 ## Límites (decirlo siempre)
 - WebKit de Playwright en Windows no es un Safari real: tipografía y cortes de línea pueden variar unos píxeles. Si el usuario ve algo en su dispositivo que la medición no ve, se mide en su tamaño exacto (`--tamanos=WxH`) y se deja margen (p. ej. reducir el título hasta que quepa también 40 px más estrecho).
-- Sin vídeo (se bloquea para que WebKit no se cuelgue): el vídeo se prueba con `qa.mjs` en Chromium y en un dispositivo real.
+- Sin vídeo (se bloquea para que WebKit no se cuelgue). El vídeo parado, el primer toque, el giro y la portada sin JS: `node herramientas/probar-movil.mjs <pagina>.html --solo=video [--webkit]` (~15 s), y un dispositivo real con `lista-apple.txt`.
 - Se mide con las animaciones paradas y sin transformaciones: los estados intermedios de una animación no se auditan.
-- **Lo que solo pasa en Safari real** (autoplay bloqueado, posición al navegar con transiciones entre páginas, `:has()`, cortes de línea) no siempre se reproduce: las pruebas simulan el caso cuando se puede, pero cada fallo que el usuario vea en su dispositivo se convierte en una prueba nueva de la herramienta (con su arreglo) para que no se repita. Patrones ya conocidos y su arreglo: autoplay → reintentos + botón nativo oculto; transición entre páginas en iOS → desactivada (`@supports not (-webkit-touch-callout:none)`) y página nueva forzada arriba; cambio de color de cabecera → sin transición de fondo; trazos que giran → dibujar una sola vez.
+- **Lo que solo pasa en Safari real** (autoplay bloqueado, posición al navegar con transiciones entre páginas, `:has()`, cortes de línea) no siempre se reproduce: las pruebas simulan el caso cuando se puede, y lo que se repite se convierte en prueba (norma del principio). Patrones ya conocidos y su arreglo: autoplay → foto encima hasta que avanza + reintentos + primer toque; transición entre páginas en iOS → desactivada (`@supports not (-webkit-touch-callout:none)`) y página nueva forzada arriba; cambio de color de cabecera → sin transición de fondo; trazos que giran → dibujar una sola vez.

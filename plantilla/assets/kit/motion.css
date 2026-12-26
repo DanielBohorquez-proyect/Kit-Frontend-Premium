@@ -20,6 +20,8 @@
 
 /* Estados iniciales (solo con JS: .js en <html>) */
 .js [data-reveal]{opacity:0;transform:translateY(var(--m-dist))}
+.js:not(.con-motion) [data-reveal]{animation:m-sin-js .4s 5s forwards}   /* si motion.js no llega (mala cobertura), a los 5 s se ve igual */
+@keyframes m-sin-js{to{opacity:1;transform:none;clip-path:none}}
 .js [data-reveal="fade"]{transform:none}
 .js [data-reveal="clip"]{opacity:1;transform:none;clip-path:inset(100% 0 0 0)}
 .sl-mask{padding-bottom:.2em;margin-bottom:-.2em}   /* SplitText mask:'lines' sin cortar descendentes */

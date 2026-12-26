@@ -31,11 +31,13 @@
   .sv__paso h2{font-size:clamp(1.6rem,4vw,2.8rem)}
   .pie{padding:6rem var(--gutter);background:var(--tinta);color:var(--papel);display:grid;gap:3rem;justify-items:start}
   .pie .logo-anim{--logo-alto:clamp(80px,18vw,200px)}
-  .media-video video{width:100%;height:auto;display:block}
+  .media-video{position:relative}.media-video video{width:100%;height:auto;display:block}
+  .media-video__foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .6s}.media-video__foto.is-fuera{opacity:0}
   .campo.is-error input{outline:2px solid #c0392b}
   .nota-final{margin:0;padding:.5rem var(--gutter) 2.5rem} /* espacio > --m-dist: su desplazamiento no alarga la página */
 </style>
 <script>document.documentElement.classList.add('js')</script>
+<script src="assets/kit/diagnostico.js"></script>
 </head>
 <body data-motion="editorial">
 <header class="cab">

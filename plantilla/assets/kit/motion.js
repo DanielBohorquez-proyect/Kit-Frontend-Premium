@@ -12,6 +12,7 @@
      data-vt="nombre"             view-transition-name para transiciones entre páginas
    ============================================================ */
 (() => {
+  document.documentElement.classList.add('con-motion'); // apaga el respaldo de motion.css
   const g = window.gsap, ST = window.ScrollTrigger;
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $$ = (s) => [...document.querySelectorAll(s)];

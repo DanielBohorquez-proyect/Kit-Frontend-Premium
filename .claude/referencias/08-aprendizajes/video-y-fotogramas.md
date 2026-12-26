@@ -3,6 +3,8 @@
 Leer antes de tocar: vídeos, fotogramas ligados al scroll, material de IA o pantallas de carga. Pasos y comandos: skills `landing-video` y `landing-scroll-video`.
 
 ## Vídeo en la página
+- **Bajo consumo de iOS** (y «Reducir movimiento», o sin datos): el vídeo no arranca y sale su botón de play. Lo resuelve el núcleo de `base.html`: su foto encima hasta que `currentTime` avanza, reintentos y arranque al primer toque. Una foto detrás, o en el fondo del contenedor, no tapa el botón. Prueba: `probar-movil.mjs --solo=video`.
+- `<source media>` solo se elige al cargar: al girar hay que llamar a `load()` (también lo hace el núcleo).
 - Nunca borrar el `<video>` (descuadra la página): si fallan todos los formatos se oculta y queda el poster. El error puede llegar antes que el script (comprobar `networkState`).
 - En móvil vertical, solo MP4 H.264 ligero. Probar en WebKit (`npx playwright install webkit`) en los puertos 4183/4185 (WebKit bloquea algunos, como el 4190).
 - Si el vídeo vertical tiene techo vacío arriba: en móvil `translate:0 -X%` + `mask-image` en el `<video>` (no en el contenedor que anima GSAP).

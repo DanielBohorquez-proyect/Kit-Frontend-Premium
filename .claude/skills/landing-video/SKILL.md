@@ -48,17 +48,20 @@ Objetivos de peso: hero desktop ≤ 2 MB, móvil ≤ 1 MB, poster ≤ 150 KB.
 ## 3. Integrar (patrón obligatorio)
 
 ```html
-<video class="hero-video" autoplay muted loop playsinline preload="metadata"
+<div class="media-video">
+<video data-video autoplay muted loop playsinline preload="metadata"
        poster="assets/optimizado/x-poster.jpg" data-poster-movil="assets/optimizado/x-poster-movil.jpg"
        aria-hidden="true">
   <source src="assets/optimizado/x-movil.mp4" type="video/mp4" media="(max-width: 767px)">
   <source src="assets/optimizado/x-desktop.webm" type="video/webm">
   <source src="assets/optimizado/x-desktop.mp4" type="video/mp4">
 </video>
+</div>
 ```
-- `poster` SIEMPRE (evita la caja vacía). El poster también va como `background-image` del contenedor para que se vea antes de que el `<video>` pinte.
+- `poster` SIEMPRE (evita la caja vacía), y `data-video` dentro de `.media-video`: sin ellos el JS del kit no lo gestiona.
+- **La foto va ENCIMA del vídeo hasta que avanza** (la pone el JS del kit): en bajo consumo iOS no lo arranca y le pinta un botón de play que el CSS no quita. Detrás o de fondo no lo tapa.
 - `object-fit: cover` + `object-position` elegido mirando el poster (p. ej. `50% 30%` para caras).
-- JS del kit (`VideoManager` de la plantilla): cambia poster en móvil, reproduce solo en viewport (IntersectionObserver), pausa fuera, si `play()` falla deja el poster, si fallan todos los formatos oculta el vídeo (queda el poster y el hueco no cambia), y con `prefers-reduced-motion` no reproduce.
+- JS del kit (`VideoManager` de la plantilla): cambia poster en móvil, reproduce solo en viewport (IntersectionObserver), pausa fuera, si `play()` falla deja la foto encima, reintenta y arranca al primer toque, al girar vuelve a elegir el `<source media>`, si fallan todos los formatos oculta el vídeo (queda el poster y el hueco no cambia), y con `prefers-reduced-motion` no reproduce.
 - El preloader **nunca** espera a un vídeo. El hero debe verse con el poster desde el primer frame.
 - Vídeo con texto encima: overlay degradado (no un velo plano al 60 %) solo en la zona del texto.
 - Vídeo vertical en desktop: no a sangre; en tarjeta enmarcada (p. ej. columna derecha 4:5 o 9:16) junto al texto.
@@ -69,4 +72,4 @@ No arrastrar `video.currentTime` (va a saltos). Usa la skill **`landing-scroll-v
 **Vídeos sin material del cliente:** además de la IA (Veo, Kling…), está el plugin **Lemo-Opuscar** (películas hechas con código, sin marca de agua). Úsalo solo si el brief pide vídeo y no hay material; el proyecto va en `clientes/<c>/_fuentes/` y la salida pasa por `optimizar-media`.
 
 ## 5. Verificación
-`node herramientas/qa.mjs <pagina>` debe dar 0 errores de vídeo (sin poster, readyState < 2, 404). Revisar las capturas `movil-375-pliegue.png` y `desktop-1440-pliegue.png`.
+`node herramientas/probar-movil.mjs <pagina>.html --solo=video` (bajo consumo, primer toque, giro, sin JS) sin fallos, y `node herramientas/qa.mjs <pagina>` debe dar 0 errores de vídeo (sin poster, readyState < 2, 404). Revisar las capturas `movil-375-pliegue.png` y `desktop-1440-pliegue.png`.
