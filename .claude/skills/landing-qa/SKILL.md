@@ -38,10 +38,14 @@ Salida en `herramientas/salida/<cliente>/<pagina>/`: `informe.html`, `informe.js
 3. Para la seguridad del lado del cliente (XSS, secretos o URLs de backend en el HTML/JS) y el RGPD del formulario, lanza el subagente `revisor` sobre la página.
 4. **Crítica de oficio** (web nueva o cambio visual grande): skill `impeccable` con `critique` (puntuación y prioridades) y `audit` (accesibilidad, rendimiento y responsive), sobre las mismas capturas. Lista final de `taste-skill` («¿parece hecha por IA?»). Si hay movimiento nuevo, `review-animations`. Aplica lo que no choque con el brief y repite el paso 2.
 
+## 2b. Parecido con la referencia (solo si el brief dice «estilo fiel» o «réplica adaptada»)
+Antes del `director-arte`: compara con la ficha, corrige y repite, 3 vueltas como máximo; después decide el usuario (`.claude/referencias/01-diseno/replicar-referencia.md`, apartado 4).
+
 ## 3. Checklist final
 - [ ] 0 errores en QA en los 4 viewports.
 - [ ] Rendimiento (§1b): LCP ≤ 2,5 s, CLS ≤ 0,1 y sin tareas largas durante el scroll.
 - [ ] Primer pantallazo móvil: titular legible, CTA visible, medio (vídeo/imagen) bien encuadrado con poster.
+- [ ] Con referencia: comparación hecha y lo que quede distinto, justificado.
 - [ ] Ninguna sección "vacía" mientras cargan animaciones (los reveals parten de contenido visible si JS falla).
 - [ ] Formulario: RGPD, honeypot, validación en cliente, `data-endpoint` según `API_CONTRACT.md` (o pendiente en HANDOFF), **sin URLs de n8n ni claves**, redirección a gracias. `e2e.mjs` con 0 fallos.
 - [ ] Menú (si hay) operable con teclado y Esc; sección activa marcada.

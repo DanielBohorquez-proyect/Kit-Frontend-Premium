@@ -11,6 +11,12 @@ Leer antes de: escribir una prueba propia, usar WebKit, empaquetar para Netlify,
 - Nota de una web animada: grabarla en marcha (un fotograma cada 0,3 s con su segundo) y dársela así al `director-arte`, no capturas sueltas.
 - `playwright-cli` (`npm i -g @playwright/cli@0.1.26`) deja `.playwright-cli/` en la carpeta actual (ignorada por Git).
 
+## Medir el movimiento de una web
+- `document.getAnimations()` solo ve CSS y WAAPI: GSAP cambia el estilo en cada fotograma y hay que apuntarlo con un `MutationObserver`. GSAP escribe `translate3d` mientras anima y `translate` al acabar: comparar por eje, no por cantidad de números.
+- Una foto hecha de varios trozos con scroll repite lo que lleva parallax: para secciones de hasta dos pantallas, una sola foto desde su final.
+- El aviso de cookies de una web ajena se oculta por su contenido (muchos no llevan «cookie» en la clase); no se pulsa nada.
+- «Executable doesn't exist» en Playwright: otra herramienta con otra versión borró el navegador del kit → `node herramientas/node_modules/playwright/cli.js install chromium` (y `webkit` para las pruebas de Safari).
+
 ## Herramientas y edición
 - La herramienta Bash a veces pierde las barras invertidas de heredocs y `node -e`: regex nuevas con Edit/Write, y comprobar con `node --check` + prueba real.
 - En reemplazos con node, `s.replace(a, b)` convierte el `$$` de b en `$`: usar `indexOf` + `slice`. Nunca `cat > archivo` sin entrada.

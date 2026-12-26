@@ -10,8 +10,8 @@ Una landing premium no es la que lleva más efectos, sino la que tiene **una ide
 ## Proceso (obligatorio, en este orden)
 
 1. Lee `brief.md` del cliente (o créalo con la skill `landing-brief`). El criterio estético de base es la skill `frontend-design`: evita los rasgos genéricos que enumera. Pasa además la lista de la skill `taste-skill` (voz propia, un sistema, material real; con su adaptación al kit).
-1b. **Decide la intensidad según el público** (tabla «Intensidad según el público», más abajo) y anótala en el brief. Si hay una referencia («como esta web»), analízala con `node herramientas/capturar-referencia.mjs <url>` (`--webgl` si es un lienzo 3D) y tradúcela con `.claude/referencias/01-diseno/cine-y-3d.md` (efecto → técnica → componente).
-2. **Moodboards antes de programar (obligatorio en clientes nuevos y rediseños):**
+1b. **Decide la intensidad según el público** (tabla «Intensidad según el público», más abajo) y anótala en el brief. Si hay una referencia («como esta web»), parte de su ficha y del parecido elegido en el brief (`.claude/referencias/01-diseno/replicar-referencia.md`; si faltan, hazlo antes) y traduce sus efectos con `cine-y-3d.md` (efecto → técnica → componente).
+2. **Moodboards antes de programar (obligatorio en clientes nuevos y rediseños; en una réplica adaptada, basta uno con la marca del cliente sobre la ficha):**
    - Propón 2-3 direcciones del catálogo (o mezclas justificadas) en `clientes/<c>/_fuentes/direcciones.json` (plantilla: `plantilla/direcciones.ejemplo.json`).
    - Usa los textos REALES del brief y la personalidad de movimiento de cada una.
    - Ejecuta `node herramientas/moodboards.mjs clientes/<c>`. Genera las páginas-muestra, mide el contraste, bloquea las fuentes prohibidas y saca capturas en `herramientas/salida/<c>/moodboards/`.
@@ -20,6 +20,7 @@ Una landing premium no es la que lleva más efectos, sino la que tiene **una ide
 3. Con la elegida, escribe en `brief.md` → "Dirección de arte elegida": nombre, por qué encaja con el cliente ideal, paleta HEX, fuentes, personalidad de movimiento (`data-motion`, skill `landing-motion-system`) y efecto firma.
 4. Define el **presupuesto de efectos**: 1 efecto firma + máximo 2 de apoyo + microinteracciones. Nada más. Efectos firma con componente probado del kit: `landing-scroll-video`, `landing-logo-animado` y las plantillas 3D de `landing-escena-3d`. **Antes de proponer uno, mira la galería** (`node herramientas/servir.mjs plantilla` → `/galeria/`): dice para qué negocio va cada plantilla y qué fotos hay que pedir; enséñasela al usuario para que elija.
 5. Diseña la **composición móvil por separado** (no es el desktop encogido).
+5b. **Muestra fija antes de animar (obligatorio en portada, 3D o efecto firma):** 2 o 3 imágenes quietas de la escena con el texto real, en ordenador y móvil, y se anima solo la que elija el usuario (`replicar-referencia.md`, apartado 5). El moodboard decide letra y color; la muestra, la escena.
 6. Para vídeo, aplica la skill `landing-video`.
 7. Tras generar, pide al subagente `director-arte` que revise las capturas del QA.
 
