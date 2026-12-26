@@ -40,7 +40,7 @@ Genera landings y webs HTML de nivel agencia (mobile-first, scroll animado, víd
 - Cada cambio en su rama (`feat|fix|chore/frontend-…`), commits pequeños y `git push -u origin <rama>` (el hook bloquea `git push` sin rama). Si un hook de Git pide un recibo antes de subir, ejecuta la orden que indica su mensaje; nunca se salta. El usuario revisa el PR en VS Code. Si dos PR tocan el mismo archivo, revisa el resultado en `main` tras fusionarlos.
 - **El kit es un repo PÚBLICO.** `.gitignore` excluye `clientes/` y `ESTADO_PROYECTO.md`: nunca se fuerza su subida ni se sube nada confidencial mío o de clientes.
 - **El kit es genérico:** nada de nombres, reglas ni pruebas de un cliente en `herramientas/`, `plantilla/`, skills, guías o este archivo; lo propio de un cliente va en su carpeta (`_fuentes/e2e-cliente.mjs`, sus scripts).
-- El hook `herramientas/hooks/guardia-frontend.mjs` bloquea push a `main`, forzados, commits en `main` y escrituras fuera de `/frontend` y `HANDOFF.md` en proyectos exportados (`Clientes APPS\` y `C:\Dev\Clientes APPS\`; otras rutas: `FRONTEND_OTRAS_BASES`). Prueba: `node herramientas/hooks/probar-guardia.mjs` (desde una rama).
+- El hook `herramientas/hooks/guardia-frontend.mjs` bloquea push a `main`, forzados, commits en `main` y escrituras fuera de `/frontend` y `HANDOFF.md` en proyectos exportados (`Clientes APPS\` y `C:\Dev\Clientes APPS\`; otras rutas: `FRONTEND_OTRAS_BASES`). Pregunta antes de tocar otro agente, las propias barreras o crear un repositorio; el PR, siempre en borrador. Prueba: `node herramientas/hooks/probar-guardia.mjs` (desde una rama).
 
 ## Flujo (skills en `.claude/skills/`)
 | Paso | Skill | Resultado |
