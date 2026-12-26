@@ -64,6 +64,9 @@ export function motivoComando(cmd, cwd = process.cwd()) {
       resto.push(args[i]);
     }
     const sub = resto[0]?.toLowerCase();
+    // Los hooks de Git del repo son la barrera firme: ni se saltan ni se desvían (consultarlos sí).
+    if (/core\.hookspath/i.test(tramo) && !(sub === 'config' && resto.includes('--get'))) return 'Los hooks de Git no se cambian ni se desvían.';
+    if (resto.includes('--no-verify') || (sub === 'commit' && resto.some((o) => /^-[a-z]*n[a-z]*$/.test(o)))) return 'Prohibido saltarse los hooks (--no-verify): arregla lo que frenan.';
     if (sub === 'push') {
       const ops = resto.slice(1);
       if (ops.some((o) => /^(?:-f|--force(?:-with-lease)?(?:=.*)?|--mirror|--all|--delete|-d|--prune)$/i.test(o))) return 'git push forzado, --mirror, --all o --delete está prohibido.';

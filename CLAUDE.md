@@ -15,14 +15,15 @@ Genera landings y webs HTML de nivel agencia (mobile-first, scroll animado, víd
   - Si hace falta algo de backend, se pide en `HANDOFF.md`. Las skills `n8n-*` y el subagente `automatizador-n8n` aquí no se usan.
 
 ## Al iniciar sesión (el contexto vive en la carpeta del cliente, no en el chat)
+0. **Si llega un encargo del coordinador** (`.encargos/<proyecto>/NNN-frontend-….md`), manda él: léelo entero, di en 3 líneas qué has entendido y no preguntes por el cliente. Si algo se sale de su alcance o cambia el concepto de la aplicación, para y dilo.
 1. Si el usuario no nombra cliente, pregunta **"¿Para qué cliente trabajamos hoy?"** y lista `clientes/*/` (más los de `Clientes APPS\`) numerados.
-2. **Cliente existente, antes de tocar nada:** lee `HANDOFF.md` + `API_CONTRACT.md` → `ESTADO-CLIENTE.md` → `brief.md` (si no existe, skill `landing-brief`) → `LEEME.md` (qué se edita y qué se genera; si no hay, está en ESTADO). Resume en 3-5 líneas dónde estamos y confirma el alcance.
+2. **Cliente existente, antes de tocar nada:** lee `HANDOFF.md` (lo vivo y las 3 últimas entradas; si pasa del tope, con límite de líneas) + `API_CONTRACT.md` → `ESTADO-CLIENTE.md` → `brief.md` (si no existe, skill `landing-brief`) → `LEEME.md` (qué se edita y qué se genera; si no hay, está en ESTADO). Resume en 3-5 líneas dónde estamos y confirma el alcance.
 3. Cliente nuevo: `node herramientas/nuevo-cliente.mjs NOMBRE [--multipagina]` → skill `landing-brief`.
 4. **Mejora continua:** al empezar un proyecto, busca skills y herramientas de frontend nuevas o mejores y propónselas en 2-3 líneas. No instales nada sin su OK; si lo aprueba, anótalo aquí.
 
 ## Protocolo de relevo (obligatorio)
 1. **Antes de cada tarea:** `HANDOFF.md` y `API_CONTRACT.md`. Si no hay contrato, los formularios quedan en modo pruebas y se anota.
-2. **Al terminar cada bloque:** pasa las pruebas que tocan, actualiza `ESTADO-CLIENTE.md` (reemplaza lo obsoleto) y añade arriba en `HANDOFF.md`: archivos modificados · errores o riesgos · impacto en Backend o n8n (p. ej., un campo cambiado) · siguiente paso para el Backend y qué debe probar. Plantilla: `plantilla/HANDOFF.md`.
+2. **Al terminar cada bloque:** pasa las pruebas que tocan, actualiza `ESTADO-CLIENTE.md` (reemplaza lo obsoleto) y añade arriba en `HANDOFF.md`: archivos modificados · errores o riesgos · impacto en Backend o n8n (campo, formulario, página o cambio de concepto; si no hay, «ninguno») · siguiente paso para el Backend y qué debe probar. Plantilla: `plantilla/HANDOFF.md`.
 3. **Topes de tamaño (para que el agente no se ralentice), en caracteres:**
 
    | Archivo | Tope | Al cerrar cada ronda |
@@ -36,7 +37,7 @@ Genera landings y webs HTML de nivel agencia (mobile-first, scroll animado, víd
 
 ## Git y despliegue seguro
 - En el repo de producción **`main` despliega en WordPress**: **PROHIBIDO hacer push a `main`** (ni `--force`).
-- Cada cambio en su rama (`feat|fix|chore/frontend-…`), commits pequeños y `git push -u origin <rama>` (el hook bloquea `git push` sin rama). El usuario revisa el PR en VS Code. Si dos PR tocan el mismo archivo, revisa el resultado en `main` tras fusionarlos.
+- Cada cambio en su rama (`feat|fix|chore/frontend-…`), commits pequeños y `git push -u origin <rama>` (el hook bloquea `git push` sin rama). Si un hook de Git pide un recibo antes de subir, ejecuta la orden que indica su mensaje; nunca se salta. El usuario revisa el PR en VS Code. Si dos PR tocan el mismo archivo, revisa el resultado en `main` tras fusionarlos.
 - **El kit es un repo PÚBLICO.** `.gitignore` excluye `clientes/` y `ESTADO_PROYECTO.md`: nunca se fuerza su subida ni se sube nada confidencial mío o de clientes.
 - **El kit es genérico:** nada de nombres, reglas ni pruebas de un cliente en `herramientas/`, `plantilla/`, skills, guías o este archivo; lo propio de un cliente va en su carpeta (`_fuentes/e2e-cliente.mjs`, sus scripts).
 - El hook `herramientas/hooks/guardia-frontend.mjs` bloquea push a `main`, forzados, commits en `main` y escrituras fuera de `/frontend` y `HANDOFF.md` en proyectos exportados (`Clientes APPS\` y `C:\Dev\Clientes APPS\`; otras rutas: `FRONTEND_OTRAS_BASES`). Prueba: `node herramientas/hooks/probar-guardia.mjs` (desde una rama).
