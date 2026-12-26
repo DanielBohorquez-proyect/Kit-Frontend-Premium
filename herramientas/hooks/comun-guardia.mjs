@@ -42,12 +42,17 @@ export function absoluta(ruta, cwd) {
   const r = String(ruta).replace(/^~(?=[\\/]|$)/, homedir()).replace(/^\$(?:env:)?\{?(\w+)\}?/i, (m, v) => process.env[v] ?? m).replace(/^\/([a-z])(?=\/|$)/i, '$1:/');
   return resolve(cwd, r);
 }
+// Una orden metida en otra: `bash -c "…"`, `powershell -Command …`, `cmd /c …`. Solo al empezar la orden: citada en un texto no cuenta.
+const ENVUELTA = /^\s*(?:(?:&|sudo|xargs|command|exec|env|nohup|timeout|then|do|else|[({])\s*(?:-\S+\s+|\d+\w*\s+)*|\w+=\S*\s+)*(?:"[^"]*[\\/]|[^\s"']*[\\/])?(?:(?:ba|z)?sh|powershell|pwsh|cmd)(?:\.exe)?["']?\s+(?:[-/]\w+\s+(?:(?![-/"'])\w+\s+)?)*?(?:-[a-z]*c|-command|\/c)\s+([\s\S]+)$/i;
+const sinComillas = (t) => t.replace(/^["']|["']$/g, '');
+
 /** Rutas absolutas que escribe un tramo: el destino de una copia o redirección, el archivo de un Set-Content y, en el resto, todo lo que nombra. */
 export function destinos(tramo, cwd) {
-  const salida = [...tramo.matchAll(REDIRIGE)].map((m) => m[1].replace(/^["']|["']$/g, ''));
-  const orden = tramo.replace(REDIRIGE, ' ');
+  const salida = [...tramo.matchAll(REDIRIGE)].map((m) => sinComillas(m[1]));
+  // «a, b» es una sola lista y «-Path:a» es «-Path a»
+  const orden = tramo.replace(REDIRIGE, ' ').replace(/\s*,\s*/g, ',').replace(/\s-(literalpath|path|filepath|destination):/gi, ' -$1 ');
   if (ORDEN.test(orden)) {
-    const todos = partirArgs(orden);
+    const todos = (orden.match(/(?:"[^"]*"|'[^']*'|[^\s"'])+/g) || []).map(sinComillas);
     const i = todos.findIndex((x) => /^(?:.*[\\/])?(?:set-content|add-content|out-file|copy-item|move-item|remove-item|new-item|rename-item|clear-content|sed|rm|rmdir|rd|ri|del|erase|unlink|cp|cpi|mv|mi|copy|move|tee|touch|mkdir|ln)$/i.test(x));
     const verbo = (todos[i] || '').toLowerCase().replace(/^.*[\\/]/, ''); const a = todos.slice(i + 1);
     const nombrado = a.findIndex((x) => (/^(?:cp|cpi|copy|copy-item)$/.test(verbo) ? /^-destination$/i : /^-(?:literalpath|path|filepath)$/i).test(x));
@@ -58,7 +63,12 @@ export function destinos(tramo, cwd) {
     else salida.push(...(verbo === 'sed' && sueltos.length > 1 ? sueltos.slice(1) : sueltos.length ? sueltos : ['.']));
   }
   // Copiar «a una carpeta» es escribir dentro de ella
-  return salida.map((r) => { const p = absoluta(r, cwd); return /[\\/]$/.test(r) || (esCarpeta(p) && !/\b(?:mkdir|new-item)\b/i.test(orden)) ? join(p, 'x') : p; });
+  const rutas = salida.flatMap((x) => x.split(',').map(sinComillas).filter(Boolean))
+    .map((r) => { const p = absoluta(r, cwd); return /[\\/]$/.test(r) || (esCarpeta(p) && !/\b(?:mkdir|new-item)\b/i.test(orden)) ? join(p, 'x') : p; });
+  // Lo de dentro se suma a lo de fuera: nunca quita protección
+  const dentroDe = tramo.match(ENVUELTA)?.[1];
+  if (!dentroDe) return rutas;
+  return [...rutas, ...destinos(dentroDe.match(/^(["'])([\s\S]*?)\1/)?.[2] ?? dentroDe.replace(/^["']/, ''), cwd)];
 }
 export const tocaMemoria = (t) => t.includes(MEMORIA) && (escribe(t) || /\b(?:node|python3?|powershell|pwsh)\b/i.test(t));
 
