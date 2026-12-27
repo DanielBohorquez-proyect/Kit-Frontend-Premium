@@ -1,9 +1,9 @@
 /* ============================================================
-   DIAGNÓSTICO EN UN MÓVIL O UNA TABLETA DE VERDAD · vanilla, sin build. Va en el <head> de TODAS las páginas del kit:
-     <script src="assets/kit/diagnostico.js"></script>
+   DIAGNÓSTICO EN UN MÓVIL O UNA TABLETA DE VERDAD · vanilla, sin build. Lo carga una línea del <head> en TODAS las páginas del kit
+   (cópiala de plantilla/base.html), solo si se pide: con un <script src> normal, si este archivo tardaba, la página salía en blanco.
    Se abre la web con #diagnostico al final de la dirección, se hace una captura y se manda. Dice qué aparato es, la pantalla,
    si cada vídeo está en marcha y, si no, por qué, los tirones y los errores. No envía nada a ningún sitio: solo lo escribe
-   en la pantalla. Sin #diagnostico no hace nada. Va el primero para apuntar también los errores del arranque.
+   en la pantalla. Sin #diagnostico ni se descarga. Va el primero para apuntar también los errores del arranque.
    ============================================================ */
 (() => {
   addEventListener('hashchange', () => { if (location.hash === '#diagnostico') location.reload(); }); // añadido con la página ya abierta

@@ -13,7 +13,7 @@
 .viva{height:100svh}.viva__texto{padding:2.5rem var(--gutter) 0}.viva__texto p{margin-top:.8rem}
 </style>
 <script>document.documentElement.classList.add('js')</script>
-<script src="../assets/kit/diagnostico.js"></script>
+<script>if (location.hash === '#diagnostico') document.write('<script src="../assets/kit/diagnostico.js"><\/script>'); else addEventListener('hashchange', () => { if (location.hash === '#diagnostico') location.reload(); });</script>
 <script type="importmap">{"imports":{"three":"../assets/vendor/three/0.187.0/three.module.js","three/addons/":"../assets/vendor/three/0.187.0/addons/"}}</script>
 </head>
 <body>

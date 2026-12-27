@@ -57,7 +57,7 @@ ${C.googleFonts ? `<link rel="preconnect" href="https://fonts.googleapis.com">\n
 ${conEscena ? '<link rel="stylesheet" href="assets/kit/escena.css">\n' : ''}${C.css.map((h) => `<link rel="stylesheet" href="${h}">`).join('\n')}
 ${lds.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 <script>document.documentElement.classList.add('js')</script>
-<script src="assets/kit/diagnostico.js"></script>
+<script>if (location.hash === '#diagnostico') document.write('<script src="assets/kit/diagnostico.js"><\\/script>'); else addEventListener('hashchange', () => { if (location.hash === '#diagnostico') location.reload(); });</script>
 </head>
 <body data-motion="${C.motion}">
 <a class="sr-only" href="#contenido">Saltar al contenido</a>

@@ -14,7 +14,7 @@
 .g-hueco{background:#fff3df;min-height:70svh}
 </style>
 <script>document.documentElement.classList.add('js')</script>
-<script src="../assets/kit/diagnostico.js"></script>
+<script>if (location.hash === '#diagnostico') document.write('<script src="../assets/kit/diagnostico.js"><\/script>'); else addEventListener('hashchange', () => { if (location.hash === '#diagnostico') location.reload(); });</script>
 </head>
 <body>
 <a class="g-volver" href="index.html">← Galería</a>

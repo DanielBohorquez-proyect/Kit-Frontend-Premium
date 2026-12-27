@@ -33,7 +33,7 @@ Leer antes de tocar: scroll, escenas fijas, giro de pantalla, barras del navegad
 - Vídeo de fondo en iOS: lleva su poster ENCIMA (img) hasta que avanza (`::-webkit-media-controls` ya no oculta el play).
 - Cabecera fija con fondo SÓLIDO del color de la portada (Safari tiñe su barra con él); sin `@view-transition` en iOS.
 - Con «Reducir movimiento», `base.html` apaga casi todo (vídeo en su poster, cintas, fondos, contadores) y quien lo tenga ve la web quieta y «rota»: decidirlo en la dirección de arte. Para que se vea igual: `data-reducido="ignorar"` en `scroll-video` y `metal-3d`.
-- Diagnóstico en el dispositivo: abrir la web con `#diagnostico` al final y mandar una captura (`assets/kit/diagnostico.js`, en todas las páginas).
+- Diagnóstico en el dispositivo: abrir la web con `#diagnostico` al final y mandar una captura (`assets/kit/diagnostico.js`, en todas las páginas). Solo se descarga con `#diagnostico`: puesto como `<script src>` en el `<head>`, si tardaba dejaba la página en blanco.
 - Nada de `non-scaling-stroke` + `pathLength` en trazos que giran.
 - `crypto.randomUUID` no existe en http no local: siempre con alternativa.
 

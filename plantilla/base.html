@@ -141,7 +141,7 @@ p{margin:0 0 1em;text-wrap:pretty}
 /* {{CSS DE COMPONENTES AQUÍ}} */
 </style>
 <script>document.documentElement.classList.add('js')</script>
-<script src="assets/kit/diagnostico.js"></script>
+<script>if (location.hash === '#diagnostico') document.write('<script src="assets/kit/diagnostico.js"><\/script>'); else addEventListener('hashchange', () => { if (location.hash === '#diagnostico') location.reload(); });</script>
 </head>
 <body>
 <a class="sr-only" href="#contenido">Saltar al contenido</a>

@@ -37,7 +37,7 @@
   .nota-final{margin:0;padding:.5rem var(--gutter) 2.5rem} /* espacio > --m-dist: su desplazamiento no alarga la página */
 </style>
 <script>document.documentElement.classList.add('js')</script>
-<script src="assets/kit/diagnostico.js"></script>
+<script>if (location.hash === '#diagnostico') document.write('<script src="assets/kit/diagnostico.js"><\/script>'); else addEventListener('hashchange', () => { if (location.hash === '#diagnostico') location.reload(); });</script>
 </head>
 <body data-motion="editorial">
 <header class="cab">

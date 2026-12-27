@@ -17,7 +17,7 @@
 @media (min-width:768px){.titulos{grid-template-columns:1fr 1fr}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
-<script src="../assets/kit/diagnostico.js"></script>
+<script>if (location.hash === '#diagnostico') document.write('<script src="../assets/kit/diagnostico.js"><\/script>'); else addEventListener('hashchange', () => { if (location.hash === '#diagnostico') location.reload(); });</script>
 </head>
 <body>
 <a class="g-volver" href="index.html">← Galería</a>
