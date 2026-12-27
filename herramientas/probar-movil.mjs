@@ -83,16 +83,32 @@ const videoParado = async (n, [width, height], reducido) => {
   }
   await ctx.close(); return { cuantos, res };
 };
+// Los textos de la primera pantalla y si se leen. La clave (el texto y qué repetición es) sirve para comparar dos cargas de la página
+const textos = () => {
+  const veces = {}, seLee = (e, r) => { let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o > 0.5 && getComputedStyle(e).visibility === 'visible' && !document.elementFromPoint(Math.min(innerWidth - 1, r.left + r.width / 2), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)))?.closest('[data-cargador]'); };
+  return [...document.querySelectorAll('h1, main p, main .btn')].map((e) => {
+    const t = e.textContent.replace(/\s+/g, ''), r = e.getBoundingClientRect(), aparte = !!e.closest('[aria-hidden="true"], [hidden], .sr-only'); veces[t] = (veces[t] || 0) + 1;
+    return t && r.width > 2 && r.height > 2 && r.top < innerHeight && r.bottom > 0 && { clave: `${t}#${veces[t]}`, texto: e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), aparte, lee: !aparte && seLee(e, r) };
+  }).filter(Boolean);
+};
+// De los que no se leen sin JS, los de una escena posterior, la marque como la marque la web: con JS tampoco se leen arriba, y aparecen al bajar
+const deOtraEscena = async ([width, height], claves) => {
+  const ctx = await nav.newContext({ viewport: { width, height }, hasTouch: true, isMobile: !enWebkit }), p = await ctx.newPage(), otra = new Set();
+  await p.goto(URL_P); await p.waitForFunction(() => !document.querySelector('[data-cargador]'), null, { timeout: 9000 }).catch(() => {}); await p.waitForTimeout(3500); // que acabe la entrada
+  const arriba = await p.evaluate(textos), faltan = new Set(claves.filter((c) => arriba.some((x) => x.clave === c && !x.lee))), fin = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  for (let y = 0; faltan.size && y < fin;) {
+    y = Math.min(fin, y + height / 4); await p.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y); await p.waitForTimeout(150);
+    for (const x of await p.evaluate(textos)) if (x.lee && faltan.delete(x.clave)) otra.add(x.clave);
+  }
+  await ctx.close(); return otra;
+};
 // Mala cobertura: si el JS no llega, a los 8 s la primera pantalla se lee igual (ni textos a opacidad 0 ni pantalla de carga)
 const sinJS = async ([width, height]) => {
   const ctx = await nav.newContext({ viewport: { width, height }, hasTouch: true, isMobile: !enWebkit }), p = await ctx.newPage(); await ctx.route('**/*', (r) => (r.request().resourceType() === 'script' ? r.abort() : /\.(mp4|webm|mov)(\?|$)/.test(r.request().url()) ? r.abort() : r.continue()));
   await p.goto(URL_P, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(8000);
-  const { n, ocultos } = await p.evaluate(() => {
-    const es = [...document.querySelectorAll('h1, main p, main .btn')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.top < innerHeight && r.bottom > 0 && !e.closest('[aria-hidden="true"], [hidden], .sr-only') && !(+e.closest('[data-desde]')?.dataset.desde > 0) && e.textContent.trim(); }); // de una escena por tramos, solo el primero
-    const seLee = (e) => { let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; const r = e.getBoundingClientRect(); return o > 0.5 && getComputedStyle(e).visibility === 'visible' && !document.elementFromPoint(Math.min(innerWidth - 1, r.left + r.width / 2), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)))?.closest('[data-cargador]'); };
-    return { n: es.length, ocultos: es.filter((e) => !seLee(e)).map((e) => `«${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}»`) };
-  });
-  await ctx.close(); return [[!ocultos.length, `sin el JS (mala cobertura), la portada ${ocultos.length ? `no enseña ${ocultos.slice(0, 4).join(', ')}` : `se lee (${n} textos)`}`]];
+  const vistos = (await p.evaluate(textos)).filter((x) => !x.aparte); await ctx.close(); let ocultos = vistos.filter((x) => !x.lee);
+  if (ocultos.length) { const otra = await deOtraEscena([width, height], ocultos.map((x) => x.clave)); ocultos = ocultos.filter((x) => !otra.has(x.clave)); }
+  return [[!ocultos.length, `sin el JS (mala cobertura), la portada ${ocultos.length ? `no enseña ${ocultos.slice(0, 4).map((x) => `«${x.texto}»`).join(', ')}` : `se lee (${vistos.filter((x) => x.lee).length} textos)`}`]];
 };
 const videoYSinJS = async () => {
   const [a, b, c, d] = await Promise.all([videoParado('móvil', MOVIL), videoParado('iPad vertical', IPAD), videoParado('con «Reducir movimiento»', MOVIL, true), sinJS(MOVIL)]);

@@ -10,6 +10,7 @@ Leer antes de arreglar un fallo visual que ya había salido, y al decidir si un 
 | Vídeo parado con el botón de play (bajo consumo, «Reducir movimiento», foto detrás del vídeo) · se repitió 4 días | `probar-movil` (con vídeo de verdad) · `auditoria-visual`: `video-boton-play`, `video-sin-reintento` |
 | Vídeo que no arranca al primer toque, o que al girar sigue con el archivo del otro formato · se repitió | `probar-movil` |
 | Portada sin textos si el JS no llega (mala cobertura, Instagram) | `probar-movil` |
+| Página en blanco mientras tarda un archivo que casi nadie usa (`diagnostico.js` en el `<head>`) | `probar-vigilancia`: `sana` y `panel-bloquea` |
 | Al girar se pierde el sitio · se repitió | `auditoria-visual`: `giro-pierde-sitio` · `probar-movil` |
 | Botón o enlace tapado por otra capa (fondo fijo sobre el pie, sección solapada) | `auditoria-visual`: `boton-tapado` · `e2e` (los que pulsa) |
 | La página retrocede sola al bajar con el dedo; pantalla de carga de más de 6 s | `probar-movil` · `e2e` |
