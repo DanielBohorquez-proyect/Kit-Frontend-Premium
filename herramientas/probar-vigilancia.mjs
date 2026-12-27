@@ -23,6 +23,7 @@ for (const [n, t] of [['horizontal', '1280x720'], ['vertical', '720x1280']]) {
   if (r.status || spawnSync(ffmpeg, ['-y', '-i', v, '-frames:v', '1', f]).status) { console.error('✗ ffmpeg no pudo generar el vídeo de prueba'); process.exit(1); }
 }
 const BASE = readFileSync(join(PLANTILLA, 'base.html'), 'utf8').replace(/<link href="https:\/\/fonts\.googleapis[^>]+>/, '');
+const PANEL = BASE.match(/^.*diagnostico\.js.*$/m)[0]; // la línea que carga el diagnóstico
 const pagina = (main) => BASE
   .replace('<!-- {{SECCIONES desde plantilla/componentes/}} -->', () => main)
   .replace('<!-- COMPONENTE: footer-legal -->', '<footer class="pie contenedor"><p>Estudio Demo, marca ficticia</p><p><a class="btn btn--linea" href="legal.html">Aviso legal</a></p></footer>')
@@ -46,22 +47,29 @@ let puerto = enWebkit ? 4185 : 4200;
 const lanza = (args) => new Promise((ok) => { let t = ''; const p = spawn(process.execPath, args); p.stdout.on('data', (d) => { t += d; }); p.stderr.on('data', (d) => { t += d; }); p.on('close', (codigo) => ok({ codigo, t })); });
 const movil = (dir) => lanza([join(HERR, 'probar-movil.mjs'), join(dir, 'index.html'), '--solo=video', `--puerto=${enWebkit ? puerto : puerto++}`, ...(enWebkit ? ['--webkit'] : [])]);
 const auditoria = (dir) => lanza([join(HERR, 'auditoria-visual.mjs'), dir, '--paginas=index.html', '--tamanos=820x1180']); // el tamaño que pasa por todas las pruebas, giro incluido
-// El panel de #diagnostico: entero en una captura de móvil, explica el vídeo parado y no envía nada
+// El panel de #diagnostico: entero en una captura de móvil, explica el vídeo parado, apunta los errores del arranque y no envía nada. Sin pedirlo, ni se descarga ni retrasa la página
 const diagnostico = async (dir) => {
   const mio = puerto++, srv = spawn(process.execPath, [join(HERR, 'servir.mjs'), dir, `--puerto=${mio}`]); await new Promise((ok) => srv.stdout.once('data', ok));
   const nav = await chromium.launch(), mal = [], pide = async (hash) => {
     const p = await (await nav.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(), red = new Set(); p.on('request', (r) => red.add(r.url().split('#')[0]));
     await p.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('simulado', 'NotAllowedError')); addEventListener('play', (e) => e.target.pause(), true); addEventListener('DOMContentLoaded', () => { for (const n of [1, 2, 3, 4]) setTimeout(() => { throw new Error(`fallo de prueba ${n} con un mensaje bastante largo para ver que el panel no crece sin límite en la pantalla`); }); }); });
+    await p.route(/index\.html/, async (r) => { const h = await r.fetch(); await r.fulfill({ response: h, body: (await h.text()).replace('</head>', () => '<script>throw new Error("fallo del arranque")</script></head>') }); });
     await p.goto(`http://localhost:${mio}/index.html${hash}`); await p.waitForTimeout(2500); return { p, red };
   };
+  const lenta = await nav.newPage(); await lenta.route('**/diagnostico.js', async (r) => { await new Promise((ok) => setTimeout(ok, 10000)); await r.continue().catch(() => {}); });
+  await lenta.goto(`http://localhost:${mio}/index.html`, { waitUntil: 'commit' });
+  if (!(await lenta.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length && document.querySelector('h1')?.getClientRects().length, null, { timeout: 8000, polling: 100 }).catch(() => null))) mal.push('la portada espera a diagnostico.js: con el archivo retrasado 10 s, a los 8 s no se ve nada');
+  await lenta.close();
   const a = await pide(''), b = await pide('#diagnostico'), caja = b.p.locator('#kit-diagnostico');
   if (await a.p.locator('#kit-diagnostico').count()) mal.push('el panel sale sin pedirlo');
+  if ([...a.red].some((u) => u.endsWith('/diagnostico.js'))) mal.push('diagnostico.js se descarga sin pedirlo');
   if (!(await caja.count())) mal.push('no sale el panel');
   else {
     const r = await caja.boundingBox(), t = await caja.innerText(); await b.p.screenshot({ path: join(dir, 'diagnostico.png') });
     if (r.y < 0 || r.y + r.height > 844.5 || await caja.evaluate((e) => e.scrollHeight > e.clientHeight + 1)) mal.push(`el panel no cabe en una captura (${Math.round(r.height)} px)`);
-    for (const x of [/390×844/, /PARADO.*bajo consumo/, /por segundo/, /fallo de prueba/]) if (!x.test(t)) mal.push(`el panel no dice ${x}`);
-    const de_mas = [...b.red].filter((u) => !a.red.has(u)); if (de_mas.length) mal.push(`pide algo a la red: ${de_mas}`);
+    for (const x of [/390×844/, /PARADO.*bajo consumo/, /por segundo/, /fallo del arranque/, /fallo de prueba/]) if (!x.test(t)) mal.push(`el panel no dice ${x}`);
+    const de_mas = [...b.red].filter((u) => !a.red.has(u) && !u.endsWith('/diagnostico.js')); if (de_mas.length) mal.push(`pide algo a la red: ${de_mas}`);
+    await a.p.evaluate(() => { location.hash = '#diagnostico'; }); if (!(await a.p.waitForSelector('#kit-diagnostico', { timeout: 5000 }).catch(() => null))) mal.push('no sale el panel al añadir #diagnostico con la página abierta');
   }
   await nav.close(); srv.kill(); return { codigo: mal.length ? 1 : 0, t: mal.join('\n') };
 };
@@ -71,12 +79,15 @@ const lista = async (dir) => {
   const f = join(dir, 'PARA-NETLIFY', 'lista-apple.txt'), t = existsSync(f) ? readFileSync(f, 'utf8') : '', mal = r.codigo ? [r.t] : [];
   const pasos = t.match(/^\d+\. /gm)?.length || 0; if (!pasos || pasos > 8) mal.push(`la lista tiene ${pasos} pasos`);
   for (const x of [/bajo consumo/i, /girar/i, /vertical.*recargar|recargar.*vertical/i, /Instagram/, /https:\/\/demo-ficticia\.netlify\.app/, /#diagnostico/]) if (!x.test(t)) mal.push(`la lista no dice ${x}`);
+  if (!existsSync(join(dir, 'PARA-NETLIFY', 'web', 'assets', 'kit', 'diagnostico.js'))) mal.push('la vista previa no lleva diagnostico.js');
   if (t.length > 900) mal.push(`la lista tiene ${t.length} caracteres: no cabe en una pantalla`);
   return { codigo: mal.length ? 1 : 0, t: mal.join('\n') };
 };
 
 // ---------- los fallos: [caso, qué se estropea, herramienta, lo que tiene que decir] ----------
 const tapon = '<div style="position:absolute;inset:0;z-index:5"></div>', html = (de, a) => ({ 'index.html': (t) => cambia(t, de, a) });
+// una escena posterior marcada a la manera de esa web, no con data-desde: se lee al bajar
+const ESCENA = `<p data-tl-de="0.4" style="position:absolute;top:-6rem;opacity:0">Texto de la segunda escena</p><script>addEventListener('scroll', () => { document.querySelector('[data-tl-de]').style.opacity = scrollY > 250 ? 1 : 0; });</script>`, H1 = '<div class="contenedor"><h1>';
 const CASOS = [
   ['sana', {}, movil, null], ['sana', {}, auditoria, null], ['sana', {}, diagnostico, null], ['sana', {}, lista, null],
   ['sin-foto', html('if (cont) v.after(foto);', ''), movil, /✗ .*se vería el botón de play/],
@@ -86,7 +97,10 @@ const CASOS = [
   ['fuente-fija', html('v.load(); jugar();', ''), movil, /✗ .*al girar/],
   ['sin-respaldo', { 'assets/kit/motion.css': (t) => cambia(t, 'animation:m-sin-js', 'x:') }, movil, /✗ .*sin el JS/],
   ['boton-tapado', html('<p>Estudio Demo, marca ficticia</p>', tapon), auditoria, /ERROR · boton-tapado/],
-  ['sin-panel', html('<script src="assets/kit/diagnostico.js"></script>', ''), diagnostico, /no sale el panel/],
+  ['sin-panel', html(PANEL, ''), diagnostico, /no sale el panel/],
+  ['panel-bloquea', html(PANEL, '<script src="assets/kit/diagnostico.js"></script>'), diagnostico, /la portada espera a diagnostico/],
+  ['otra-escena', html(H1, `<div class="contenedor">${ESCENA}<h1>`), movil, null],
+  ['portada-oculta', html(H1, `<div class="contenedor">${ESCENA}<h1 style="opacity:0">`), movil, /✗ .*sin el JS.*no enseña «Portada ficticia con vídeo»\s*$/m],
 ].filter(([c, , h]) => (!solo || solo.includes(c)) && (!enWebkit || h === movil));
 let fallos = 0; const dirs = {}, cola = [...CASOS].sort((a, b) => (b[2] === auditoria) - (a[2] === auditoria)); // lo más largo, primero
 for (const [c, f] of CASOS) try { dirs[c] ??= crea(c, f); } catch (e) { dirs[c] = e; }
